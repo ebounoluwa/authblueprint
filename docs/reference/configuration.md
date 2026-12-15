@@ -1,6 +1,6 @@
 # AuthBlueprint — Configuration
 
-**Version documentaire :** 1.0  
+**Version documentaire :** 1.1  
 **Statut :** conventions et valeurs par défaut consolidées
 
 ## 1. Principes
@@ -75,8 +75,8 @@ Les clés proposées ci-dessous sont une convention de génération à finaliser
 
 ```env
 SMTP_HOST=
-SMTP_PORT=
-SMTP_SECURE=
+SMTP_PORT=587
+SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
@@ -85,8 +85,9 @@ SMTP_FROM=
 - `SMTP_HOST`, `SMTP_PORT` et `SMTP_FROM` sont requis lorsque l'envoi d'e-mail est activé.
 - `SMTP_USER` et `SMTP_PASSWORD` dépendent du serveur SMTP.
 - `SMTP_PASSWORD` est un secret et ne doit jamais être journalisé.
-- `SMTP_SECURE` doit être interprété selon la convention du client SMTP choisi.
-- Les valeurs exactes par défaut de port et de sécurité restent à préciser selon la bibliothèque SMTP retenue.
+- Défaut : `SMTP_PORT=587` et `SMTP_SECURE=false` (STARTTLS).
+- Pour le port `465`, utiliser TLS implicite avec `SMTP_SECURE=true`.
+- L'adaptateur SMTP par défaut repose sur Nodemailer.
 
 ## 6. Environnement Node
 
@@ -108,9 +109,9 @@ Le chemin du cookie doit suivre le préfixe de route configuré. La combinaison 
 
 ## 8. Origines autorisées / CSRF
 
-Une liste centralisée d'origines autorisées est nécessaire pour valider `Origin` sur les requêtes sensibles utilisant le cookie refresh.
+Une liste centralisée `AUTH_ALLOWED_ORIGINS` est nécessaire pour valider `Origin` sur les requêtes sensibles utilisant le cookie refresh.
 
-Le nom exact de la variable de configuration (par exemple `AUTH_ALLOWED_ORIGINS`) et la politique lorsque l'en-tête `Origin` est absent restent à finaliser. La valeur doit être validée et documentée ; ne pas accepter toutes les origines par défaut en production.
+Pour le transport web utilisant le cookie refresh, `Origin` doit être présent et correspondre exactement à une origine autorisée ; absent ou non autorisé entraîne `403 Forbidden`. Pour le transport mobile avec refresh token en JSON, l'absence de `Origin` ne provoque pas à elle seule un refus. La valeur doit être validée ; ne pas accepter toutes les origines par défaut en production.
 
 Le double-submit cookie n'est pas inclus dans le MVP.
 
@@ -124,7 +125,7 @@ Configuration minimale :
 - redaction des champs sensibles, notamment password, OTP, tokens, secrets, cookies et en-têtes d'autorisation ;
 - aucune donnée d'authentification sensible dans les logs.
 
-Le nom de variable du niveau de log (par exemple `LOG_LEVEL`) reste à fixer lors de l'implémentation.
+Le nom de variable du niveau de log est `LOG_LEVEL` (défaut `info`).
 
 ## 10. Configuration du projet AuthBlueprint
 
@@ -163,15 +164,14 @@ JWT_ACCESS_SECRET=
 JWT_REFRESH_SECRET=
 
 SMTP_HOST=
-SMTP_PORT=
-SMTP_SECURE=
+SMTP_PORT=587
+SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASSWORD=
 SMTP_FROM=
 
-# À finaliser dans la configuration de sécurité :
-# AUTH_ALLOWED_ORIGINS=
-# LOG_LEVEL=info
+AUTH_ALLOWED_ORIGINS=
+LOG_LEVEL=info
 ```
 
 ## 12. Règles de sécurité de configuration
@@ -182,3 +182,22 @@ SMTP_FROM=
 - Ne jamais générer ou remplacer un secret existant sans confirmation.
 - Masquer les secrets dans les erreurs et logs.
 - Les variables obligatoires ne doivent pas recevoir de valeur fictive silencieuse.
+
+## 13. Paramètres Argon2id
+
+Paramètres par défaut, centralisés et configurables :
+
+```js
+{
+  type: argon2.argon2id,
+  memoryCost: 19456,
+  timeCost: 2,
+  parallelism: 1
+}
+```
+
+Chaque hash doit conserver les paramètres nécessaires à sa vérification. Les mots de passe et leurs dérivés sensibles ne doivent jamais être journalisés.
+
+## 14. Historique documentaire
+
+- **1.1 :** précision SMTP (Nodemailer, port 587/STARTTLS, port 465/TLS), origine autorisée et politique CSRF web/mobile, variable `LOG_LEVEL`, paramètres Argon2id.

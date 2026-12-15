@@ -1,6 +1,6 @@
 # AuthBlueprint — MVP
 
-**Version documentaire :** 1.0  
+**Version documentaire :** 1.1  
 **Statut :** cadrage consolidé — périmètre validé
 
 ## 1. Objectif
@@ -64,7 +64,7 @@ Les règles de consommation exacte du compteur de tentatives (par exemple traite
 
 - Algorithme : Argon2id via la bibliothèque `argon2`.
 - Les mots de passe en clair ne sont jamais persistés ni journalisés.
-- Les paramètres de coût Argon2 pourront être configurés ou fixés par une convention d'implémentation à documenter avant la génération finale.
+- Paramètres par défaut Argon2id : `memoryCost=19456`, `timeCost=2`, `parallelism=1`. Ils sont centralisés et configurables. Chaque hash conserve les paramètres nécessaires à sa vérification.
 
 ## 6. JWT et sessions
 
@@ -111,9 +111,10 @@ Les deux jetons partagent le même `sessionId`. Les claims standards JWT nécess
 1. vérifie la signature avec le secret refresh dédié ;
 2. vérifie l'expiration et le type `refresh` ;
 3. vérifie la présence et la cohérence de `sessionId` ;
-4. vérifie que la session existe, appartient à l'utilisateur et n'est pas révoquée ;
-5. vérifie que `expiresAt` de la session n'est pas dépassé ;
-6. émet uniquement un nouvel access token.
+4. vérifie les claims obligatoires, l'existence de l'utilisateur et la cohérence entre l'utilisateur et `sessionId` ;
+5. vérifie que la session existe, appartient à l'utilisateur, n'est pas révoquée (`revokedAt` nul) et n'est pas expirée (`expiresAt`) ;
+6. vérifie `payload.tokenVersion === user.tokenVersion` ;
+7. émet uniquement un nouvel access token.
 
 Le refresh token n'est pas renouvelé. Il n'y a ni rotation ni expiration glissante dans le MVP.
 
@@ -126,12 +127,14 @@ Lorsque le refresh token expire :
 ### 6.5 Limites de sécurité et fonctionnalités reportées
 
 - Les JWT ne sont pas stockés en base.
-- Les sessions sont persistées pour préparer les évolutions futures.
-- `tokenVersion` est initialisé à `0` et préparé pour une invalidation globale future.
-- La révocation des sessions, le logout, le logout individuel par appareil et le contrôle systématique de session sur toutes les routes protégées sont hors MVP.
-- La vérification de l'état de session lors du refresh est incluse.
-- Aucune limite du nombre de sessions simultanées n'est imposée dans le MVP.
-- La révocation immédiate future nécessitera une vérification DB ou un mécanisme de cache invalidable.
+- Les JWT ne sont jamais stockés en base.
+- Une `UserSession` est créée à chaque connexion.
+- Le middleware access vérifie en base, à chaque requête protégée, l'existence de l'utilisateur et de la session, leur association, l'expiration de la session, `revokedAt` et l'égalité de `tokenVersion`.
+- L'endpoint refresh effectue les vérifications de signature, expiration, type, claims, utilisateur, session, association, révocation, expiration de session et `tokenVersion`.
+- `tokenVersion` est initialisé à `0`. Son contrôle est actif dans le middleware access et le refresh. Son incrémentation pour invalider globalement les jetons peut être introduite par une fonctionnalité ultérieure.
+- Le champ `revokedAt` et son contrôle sont présents dès le MVP. La fonctionnalité qui renseigne ce champ (logout/révocation effective) reste hors MVP.
+- `lastUsedAt` est conservé, mais aucune mise à jour à chaque requête n'est imposée dans le MVP.
+- Logout, logout individuel par appareil et limite du nombre de sessions simultanées restent hors MVP.
 
 ## 7. Transport des jetons
 
@@ -153,7 +156,8 @@ La stratégie est explicitement configurable ; AuthBlueprint ne doit pas déduir
 
 ### Protection CSRF
 - Pour les requêtes sensibles utilisant le cookie, notamment le refresh, le serveur valide strictement l'en-tête `Origin` contre une liste centralisée d'origines autorisées.
-- Une origine absente ou non autorisée est rejetée selon la politique configurée.
+- Pour le transport web par cookie refresh, `Origin` doit être présent et correspondre exactement à une origine autorisée ; absent ou non autorisé entraîne `403 Forbidden`.
+- Pour le transport mobile avec refresh token transmis en JSON, l'absence de `Origin` ne provoque pas à elle seule un refus.
 - Le double-submit cookie n'est pas inclus dans le MVP.
 - `SameSite` et le contrôle `Origin` ne dispensent pas d'une configuration exacte des origines autorisées.
 
@@ -263,14 +267,23 @@ Enveloppe d'erreur :
 - `statusCode` est le statut HTTP ; `errorCode` est un code applicatif stable distinct.
 - Le middleware centralisé est l'unique frontière qui traduit l'erreur applicative en réponse HTTP.
 
-Statuts de référence :
-- inscription réussie : `201`;
-- succès des autres opérations : généralement `200`;
-- validation invalide : `400`;
-- authentification invalide : `401`;
-- ressource inexistante : `404`;
-- e-mail déjà utilisé : `409`;
-- erreur inattendue : `500`.
+Statuts et réponses publics :
+- `POST /register` et `POST /resend-otp` retournent toujours `202 Accepted` avec la même enveloppe publique, indépendamment de l'existence ou de l'état du compte :
+
+```json
+{
+  "success": true,
+  "statusCode": 202,
+  "message": "Si cette adresse peut être utilisée, un e-mail vous sera envoyé.",
+  "data": null
+}
+```
+
+- Ces deux endpoints ne révèlent jamais si l'adresse existe, si le compte est vérifié ou si un OTP a été effectivement envoyé. Le traitement interne peut différer.
+- Les réponses des opérations d'authentification, notamment login et vérification, doivent également éviter de révéler l'existence ou l'état d'un compte. Les détails exacts des messages et codes applicatifs sont à aligner lors de la spécification API ; aucun statut ou message ne doit permettre une énumération.
+- Succès des autres opérations : généralement `200`.
+- Validation invalide : `400` ; authentification invalide : `401` ; ressource inexistante : `404` ; conflit non sensible à l'énumération : `409` ; erreur inattendue : `500`.
+- Le statut HTTP et `statusCode` dans le corps doivent toujours être identiques.
 
 ## 12. Validation Joi
 
@@ -292,15 +305,17 @@ Des tests sont générés avec chaque fonctionnalité. Les tests doivent couvrir
 - erreurs métier attendues ;
 - limites OTP et expirations ;
 - signature, type et expiration JWT ;
-- session absente, expirée ou révoquée au refresh ;
+- session absente, expirée ou révoquée au refresh et dans le middleware access ;
+- incohérence de `tokenVersion` ;
+- anti-énumération sur inscription et renvoi OTP ;
 - transport web/mobile configuré ;
 - comportement des réponses HTTP et des erreurs.
 
-Le framework de test et la stratégie exacte d'exécution restent à préciser.
+Jest est le framework par défaut. La configuration doit être adaptée au langage et au système de modules du projet cible.
 
 ## 14. Exclusions MVP
 
-- Logout et révocation de session.
+- Endpoint logout et révocation effective d'une session (le champ `revokedAt` et son contrôle sont néanmoins présents).
 - Logout individuel par appareil.
 - Limitation du nombre de sessions.
 - Modification d'adresse e-mail.
@@ -310,3 +325,7 @@ Le framework de test et la stratégie exacte d'exécution restent à préciser.
 - Double-submit cookie CSRF.
 - Bases autres que PostgreSQL.
 - Fournisseurs e-mail autres que SMTP comme intégration initiale.
+
+## 15. Historique documentaire
+
+- **1.1 :** activation des contrôles de session et `tokenVersion` dans le middleware access et refresh ; clarification de `revokedAt` et `lastUsedAt` ; réponses anti-énumération `202` pour inscription et renvoi OTP ; paramètres Argon2id et politique Origin précisées ; Jest fixé par défaut.
