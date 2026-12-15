@@ -1,6 +1,6 @@
 # AuthBlueprint — Architecture et conventions
 
-**Version documentaire :** 1.0  
+**Version documentaire :** 1.1  
 **Statut :** conventions validées pour le MVP
 
 ## 1. Architectures prises en charge
@@ -63,10 +63,12 @@ src/
 ### Services
 - Orchestration d'un cas d'utilisation.
 - Coordonnent helpers, repositories, rules, builders, utils et integrations.
-- Ne contiennent pas de conditions métier (`if`, `else`, `switch`) selon la convention stricte retenue.
-- N'appellent pas directement un autre service.
-
-**Point d'attention d'implémentation :** les branches purement techniques de contrôle de flux (par exemple gestion d'une valeur optionnelle) doivent être arbitrées avec soin pour ne pas transformer cette règle en complexité artificielle. Les décisions métier doivent rester dans `rules`/`helpers`.
+- Interdiction stricte de contenir des structures conditionnelles `if`, `else` ou `switch` pour prendre une décision métier.
+- Les services restent des orchestrateurs : ils coordonnent les composants responsables et ne portent pas eux-mêmes les règles métier.
+- Ils n'appellent pas directement un autre service.
+- L'orchestration séquentielle est autorisée.
+- Toute branche métier est déléguée au composant responsable (`rules`, `helpers` ou autre composant adapté).
+- Les contrôles purement techniques (gestion d'erreurs, résultats ou valeurs optionnelles) ne doivent pas réintroduire de décision métier dans le service ; ils sont placés dans un composant adapté lorsque cela est nécessaire.
 
 ### Repositories
 - Accès à la base de données uniquement.
@@ -264,4 +266,8 @@ Aucune mise à jour ne doit écraser silencieusement une personnalisation. Les m
 
 ## 14. Tests
 
-Chaque fonctionnalité générée doit inclure ses tests. Les tests doivent être placés conformément à la convention détectée ou choisie par le projet cible. Le framework de test reste à décider.
+Chaque fonctionnalité générée doit inclure ses tests. Les tests doivent être placés conformément à la convention détectée ou choisie par le projet cible. Jest est le framework par défaut ; sa configuration est adaptée au langage et au système de modules détectés.
+
+## 15. Historique documentaire
+
+- **1.1 :** clarification de l'interdiction stricte des branches métier dans les services ; framework Jest fixé par défaut ; harmonisation avec les décisions de sécurité et de session du MVP.
