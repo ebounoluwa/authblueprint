@@ -23,9 +23,25 @@ AuthBlueprint est une CLI qui génère, directement dans votre backend existant 
 
 ## Documentation
 
+- [Index de la documentation](docs/README.md)
+
+### Produit
+
 - [Vision produit](docs/product/vision.md)
 - [Périmètre du MVP](docs/product/mvp.md)
-- [Conventions architecturales](docs/architecture/architecture-conventions.md)
+
+### Architecture
+
+- [Architecture et conventions](docs/architecture/architecture-conventions.md)
+
+### Décisions
+
+- [Décisions techniques (ADR)](docs/architecture/technical-decisions.md)
+
+### Références
+
+- [Configuration](docs/reference/configuration.md)
+- [Compatibilité](docs/reference/compatibility.md)
 
 ## Licence
 
