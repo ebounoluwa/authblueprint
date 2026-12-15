@@ -36,7 +36,7 @@ AuthBlueprint est une CLI qui génère, directement dans votre backend existant 
 
 ### Décisions
 
-- [Décisions techniques (ADR)](docs/architecture/technical-decisions.md)
+- [Décisions techniques (ADR)](docs/decisions/technical-decisions.md)
 
 ### Références
 
