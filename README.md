@@ -43,6 +43,10 @@ AuthBlueprint est une CLI qui génère, directement dans votre backend existant 
 - [Configuration](docs/reference/configuration.md)
 - [Compatibilité](docs/reference/compatibility.md)
 
+## Contribution
+
+Les règles de workflow Git et de mise à jour de la documentation sont décrites dans [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 [MIT](LICENSE)

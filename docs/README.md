@@ -22,6 +22,8 @@ Cette documentation est organisée en quatre catégories : le produit, l'archite
 
 ## Règles de maintenance
 
+Le workflow Git (branches, un commit par tâche, messages conventionnels) et les règles de contribution sont définis dans [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 - Les documents de ce dossier sont la source de vérité ; aucun doublon ne doit exister à la racine du dépôt.
 - Toute décision structurante doit être ajoutée au registre ADR et reflétée dans les documents concernés.
 - Un ADR accepté n'est pas réécrit : il est supersédé par un nouvel ADR qui le référence.
