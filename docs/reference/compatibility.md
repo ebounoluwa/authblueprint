@@ -1,6 +1,6 @@
 # AuthBlueprint — Compatibilité
 
-**Version documentaire :** 1.0  
+**Version documentaire :** 1.1  
 **Statut :** matrice de compatibilité MVP
 
 ## 1. Runtime
@@ -60,9 +60,10 @@ Pour un projet existant, détecter les conventions à partir de `package.json`, 
 | JWT | jose |
 | Hachage mot de passe | argon2, Argon2id |
 | Logging | Pino |
-| E-mail initial | SMTP via adaptateur |
+| E-mail initial | SMTP via adaptateur Nodemailer |
+| Tests | Jest |
 
-La version exacte des dépendances devra être épinglée ou résolue selon la politique de génération et le gestionnaire de paquets détecté.
+La version exacte des dépendances devra être épinglée ou résolue selon la politique de génération et le gestionnaire de paquets détecté. Les templates et tests doivent couvrir les variantes CommonJS/ESM et JavaScript/TypeScript prises en charge.
 
 ## 6. Particularité jose et CommonJS
 
@@ -90,3 +91,11 @@ Aucun support officiel MVP n'est annoncé pour :
 - versions Express autres que 4.x et 5.x ;
 - versions Prisma autres que 6.x et 7.x ;
 - runtimes Node.js antérieurs à 22 LTS.
+
+## 10. Tests
+
+Jest est le framework de test par défaut du générateur. La configuration doit être adaptée au langage et au système de modules du projet cible ; les tests sont générés avec chaque fonctionnalité.
+
+## 11. Historique documentaire
+
+- **1.1 :** ajout de Jest et précision de l'adaptation des tests aux variantes de langage et de modules.

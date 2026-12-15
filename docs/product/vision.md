@@ -1,6 +1,6 @@
 # AuthBlueprint — Vision
 
-**Version documentaire :** 1.0  
+**Version documentaire :** 1.1  
 **Statut :** cadrage consolidé — décisions de conception validées  
 **Périmètre :** vision produit et principes directeurs
 
@@ -70,3 +70,7 @@ Les éléments suivants ne sont pas des engagements du MVP :
 - génération de toutes les fonctionnalités avancées de gestion de compte ;
 - révocation complète et gestion avancée des sessions ;
 - migration automatique et destructive d'une architecture existante.
+
+## 9. Historique documentaire
+
+- **1.1 :** aucune modification de la vision produit ; mise à jour de version pour alignement avec les décisions techniques et le périmètre MVP consolidés.
