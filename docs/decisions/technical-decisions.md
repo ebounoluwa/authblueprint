@@ -1,0 +1,231 @@
+# AuthBlueprint — Registre des décisions techniques (ADR)
+
+**Version documentaire :** 1.0  
+**Statut :** décisions consolidées du cadrage MVP  
+**Convention :** les décisions ci-dessous sont validées sauf mention « à préciser ».
+
+## ADR-001 — Générateur de code, pas de service runtime hébergé
+
+- **Contexte :** éviter une dépendance à une plateforme AuthBlueprint en production.
+- **Décision :** AuthBlueprint est une CLI npm qui génère du code source dans le projet cible.
+- **Justification :** propriété du code, auditabilité, indépendance opérationnelle.
+- **Alternatives étudiées :** service SaaS d'authentification ; bibliothèque runtime propriétaire.
+- **Alternatives écartées :** elles créeraient une dépendance d'exécution et réduiraient la maîtrise du développeur.
+- **Conséquences :** les fonctionnalités sont implémentées dans le dépôt cible ; AuthBlueprint n'est pas requis au runtime.
+
+## ADR-002 — Génération incrémentale
+
+- **Contexte :** permettre l'ajout progressif de fonctionnalités.
+- **Décision :** générer uniquement la fonctionnalité demandée et les prérequis manquants.
+- **Justification :** limiter le bruit et préserver l'architecture existante.
+- **Alternative écartée :** générer systématiquement tout le système d'authentification.
+- **Conséquences :** le manifeste doit suivre les composants, dépendances et prérequis générés.
+
+## ADR-003 — Protection des fichiers
+
+- **Contexte :** les développeurs peuvent modifier le code généré.
+- **Décision :** aucune écriture destructive ou écrasement silencieux ; aperçu et confirmation selon l'état du fichier.
+- **Justification :** le code appartient au projet cible.
+- **Alternatives écartées :** remplacement automatique ; recréation automatique des fichiers supprimés.
+- **Conséquences :** suivi d'empreintes, manifeste local et stratégie de diff nécessaires.
+
+## ADR-004 — Runtime et socle technique du MVP
+
+- **Contexte :** définir une base reproductible.
+- **Décision :** Node.js 22 LTS minimum ; Express 5 pour les nouveaux projets ; Express 4 et 5 pris en charge pour les projets existants ; Prisma 7 pour les nouveaux projets ; Prisma 6 et 7 pris en charge pour les projets existants ; PostgreSQL 15+.
+- **Justification :** socle moderne tout en évitant d'imposer une migration aux projets existants.
+- **Alternatives écartées :** imposer les versions les plus récentes à tous les projets.
+- **Conséquences :** détection des versions et avertissements pour les versions non prises en charge.
+
+## ADR-005 — PostgreSQL comme seul moteur officiellement supporté au MVP
+
+- **Contexte :** limiter la matrice de compatibilité initiale.
+- **Décision :** PostgreSQL 15+ uniquement pour le support officiel MVP.
+- **Justification :** réduire la complexité des schémas, migrations et tests.
+- **Alternatives étudiées :** MySQL/MariaDB, SQLite, SQL Server, MongoDB.
+- **Conséquences :** architecture extensible, mais aucun support officiel de ces moteurs dans le MVP.
+
+## ADR-006 — Gestionnaires de paquets
+
+- **Contexte :** intégrer la CLI dans divers projets Node.
+- **Décision :** npm, pnpm et Yarn pris en charge ; détection par lockfile ; npm par défaut dans un dossier vide ; demander confirmation si plusieurs lockfiles sont présents.
+- **Justification :** respecter l'outillage existant.
+- **Alternative écartée :** imposer npm partout.
+- **Conséquences :** la CLI doit détecter les lockfiles et éviter de modifier arbitrairement le gestionnaire.
+
+## ADR-007 — Architectures Layered et Feature-based
+
+- **Contexte :** les équipes organisent leurs applications différemment.
+- **Décision :** prendre en charge les deux organisations avec responsabilités logiques constantes.
+- **Justification :** flexibilité sans perte de cohérence.
+- **Alternative écartée :** imposer une seule structure.
+- **Conséquences :** chemins personnalisables et templates adaptés.
+
+## ADR-008 — Validation Joi
+
+- **Contexte :** uniformiser la validation des entrées.
+- **Décision :** Joi avec `convert: true`, `abortEarly: true`, `stripUnknown: false`. Le middleware transmet la première erreur à `next(errors.validationError(...))` et ne construit pas la réponse HTTP.
+- **Justification :** séparation claire entre validation et frontière HTTP.
+- **Alternatives étudiées :** construire une réponse directement dans le middleware ; agréger toutes les erreurs de champs dans `data.validationErrors`.
+- **Alternatives écartées :** réponse locale qui contourne le gestionnaire central ; agrégation multi-erreurs non retenue pour le MVP.
+- **Conséquences :** le middleware global normalise et sérialise l'erreur. Le middleware doit limiter `source` à `body`, `params` ou `query`.
+
+## ADR-009 — Enveloppe uniforme des réponses HTTP
+
+- **Contexte :** simplifier les clients web et mobiles.
+- **Décision :** enveloppe succès `{ success, statusCode, message, data }`, tous les champs présents ; `message` obligatoire ; `data` peut être `null`. Enveloppe erreur `{ success:false, statusCode, message, data:null }`, avec `debug` uniquement en développement.
+- **Justification :** contrat stable et prévisible.
+- **Alternatives étudiées :** message facultatif ; `details` ou `validationErrors` dans l'enveloppe principale.
+- **Alternatives écartées :** elles introduiraient des variantes de contrat non retenues.
+- **Conséquences :** ne pas utiliser HTTP 204 avec un corps JSON ; utiliser 200 avec `data:null` si nécessaire.
+
+## ADR-010 — Statuts HTTP sémantiques
+
+- **Contexte :** assurer une intégration conforme aux clients HTTP et outils d'observabilité.
+- **Décision :** utiliser les statuts adaptés : 201 pour inscription, 200 pour succès usuels, 400 validation, 401 authentification, 404 ressource absente, 409 conflit, 500 erreur inattendue.
+- **Justification :** respect de la sémantique HTTP.
+- **Alternative écartée :** retourner 200 pour tous les résultats.
+- **Conséquences :** `statusCode` dans le JSON doit correspondre au statut HTTP effectif.
+
+## ADR-011 — Préfixe et versionnement des routes
+
+- **Contexte :** organiser les endpoints et permettre leur évolution.
+- **Décision :** `/api/v1/auth/...` par défaut, configurable.
+- **Justification :** distinguer l'API et préparer les versions futures.
+- **Alternative écartée :** `/auth/...` non versionné.
+- **Conséquences :** le préfixe doit être centralisé dans la configuration et les chemins de cookie doivent suivre la route effective.
+
+## ADR-012 — Nommage des fichiers
+
+- **Contexte :** rendre les responsabilités visibles et cohérentes.
+- **Décision :** dossiers de couche au pluriel ; fichiers au format `nomFonctionnel.nomCouche.js`, couche au singulier.
+- **Exemples :** `controllers/auth.controller.js`, `services/auth.service.js`.
+- **Alternative écartée :** `authController.js` ou suffixes de couche au pluriel.
+- **Conséquences :** tous les templates doivent respecter la même règle.
+
+## ADR-013 — Langage et modules par défaut
+
+- **Contexte :** initialiser les dossiers vides simplement.
+- **Décision :** JavaScript + CommonJS par défaut. TypeScript et ESM restent disponibles et les conventions existantes sont détectées.
+- **Justification :** démarrage simple sans compilation obligatoire.
+- **Alternative écartée :** imposer TypeScript/ESM à chaque nouveau projet.
+- **Conséquences :** les templates CommonJS doivent rester compatibles avec les dépendances retenues, notamment `jose` via import dynamique si nécessaire.
+
+## ADR-014 — Configuration centralisée
+
+- **Contexte :** éviter les lectures dispersées et les erreurs tardives.
+- **Décision :** un module central lit `process.env`, valide les variables au démarrage et expose la configuration ; aucune couche métier ne lit directement `process.env`.
+- **Justification :** cohérence, testabilité et échec précoce.
+- **Alternative écartée :** accès direct aux variables dans chaque module.
+- **Conséquences :** `.env.example` documenté et secrets réels exclus du dépôt.
+
+## ADR-015 — Logger Pino
+
+- **Contexte :** disposer de logs structurés et exploitables.
+- **Décision :** Pino par défaut, centralisé dans `src/lib/logger.js`.
+- **Justification :** performances et logs JSON structurés.
+- **Alternative écartée :** usage de `console` comme logger applicatif.
+- **Conséquences :** niveau configurable, masquage des données sensibles et pas de `console.log` applicatif.
+
+## ADR-016 — Argon2id pour les mots de passe
+
+- **Contexte :** choisir un algorithme de hachage adapté aux mots de passe.
+- **Décision :** bibliothèque `argon2`, variante Argon2id.
+- **Justification :** fonction de hachage de mot de passe conçue pour résister aux attaques matérielles.
+- **Alternative écartée :** hachage rapide généraliste.
+- **Conséquences :** paramètres de coût à fixer et tester avant implémentation définitive.
+
+## ADR-017 — JWT HS256 et secrets distincts
+
+- **Contexte :** émettre access et refresh tokens.
+- **Décision :** `jose`, HS256, secrets distincts par défaut, générés indépendamment avec `crypto.randomBytes(64)` pour un nouveau projet.
+- **Justification :** séparation des domaines de signature et secrets à forte entropie.
+- **Alternatives étudiées :** secret partagé ; autres algorithmes.
+- **Alternative écartée par défaut :** secret partagé, qui n'est possible que sur choix explicite.
+- **Conséquences :** mapping logique des clés pour les projets existants ; import dynamique de `jose` en CommonJS si requis par la version retenue.
+
+## ADR-018 — Durées et refresh sans rotation
+
+- **Contexte :** définir le cycle de vie initial des jetons.
+- **Décision :** access 15 min, refresh 7 jours ; refresh émet uniquement un nouvel access token ; pas de rotation ni sliding expiration.
+- **Justification :** simplicité du MVP et comportement prévisible.
+- **Alternative écartée :** rotation et expiration glissante.
+- **Conséquences :** réauthentification nécessaire après expiration du refresh token.
+
+## ADR-019 — Sessions persistées et tokenVersion
+
+- **Contexte :** préparer la révocation future sans stocker les JWT.
+- **Décision :** ne pas stocker les JWT ; créer une `UserSession` à chaque connexion ; ajouter `tokenVersion` à `User`, initialisé à 0 ; vérifier la session au refresh.
+- **Justification :** base de données prête pour une évolution vers la révocation.
+- **Alternatives étudiées :** aucun état de session ; stockage des JWT.
+- **Conséquences :** révocation immédiate et vérification systématique sur routes protégées reportées ; les sessions ont une expiration alignée sur le refresh token.
+
+## ADR-020 — Transport des jetons
+
+- **Contexte :** différencier les contraintes web et mobile.
+- **Décision :** stratégie explicitement configurable. Web : access token en JSON, refresh token cookie HttpOnly ; mobile : les deux jetons en JSON. Access token dans `Authorization: Bearer`.
+- **Justification :** adapter le transport sans déduire le client de façon implicite.
+- **Alternative écartée :** même transport imposé à tous les clients.
+- **Conséquences :** configuration et tests spécifiques à chaque mode.
+
+## ADR-021 — CSRF par contrôle Origin au MVP
+
+- **Contexte :** protéger les opérations utilisant le cookie refresh.
+- **Décision :** vérifier strictement l'en-tête `Origin` sur les requêtes sensibles, notamment `/refresh`, par rapport à une liste d'origines autorisées ; pas de double-submit cookie dans le MVP.
+- **Justification :** stratégie initiale explicite et centralisée.
+- **Alternative étudiée :** double-submit cookie.
+- **Alternative non retenue :** double-submit cookie reporté.
+- **Conséquences :** définir le comportement si Origin est absent ; configurer précisément les origines ; ne pas considérer SameSite/Origin comme protection universelle.
+
+## ADR-022 — Normalisation des e-mails
+
+- **Contexte :** obtenir une recherche et une unicité cohérentes.
+- **Décision :** trim et lowercase de l'adresse entière avant stockage et comparaison ; aucune canonicalisation spécifique fournisseur.
+- **Justification :** règle uniforme sans altérer les identifiants selon des hypothèses propres à un fournisseur.
+- **Alternative écartée :** suppression des points ou suffixes `+`.
+- **Conséquences :** unicité DB sur la valeur normalisée.
+
+## ADR-023 — Modèles initiaux User, EmailVerification et UserSession
+
+- **Contexte :** établir le schéma de départ.
+- **Décision :** modèles initiaux définis dans [`../product/mvp.md`](../product/mvp.md). Ils restent modifiables pendant le développement, avec migrations et mise à jour documentaire.
+- **Justification :** disposer d'une base concrète sans figer prématurément le domaine.
+- **Alternative écartée :** traiter les modèles initiaux comme immuables.
+- **Conséquences :** toute évolution structurelle doit être explicite et migrée.
+
+## ADR-024 — SMTP comme premier adaptateur e-mail
+
+- **Contexte :** envoyer les OTP sans coupler le domaine à un fournisseur.
+- **Décision :** SMTP via une couche `integrations`, paramètres configurables par environnement.
+- **Justification :** protocole largement disponible et abstraction du fournisseur.
+- **Alternative écartée :** dépendance directe à un fournisseur propriétaire.
+- **Conséquences :** interface d'adaptateur et variables SMTP à documenter dans [`../reference/configuration.md`](../reference/configuration.md).
+
+## ADR-025 — Détection du gestionnaire de paquets
+
+- **Contexte :** respecter les outils du projet cible.
+- **Décision :** npm, pnpm, Yarn ; détection via lockfiles ; npm pour dossier vide ; clarification si plusieurs lockfiles.
+- **Justification :** ne pas imposer un gestionnaire à un projet existant.
+- **Alternative écartée :** conversion automatique vers npm.
+- **Conséquences :** commandes d'installation et de scripts adaptées au gestionnaire détecté.
+
+## ADR-026 — Détection et adaptation de projets existants
+
+- **Contexte :** intégrer AuthBlueprint sans migration arbitraire.
+- **Décision :** prendre en charge Express 4/5 existant et Prisma 6/7 existant ; avertir si version non supportée ; ne pas imposer de migration.
+- **Justification :** préserver la stabilité du projet.
+- **Alternative écartée :** forcer les versions du nouveau projet.
+- **Conséquences :** compatibilité des templates à tester sur les matrices prises en charge.
+
+## ADR-027 — Questions de conception restantes
+
+Les sujets suivants ne sont pas suffisamment spécifiés pour être considérés comme des décisions validées :
+- framework de tests et conventions de placement ;
+- paramètres de coût Argon2id ;
+- stratégie exacte de contraintes et d'atomicité pour un OTP actif unique ;
+- politique précise pour `Origin` absent et méthodes/chemins sensibles supplémentaires ;
+- politique de réponse concernant les erreurs d'authentification et l'énumération d'e-mails ;
+- conventions détaillées de pagination/format des dates si de futures routes en ont besoin ;
+- stratégie de migration et de résolution de conflits du manifeste au-delà des règles de protection déjà validées.
+
+Ces points doivent être tranchés avant ou pendant l'implémentation concernée, sans être présentés comme des décisions déjà prises.
