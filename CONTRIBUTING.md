@@ -1,0 +1,64 @@
+# Contribuer à AuthBlueprint
+
+Ce document décrit les règles de contribution au dépôt. Il s'applique aux contributeurs humains comme aux agents IA et doit être lu **avant de documenter une nouvelle route ou de modifier l'API existante**.
+
+## 1. Workflow Git (agent IA)
+
+Si le dépôt est sur la branche `develop` et qu'une tâche doit être réalisée, l'agent IA ne travaille **jamais directement sur `develop`**.
+
+1. **Créer une branche depuis `develop`**, avec un nom court et descriptif de la tâche :
+   - `feat/…` pour une fonctionnalité ;
+   - `fix/…` pour une correction ;
+   - `docs/…` pour la documentation ;
+   - `chore/…` pour la maintenance.
+2. **Effectuer la tâche sur cette branche uniquement.**
+3. **Créer un commit par tâche réalisée**, avec un message conventionnel de type `type(scope): description`. Ne jamais mélanger plusieurs tâches dans un même commit.
+4. **Vérifier le formatage et relancer les tests** avant de committer.
+5. **Pousser la branche** sur le remote avec `-u` à la première publication, une fois les commits de la tâche effectués.
+
+## 2. Convention de commits
+
+Format :
+
+```text
+type(scope): description
+```
+
+Types autorisés : `feat`, `fix`, `docs`, `chore`, `refactor`, `test`.
+
+Exemples :
+
+```text
+docs(readme): ajouter le lien vers l'index de documentation
+docs(decisions): déplacer le registre ADR dans docs/decisions
+feat(auth): générer l'endpoint de vérification OTP
+fix(config): valider OTP_HASH_SECRET au démarrage
+```
+
+Règles :
+- un commit = une tâche terminée et cohérente ;
+- description à l'impératif, courte et explicite ;
+- scope facultatif mais recommandé pour cibler le domaine concerné ;
+- pas de commit de travail en cours (WIP) sur une branche poussée.
+
+## 3. Mise à jour de la documentation
+
+Lorsqu'une route est ajoutée ou que l'API existante change, la documentation concernée doit être mise à jour dans le même travail :
+
+- routes et périmètre fonctionnel : [`docs/product/mvp.md`](docs/product/mvp.md) ;
+- nouvelles variables ou valeurs de configuration : [`docs/reference/configuration.md`](docs/reference/configuration.md) ;
+- décision structurante : nouveau ADR dans [`docs/decisions/technical-decisions.md`](docs/decisions/technical-decisions.md) ;
+- impact sur les versions supportées : [`docs/reference/compatibility.md`](docs/reference/compatibility.md) ;
+- règles de couches ou de nommage : [`docs/architecture/architecture-conventions.md`](docs/architecture/architecture-conventions.md) ;
+- vision et frontière runtime : [`docs/product/vision.md`](docs/product/vision.md).
+
+L'index complet se trouve dans [`docs/README.md`](docs/README.md).
+
+## 4. Avant de pousser
+
+- [ ] La branche part bien de `develop` et ne contient pas de commit direct sur `develop`.
+- [ ] Chaque commit correspond à une seule tâche.
+- [ ] Les messages respectent `type(scope): description`.
+- [ ] Le formatage est appliqué et les tests passent.
+- [ ] La documentation concernée est à jour.
+- [ ] La branche est poussée avec `-u` lors de la première publication.
