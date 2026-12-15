@@ -13,7 +13,7 @@ Cette documentation est organisée en quatre catégories : le produit, l'archite
 
 ## Décisions
 
-- [Décisions techniques (ADR)](architecture/technical-decisions.md) — registre des décisions validées et des points encore ouverts.
+- [Décisions techniques (ADR)](decisions/technical-decisions.md) — registre des décisions validées et des points encore ouverts.
 
 ## Références
 
