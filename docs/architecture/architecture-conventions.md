@@ -1,302 +1,267 @@
-# AuthBlueprint — Conventions architecturales
+# AuthBlueprint — Architecture et conventions
 
-> **Version :** 0.1  
-> **Statut :** conventions de référence validées pour le MVP  
-> **Date :** 10 décembre 2026  
-> **Stack de référence :** JavaScript / TypeScript, Node.js, Express, Prisma, PostgreSQL
+**Version documentaire :** 1.0  
+**Statut :** conventions validées pour le MVP
 
-## 1. Objectif du document
+## 1. Architectures prises en charge
 
-Ce document formalise les responsabilités des couches utilisées dans le code généré par AuthBlueprint. Il sert de référence pour concevoir les templates, vérifier les dépendances et maintenir une séparation claire des responsabilités.
-
-Les conventions décrivent les responsabilités logiques. L'emplacement physique des fichiers dépend de l'architecture sélectionnée :
-
+Deux organisations sont prises en charge :
 - **Layered** : les fichiers sont regroupés par couche ;
 - **Feature-based** : les fichiers sont regroupés par fonctionnalité, puis par couche.
 
-Le développeur peut personnaliser les noms et chemins. La personnalisation des chemins ne change pas les responsabilités définies ici.
+Le développeur peut personnaliser les noms et chemins, mais les responsabilités logiques des couches doivent être conservées.
 
-## 2. Principes transversaux
+## 2. Structure Layered
 
-### 2.1. Une responsabilité explicite par composant
+```text
+src/
+  config/
+  errors/
+  middlewares/
+  integrations/
+  controllers/
+  services/
+  repositories/
+  helpers/
+  builders/
+  rules/
+  validators/
+  utils/
+  lib/
+```
 
-Chaque fonction, fichier et dossier doit avoir une raison d'exister et une responsabilité identifiable. Une couche ne doit pas servir de dépôt générique pour du code qui ne trouve pas sa place ailleurs.
+## 3. Structure Feature-based
 
-### 2.2. Le service orchestre
+```text
+src/
+  config/
+  errors/
+  middlewares/
+  integrations/
+  lib/
+  modules/
+    auth/
+      controllers/
+      services/
+      repositories/
+      helpers/
+      builders/
+      rules/
+      validators/
+      utils/
+```
 
-Le service coordonne l'exécution d'un cas d'utilisation. Il ne doit pas devenir l'endroit où toutes les règles, constructions de données et opérations métier sont implémentées.
+## 4. Responsabilités des couches
 
-### 2.3. Les règles métier sont isolées
+### Controllers
+- Frontière HTTP.
+- Extraient les données de la requête.
+- Appellent le service correspondant.
+- Construisent ou transmettent la réponse HTTP selon le format standard.
+- Ne contiennent pas les règles métier.
 
-Une rule reçoit les données nécessaires à sa vérification. Elle ne récupère pas elle-même des données auprès d'une autre couche. Elle déclenche l'erreur appropriée si la règle n'est pas respectée.
+### Services
+- Orchestration d'un cas d'utilisation.
+- Coordonnent helpers, repositories, rules, builders, utils et integrations.
+- Ne contiennent pas de conditions métier (`if`, `else`, `switch`) selon la convention stricte retenue.
+- N'appellent pas directement un autre service.
 
-### 2.4. Les dépendances doivent rester maîtrisées
+**Point d'attention d'implémentation :** les branches purement techniques de contrôle de flux (par exemple gestion d'une valeur optionnelle) doivent être arbitrées avec soin pour ne pas transformer cette règle en complexité artificielle. Les décisions métier doivent rester dans `rules`/`helpers`.
 
-Le graphe de dépendances doit être acyclique. Les dépendances circulaires sont interdites. Une réutilisation entre composants de même couche est possible lorsqu'elle a un sens fonctionnel et respecte la responsabilité de chaque composant.
+### Repositories
+- Accès à la base de données uniquement.
+- Pas de règles métier.
+- Un repository n'appelle pas un autre repository.
 
-En cas de réutilisation, privilégier un composant partagé clairement responsable plutôt que créer une chaîne de délégations artificielle ou trop profonde.
+### Validators
+- Validation de forme et de conformité des `body`, `params` et `query`.
+- Bibliothèque : Joi.
+- Pas de vérification métier nécessitant une interrogation DB.
 
-### 2.5. Les composants transversaux ne sont pas des raccourcis
+### Rules
+- Vérifient une règle métier à partir des données reçues.
+- N'appellent pas d'autres couches.
+- N'accèdent ni à la base ni à des services externes.
+- Signalent les violations via le système d'erreurs centralisé.
 
-`utils`, `config`, `errors` et `integrations` ne doivent pas devenir des dossiers fourre-tout. Leur portée et leurs responsabilités sont définies ci-dessous.
+### Helpers
+- Opérations cohérentes qui allègent l'orchestration des services.
+- Peuvent appeler rules, repositories, builders, utils, integrations et autres helpers.
+- Pas de cycles ni de chaînes d'appels profondes.
 
-## 3. Responsabilités des couches
+### Builders
+- Assemblent des données déjà préparées pour la persistance ou une opération ciblée.
+- Ne réalisent ni traitement métier ni sanitization.
 
-### 3.1. `controllers`
+### Utils
+- Fonctions techniques réutilisables, par exemple hash, verifyHash, génération JWT et fonctions de transformation génériques.
 
-**Responsabilité :** gérer la frontière HTTP.
+### Integrations
+- Adaptateurs de fournisseurs externes.
+- Le métier ne dépend pas directement d'un fournisseur concret.
+- SMTP est le premier adaptateur e-mail du MVP.
 
-Un controller :
+### Config
+- Lecture et validation centralisées de la configuration.
+- Aucun accès direct à `process.env` en dehors du module de configuration.
 
-1. récupère les données utiles de la requête (`body`, `params`, `query`, headers ou contexte injecté) ;
-2. appelle le service correspondant ;
-3. retourne la réponse HTTP.
+### Errors
+- `AppError`, normalisation, factories, codes stables par domaine et fonctions d'erreur.
+- Le statut HTTP et le code applicatif sont distincts.
 
-Un controller ne porte pas de logique métier et ne reproduit pas les traitements des services, helpers, rules ou repositories.
+### Middlewares
+- Middleware de validation.
+- Middleware de normalisation des erreurs.
+- Middleware global de gestion des erreurs.
+- Autres middlewares uniquement lorsqu'une fonctionnalité les exige.
 
-### 3.2. `services`
+### Lib
+- Infrastructure partagée ne relevant pas d'une couche métier, par exemple logger.
 
-**Responsabilité :** orchestrer le cas d'utilisation.
+## 5. Graphe de dépendances
 
-Un service coordonne les appels nécessaires aux autres composants et décrit le déroulement du processus. Il peut notamment appeler helpers, repositories, rules, builders et utils.
+- Les dépendances doivent rester acycliques.
+- Aucun cycle entre modules/couches.
+- Les repositories ne se coordonnent pas entre eux.
+- Les services ne s'appellent pas entre eux.
+- Les règles métier restent indépendantes des accès DB et des fournisseurs externes.
+- Les dépendances doivent aller vers des abstractions stables et des responsabilités plus élémentaires.
 
-Convention stricte du porteur du projet : le service ne contient pas de branchement conditionnel (`if`, `else`, `switch`) pour porter une logique métier. Les conditions et traitements doivent être délégués à la couche responsable (par exemple une rule ou un helper). Le service reste un orchestrateur.
+## 6. Nommage
 
-Un service ne doit pas appeler directement un autre service. Si une opération commune est nécessaire, elle doit être identifiée et placée dans un composant ayant la responsabilité appropriée, généralement un helper ou un composant partagé.
+### Dossiers
+Les noms de couches sont au pluriel :
 
-### 3.3. `repositories`
+```text
+controllers/
+services/
+repositories/
+validators/
+helpers/
+builders/
+rules/
+utils/
+middlewares/
+integrations/
+```
 
-**Responsabilité :** accéder à la base de données.
+### Fichiers
+Format : `nomFonctionnel.nomCouche.js`, avec le nom de la couche au singulier.
 
-Un repository exécute les opérations de persistance demandées : création, lecture, mise à jour, suppression et requêtes nécessaires au domaine.
+```text
+auth.controller.js
+auth.service.js
+auth.repository.js
+auth.validator.js
+auth.helper.js
+auth.builder.js
+auth.rule.js
+auth.middleware.js
+```
 
-Il n'applique pas de règles métier et ne décide pas du déroulement d'un cas d'utilisation. Les critères `where`, filtres et autres paramètres nécessaires à une requête restent des éléments de l'accès aux données, pas des décisions métier du repository.
+- Les fichiers utilisent des noms fonctionnels en minuscules/camelCase selon le nom fonctionnel.
+- Le suffixe de couche est au singulier.
+- Extensions : `.js` ou `.ts` selon le langage du projet.
+- Ne pas utiliser `authController.js` comme convention par défaut.
 
-Un repository ne doit pas appeler un autre repository. Les transactions et le client de base de données sont fournis selon le contrat défini par l'adapter de persistance.
+## 7. Langage et modules
 
-### 3.4. `validators`
+Pour un dossier vide :
+- JavaScript par défaut ;
+- CommonJS par défaut.
 
-**Responsabilité :** valider la forme et la conformité des données entrantes.
+TypeScript et ESM restent pris en charge comme choix explicites et pour les projets existants. La CLI doit détecter les conventions d'un projet existant lorsque possible et éviter de convertir le système de modules sans demande explicite.
 
-Le MVP utilise Joi pour valider notamment `body`, `params` et `query` avant l'exécution du controller ou du service.
+## 8. Validation des requêtes
 
-Les validators ne réalisent pas de vérifications métier nécessitant une consultation de la base de données. Ces vérifications appartiennent aux règles métier et aux composants qui leur fournissent les données.
+Le middleware Joi de référence :
+- reçoit un schéma et une source (`body` par défaut) ;
+- appelle `schema.validate(req[source], { convert: true, abortEarly: true, stripUnknown: false })` ;
+- transmet la première erreur avec `next(errors.validationError(error.details[0].message))` ;
+- réinjecte la valeur validée dans `req[source]` ;
+- redéfinit `req.query` avec `Object.defineProperty` sous Express 5 ;
+- ne construit pas de réponse HTTP.
 
-### 3.5. `rules`
+La valeur `source` doit être validée contre la liste autorisée `body`, `params`, `query`.
 
-**Responsabilité :** vérifier une règle métier à partir de données reçues et déclencher une erreur si elle est violée.
+## 9. Gestion des erreurs
 
-Une rule :
+Le middleware global est l'unique frontière de traduction en HTTP.
 
-- reçoit un attribut, un objet ou les seules données nécessaires à la vérification ;
-- effectue une vérification métier ciblée ;
-- ne fait aucun accès à la base de données ;
-- n'appelle aucune autre couche ;
-- ne réalise aucun appel externe ;
-- déclenche l'erreur via `throw` lorsque la règle n'est pas respectée.
+Enveloppe de production :
 
-Une rule peut importer les fonctions du système central d'erreurs afin de construire l'erreur appropriée, puis la lancer. Elle ne connaît pas Express et ne construit pas de réponse HTTP.
-
-Exemple illustratif :
-
-```javascript
-exports.checkEmail = (email) =>
+```json
 {
-    if (!email)
-    {
-        throw authErrors.emailRequired();
-    }
-};
+  "success": false,
+  "statusCode": 401,
+  "message": "Invalid credentials",
+  "data": null
+}
 ```
 
-Lorsque la règle dépend d'une information persistée, le service ou helper récupère cette information via le repository, puis transmet le résultat à la rule. La rule ne fait pas elle-même la requête.
+En développement, une propriété `debug` peut être ajoutée :
 
-### 3.6. `helpers`
-
-**Responsabilité :** encapsuler une opération métier cohérente qui allégerait autrement le service.
-
-Un helper permet au service de conserver son rôle d'orchestration. Il peut coordonner plusieurs opérations liées et faire appel, selon le besoin, aux rules, repositories, builders, utils, integrations et autres helpers.
-
-Les services peuvent également appeler directement ces composants ; l'existence d'un helper n'est pas une obligation pour chaque opération.
-
-Les appels helper → helper sont autorisés lorsque la réutilisation est justifiée. Les dépendances doivent rester acycliques, les responsabilités identifiables et les chaînes d'appels raisonnablement simples.
-
-Un helper ne doit pas devenir un deuxième service généraliste ni un emplacement où l'on déplace simplement du code sans responsabilité cohérente.
-
-### 3.7. `builders`
-
-**Responsabilité :** assembler des données déjà préparées dans la forme attendue par la persistance ou par un autre composant défini.
-
-Un builder ne fait qu'assembler. Il ne doit pas :
-
-- valider les règles métier ;
-- effectuer la sanitization ;
-- hacher ou transformer les valeurs ;
-- exécuter des requêtes ;
-- déclencher des communications externes.
-
-Les traitements des données sont réalisés en amont par les composants dédiés. Le builder reçoit les valeurs prêtes et construit l'objet final.
-
-### 3.8. `utils`
-
-**Responsabilité :** fournir des fonctions utilitaires transversales, réutilisées à plusieurs endroits du projet, sans porter une opération métier propre à un cas d'utilisation.
-
-Exemples possibles :
-
-- hachage et vérification d'un hash (`hash`, `verifyHash`) ;
-- génération et vérification de JWT (`generateJWT`, `verifyJWT`) ;
-- petites fonctions techniques communes utilisées par plusieurs composants.
-
-Un utilitaire doit rester générique dans son périmètre. Une opération métier spécifique à l'inscription, à la vérification OTP ou à la connexion n'appartient pas à `utils`.
-
-Les utilitaires peuvent composer d'autres utilitaires si cela reste simple et sans cycle.
-
-### 3.9. `middlewares`
-
-**Responsabilité :** intervenir dans le cycle requête-réponse d'Express.
-
-AuthBlueprint ne génère que les middlewares nécessaires aux fonctionnalités demandées et à leur raccordement. Il ne crée pas une collection systématique de middlewares inutilisés.
-
-Les middlewares peuvent notamment gérer l'authentification, la validation à la frontière HTTP, la limitation de requêtes ou les erreurs lorsque ces fonctions sont incluses et nécessaires.
-
-### 3.10. `integrations`
-
-**Responsabilité :** encapsuler les communications avec des services ou fournisseurs externes.
-
-Pour le MVP, l'intégration initiale est l'envoi d'e-mails par SMTP générique. Les services et helpers métier utilisent un contrat interne commun et ne dépendent pas directement d'une API fournisseur.
-
-L'ajout ultérieur d'un fournisseur doit se faire par un nouvel adaptateur. La sélection du fournisseur doit être pilotée par la configuration d'environnement lorsqu'il existe plusieurs adaptateurs disponibles, sans modification de la logique métier.
-
-### 3.11. `config`
-
-**Responsabilité :** centraliser la lecture, la conversion et la validation des variables d'environnement.
-
-Le projet généré contient `src/config`. Les couches ne lisent pas directement `process.env` ; elles consomment une configuration validée et exportée par ce module.
-
-Les paramètres opérationnels OTP, JWT, SMTP, cookies et base de données doivent être externalisés lorsqu'ils doivent être configurables. Une configuration invalide ou une variable obligatoire absente doit être signalée au démarrage.
-
-### 3.12. `errors`
-
-**Responsabilité :** fournir le mécanisme central de construction et de normalisation des erreurs applicatives.
-
-Structure de référence :
-
-```text
-src/errors/
-├── appError.error.js
-├── errorFactory.error.js
-├── codes/
-│   ├── auth.codes.js
-│   └── user.codes.js
-└── domains/
-    ├── auth.errors.js
-    └── user.errors.js
+```json
+{
+  "debug": {
+    "code": "AUTH_INVALID_CREDENTIALS",
+    "timestamp": "2026-12-14T18:00:00.000Z",
+    "path": "/api/v1/auth/login",
+    "stack": "..."
+  }
+}
 ```
 
-Rôles :
+Règles :
+- messages publics sans détail technique ;
+- codes applicatifs stables ;
+- aucune stack trace, requête SQL ou donnée secrète en production ;
+- `statusCode` correspond au statut HTTP réel ;
+- `data` vaut `null` pour les erreurs dans la convention initiale.
 
-- `AppError` : classe de base des erreurs applicatives opérationnelles ;
-- `errorFactory` : construit et retourne une instance `AppError` ;
-- `codes/` : codes d'erreur stables regroupés par domaine ;
-- `domains/` : fonctions propres à chaque domaine qui retournent une instance `AppError`.
+## 10. Réponses de succès
 
-Les fonctions de `domains/` ne font pas elles-mêmes `throw`. La couche qui détecte la violation — en particulier une rule — déclenche l'erreur avec `throw`.
-
-### 3.13. `errorNormalizer` et `errorHandler`
-
-Ces middlewares se trouvent dans `src/middlewares`.
-
-- `errorNormalizer` reconnaît des erreurs techniques connues (par exemple Prisma ou JWT), les convertit en erreurs applicatives et préserve les `AppError` existantes.
-- `errorHandler` est la frontière HTTP finale. Il détermine le statut et le format de réponse, journalise les détails utiles et masque les erreurs internes inattendues en production.
-
-Une erreur inconnue ne doit pas exposer son `message` technique ou sa stack au client en production. Le client reçoit un message générique ; les détails restent dans les logs protégés.
-
-## 4. Principes de dépendances
-
-Les appels entre composants doivent être justifiés par leur responsabilité. Les règles suivantes constituent la base du MVP :
-
-- controller → service correspondant ;
-- service → composants nécessaires à l'orchestration (helpers, repositories, rules, builders, utils, integrations) ;
-- helper → composants utiles à son opération métier, y compris un autre helper si nécessaire ;
-- rule → données reçues et fonctions du système d'erreurs, sans appel à une autre couche ;
-- repository → client de persistance et base de données ;
-- builder → données déjà préparées ;
-- validator → schéma Joi et outils de validation associés ;
-- middleware → dépendances nécessaires à sa fonction HTTP ;
-- integration → API ou SDK du fournisseur externe et sa configuration.
-
-Règles transversales :
-
-1. Le graphe de dépendances doit être acyclique.
-2. Un service ne dépend pas d'un autre service.
-3. Un repository ne dépend pas d'un autre repository.
-4. Un controller ne dépend pas d'un autre controller.
-5. Une rule n'appelle aucune autre couche.
-6. Un composant ne doit pas détourner sa responsabilité pour éviter de créer le composant approprié.
-7. La réutilisation au sein d'une même couche est permise lorsqu'elle est cohérente et ne crée pas de cycle ; elle n'est pas une obligation.
-8. Éviter les chaînes d'appels inutilement profondes et les dépendances qui transforment un composant en point de passage universel.
-
-## 5. Organisation physique par architecture
-
-Les exemples sont des structures par défaut, pas des chemins imposés. Les composants inutiles à la fonctionnalité demandée ne sont pas générés.
-
-### 5.1. Layered
-
-```text
-src/
-├── config/
-├── errors/
-├── middlewares/
-├── integrations/
-├── controllers/
-├── services/
-├── repositories/
-├── helpers/
-├── builders/
-├── rules/
-├── validators/
-├── utils/
-└── lib/
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Operation completed successfully",
+  "data": null
+}
 ```
 
-### 5.2. Feature-based
+Les quatre propriétés sont obligatoires dans toute réponse JSON de succès. `message` ne peut pas être omis. `data` peut être `null` ou contenir les données pertinentes. Une réponse HTTP `204` ne peut pas transporter cette enveloppe.
 
-```text
-src/
-├── config/
-├── errors/
-├── middlewares/
-├── integrations/
-├── lib/
-└── modules/
-    └── auth/
-        ├── controllers/
-        ├── services/
-        ├── repositories/
-        ├── helpers/
-        ├── builders/
-        ├── rules/
-        ├── validators/
-        └── utils/
-```
+## 11. Routes
 
-Les composants transversaux (configuration, erreurs, initialisation de l'infrastructure et intégrations partagées) peuvent rester à la racine de `src` dans l'organisation Feature-based. Leur emplacement précis peut être configuré, sans changer leur responsabilité.
+Préfixe par défaut : `/api/v1/auth`.
 
-## 6. Configuration et génération
+Le préfixe est configurable. Les routes MVP sont décrites dans [`../product/mvp.md`](../product/mvp.md).
 
-- Les responsabilités décrites ici sont indépendantes de JavaScript, TypeScript, CommonJS et ESM.
-- Les conventions de nommage et chemins sont configurables.
-- Les composants sont identifiés logiquement dans le manifeste AuthBlueprint, pas uniquement par leur nom de fichier.
-- Le moteur vérifie les dépendances et l'intégrité avant d'ajouter une fonctionnalité.
-- Un fichier existant ou modifié manuellement n'est jamais remplacé silencieusement.
-- Toute modification d'un fichier existant doit être prévisualisée et validée par le développeur.
+## 12. Logging
 
-## 7. Points à préciser dans les spécifications techniques
+- Pino est le logger par défaut.
+- Interface centralisée : `src/lib/logger.js`.
+- Logs structurés JSON.
+- Niveau configurable par environnement.
+- Masquage des mots de passe, OTP, tokens, secrets et autres données d'authentification.
+- Aucun `console.log` dans le code applicatif généré.
+- Une sortie lisible en développement peut être fournie sans changer la structure logique des événements.
 
-- Contrats TypeScript exacts des couches et règles d'import.
-- Conventions détaillées de nommage des fichiers, fonctions et exports.
-- Format et cycle de vie du manifeste.
-- Stratégie de détection d'un fichier déplacé ou renommé manuellement.
-- Contrat de l'adapter SMTP et configuration multi-fournisseur.
-- Contrat de retour et propagation des erreurs asynchrones selon les versions d'Express prises en charge.
-- Framework de test et organisation des tests générés.
+## 13. Génération et protection des fichiers
+
+| État | Action |
+|---|---|
+| Fichier absent | Générer |
+| Fichier identique au contenu attendu | Ne rien faire |
+| Fichier différent, aucune modification manuelle détectée | Montrer un aperçu et demander confirmation |
+| Fichier modifié manuellement | Préserver ; confirmation explicite avant toute modification |
+| Fichier supprimé manuellement | Ne pas recréer sans confirmation |
+
+Le manifeste local conserve des identifiants logiques stables, les chemins, dépendances et empreintes nécessaires à la détection des changements.
+
+Aucune mise à jour ne doit écraser silencieusement une personnalisation. Les modifications doivent être explicites et traçables.
+
+## 14. Tests
+
+Chaque fonctionnalité générée doit inclure ses tests. Les tests doivent être placés conformément à la convention détectée ou choisie par le projet cible. Le framework de test reste à décider.
