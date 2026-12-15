@@ -1,8 +1,8 @@
 # AuthBlueprint — Registre des décisions techniques (ADR)
 
-**Version documentaire :** 1.0  
+**Version documentaire :** 1.1  
 **Statut :** décisions consolidées du cadrage MVP  
-**Convention :** les décisions ci-dessous sont validées sauf mention « à préciser ».
+**Convention :** les décisions ci-dessous sont validées sauf mention explicite « reporté » ou « à préciser ». Les décisions 1.1 complètent les décisions antérieures ; lorsqu'une décision est contredite, l'ancien ADR est conservé et marqué comme remplacé par le nouvel ADR.
 
 ## ADR-001 — Générateur de code, pas de service runtime hébergé
 
@@ -81,6 +81,8 @@
 
 ## ADR-010 — Statuts HTTP sémantiques
 
+**Statut :** remplacé par ADR-028 — Anti-énumération et réponses register/resend.
+
 - **Contexte :** assurer une intégration conforme aux clients HTTP et outils d'observabilité.
 - **Décision :** utiliser les statuts adaptés : 201 pour inscription, 200 pour succès usuels, 400 validation, 401 authentification, 404 ressource absente, 409 conflit, 500 erreur inattendue.
 - **Justification :** respect de la sémantique HTTP.
@@ -154,6 +156,8 @@
 
 ## ADR-019 — Sessions persistées et tokenVersion
 
+**Statut :** remplacé par ADR-030 — Contrôle de session et tokenVersion dans access middleware.
+
 - **Contexte :** préparer la révocation future sans stocker les JWT.
 - **Décision :** ne pas stocker les JWT ; créer une `UserSession` à chaque connexion ; ajouter `tokenVersion` à `User`, initialisé à 0 ; vérifier la session au refresh.
 - **Justification :** base de données prête pour une évolution vers la révocation.
@@ -175,7 +179,7 @@
 - **Justification :** stratégie initiale explicite et centralisée.
 - **Alternative étudiée :** double-submit cookie.
 - **Alternative non retenue :** double-submit cookie reporté.
-- **Conséquences :** définir le comportement si Origin est absent ; configurer précisément les origines ; ne pas considérer SameSite/Origin comme protection universelle.
+- **Conséquences :** pour le web avec cookie refresh, Origin doit être présent et correspondre exactement à la liste autorisée ; pour mobile avec refresh JSON, son absence seule n’entraîne pas de refus. Configurer précisément les origines ; ne pas considérer SameSite/Origin comme protection universelle.
 
 ## ADR-022 — Normalisation des e-mails
 
@@ -217,15 +221,69 @@
 - **Alternative écartée :** forcer les versions du nouveau projet.
 - **Conséquences :** compatibilité des templates à tester sur les matrices prises en charge.
 
-## ADR-027 — Questions de conception restantes
+## ADR-027 — Points reportés ou à préciser
 
-Les sujets suivants ne sont pas suffisamment spécifiés pour être considérés comme des décisions validées :
-- framework de tests et conventions de placement ;
-- paramètres de coût Argon2id ;
-- stratégie exacte de contraintes et d'atomicité pour un OTP actif unique ;
-- politique précise pour `Origin` absent et méthodes/chemins sensibles supplémentaires ;
-- politique de réponse concernant les erreurs d'authentification et l'énumération d'e-mails ;
-- conventions détaillées de pagination/format des dates si de futures routes en ont besoin ;
-- stratégie de migration et de résolution de conflits du manifeste au-delà des règles de protection déjà validées.
+Les sujets suivants ne sont pas des décisions validées et restent explicitement reportés ou à préciser :
+- stratégie technique détaillée de contrainte/transaction/lock garantissant l'atomicité d'un OTP actif unique ; le résultat fonctionnel (un seul OTP actif par utilisateur et usage) est validé ;
+- conventions détaillées de pagination et format des dates pour d'éventuelles routes futures ;
+- stratégie de migration et de résolution de conflits du manifeste au-delà des règles de protection des fichiers déjà validées ;
+- incrémentation de `tokenVersion` dans le cadre d'une fonctionnalité future d'invalidation globale ;
+- mise à jour de `lastUsedAt` : champ conservé, stratégie de mise à jour reportée ; aucune mise à jour à chaque requête n'est exigée au MVP.
 
-Ces points doivent être tranchés avant ou pendant l'implémentation concernée, sans être présentés comme des décisions déjà prises.
+Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énumération de register/resend et les contrôles access/refresh ne sont plus des questions ouvertes : ils sont décidés dans les ADR complémentaires ci-dessous et les documents correspondants.
+
+## ADR-028 — Anti-énumération et réponses register/resend
+
+**Remplace :** ADR-010 — Statuts HTTP sémantiques.
+
+- **Contexte :** empêcher de déduire l'existence ou l'état d'un compte via l'inscription et le renvoi OTP.
+- **Décision :** `POST /register` et `POST /resend-otp` retournent toujours `202` et la même enveloppe : `success=true`, `statusCode=202`, message `Si cette adresse peut être utilisée, un e-mail vous sera envoyé.`, `data=null`.
+- **Justification :** réponse observable identique, quel que soit l'état du compte.
+- **Alternative écartée :** statuts/messages différents selon compte existant, vérifié ou OTP envoyé.
+- **Conséquences :** le traitement interne peut différer ; aucune information d'existence/état n'est exposée. Les autres endpoints d'authentification doivent aussi éviter les signaux d'énumération.
+
+## ADR-029 — Services comme orchestrateurs stricts
+
+- **Contexte :** empêcher la dispersion des décisions métier dans les services.
+- **Décision :** interdiction stricte des `if`, `else` et `switch` utilisés pour prendre une décision métier dans les services. Les services orchestrent les composants responsables ; l'orchestration séquentielle reste permise.
+- **Justification :** responsabilités explicites et règles métier localisées.
+- **Alternative écartée :** autoriser librement les branches métier dans les services.
+- **Conséquences :** déléguer les branches métier à `rules`, `helpers` ou composants adaptés. Les contrôles purement techniques ne doivent pas servir à contourner la règle.
+
+## ADR-030 — Contrôle de session et tokenVersion dans access middleware
+
+**Remplace :** ADR-019 — Sessions persistées et tokenVersion.
+
+- **Contexte :** assurer la révocation/invalidation effective des jetons via état DB.
+- **Décision :** le middleware access vérifie à chaque requête protégée la signature, expiration, type, claims, existence utilisateur, égalité `tokenVersion`, existence et association de session, `revokedAt` nul et session non expirée. L'endpoint refresh applique les vérifications correspondantes.
+- **Justification :** un JWT valide cryptographiquement ne suffit pas si la session ou la version utilisateur n'est plus valide.
+- **Alternative écartée :** contrôle de session uniquement au refresh ou vérification purement cryptographique.
+- **Conséquences :** accès DB à chaque requête protégée ; `revokedAt` est prêt et contrôlé, même si logout/révocation effective est hors MVP.
+
+## ADR-031 — Paramètres Argon2id
+
+- **Contexte :** fixer un profil de hachage initial reproductible.
+- **Décision :** `memoryCost=19456`, `timeCost=2`, `parallelism=1`, centralisés et configurables.
+- **Justification :** profil par défaut documenté et cohérent entre générations.
+- **Alternative écartée :** paramètres non définis ou dispersés dans le code.
+- **Conséquences :** conserver les paramètres avec chaque hash pour permettre la vérification après évolution de configuration.
+
+## ADR-032 — Jest comme framework de tests par défaut
+
+- **Contexte :** choisir un framework initial pour les tests générés.
+- **Décision :** Jest par défaut, avec configuration adaptée à JavaScript/TypeScript et CommonJS/ESM.
+- **Justification :** fournir un choix par défaut uniforme au générateur.
+- **Alternative écartée :** laisser le framework indéfini pour chaque génération.
+- **Conséquences :** tests générés avec chaque fonctionnalité ; compatibilité à vérifier sur la matrice supportée.
+
+## ADR-033 — Politique Origin différenciée selon le transport
+
+- **Contexte :** préciser le contrôle CSRF selon le transport du refresh token.
+- **Décision :** pour le web avec cookie refresh, `Origin` doit être présent et correspondre exactement à `AUTH_ALLOWED_ORIGINS`, sinon `403`. Pour mobile avec refresh JSON, l'absence d'Origin seule n'entraîne pas de refus.
+- **Justification :** contrôle strict du flux cookie sans bloquer les clients mobiles qui n'envoient pas cet en-tête.
+- **Alternative écartée :** traiter l'absence d'Origin de façon identique pour tous les transports.
+- **Conséquences :** transport explicitement configuré ; origines centralisées et validées.
+
+## Historique documentaire
+
+- **1.1 :** ADR-010 et ADR-019 conservés et marqués comme remplacés par ADR-028 et ADR-030 ; décisions validées depuis la v1.0 ajoutées en ADR-028 à ADR-033 ; les points encore reportés sont isolés dans ADR-027.

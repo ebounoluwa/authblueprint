@@ -1,5 +1,7 @@
 # Documentation AuthBlueprint
 
+**Version documentaire :** 1.1
+
 Cette documentation est organisée en quatre catégories : le produit, l'architecture, les décisions et les références techniques.
 
 ## Produit
@@ -19,6 +21,10 @@ Cette documentation est organisée en quatre catégories : le produit, l'archite
 
 - [Configuration](reference/configuration.md) — variables d'environnement, secrets, cookies et configuration du projet.
 - [Compatibilité](reference/compatibility.md) — versions supportées, gestionnaires de paquets et matrice de compatibilité.
+
+## Historique
+
+- [Historique documentaire](CHANGELOG.md) — versions successives des documents de cadrage et modifications apportées.
 
 ## Règles de maintenance
 
