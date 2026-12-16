@@ -1,6 +1,6 @@
 # AuthBlueprint — Configuration
 
-**Version documentaire :** 1.2  
+**Version documentaire :** 1.1  
 **Statut :** conventions et valeurs par défaut consolidées
 
 ## 1. Principes
@@ -183,6 +183,7 @@ LOG_LEVEL=info
 - Masquer les secrets dans les erreurs et logs.
 - Les variables obligatoires ne doivent pas recevoir de valeur fictive silencieuse.
 
+
 ## 13. Paramètres Argon2id
 
 Paramètres par défaut, centralisés et configurables :
@@ -201,4 +202,3 @@ Chaque hash doit conserver les paramètres nécessaires à sa vérification. Les
 ## 14. Historique documentaire
 
 - **1.1 :** précision SMTP (Nodemailer, port 587/STARTTLS, port 465/TLS), origine autorisée et politique CSRF web/mobile, variable `LOG_LEVEL`, paramètres Argon2id.
-- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.

@@ -2,16 +2,16 @@
 
 ## Version 1.2 — 2026-12-16
 
-Ajout de la documentation interne et adaptation du protocole de mise à jour au dépôt.
+Clarification du catalogue fonctionnel MVP et alignement documentaire avec la spécification CLI.
 
 ### Modifications principales
-- Protocole interne adapté : workflow d'intégration `develop` → `staging` → `main`, version documentaire, convention de commits, règles du changelog et checklist de mise à jour pointant vers les documents propriétaires réels.
-- Procédure de release logicielle (SemVer, `package.json`, tag) conservée en annexe, à activer au début de l'implémentation.
-- Convention de commits unifiée dans `CONTRIBUTING.md` (types `perf` inclus) avec renvoi vers le protocole interne pour l'intégration et la release.
-- Documentation interne ajoutée à l'index de `docs/README.md`.
-
-### Documents
-Les six documents de cadrage sont conservés ; leurs en-têtes et l'index passent en version documentaire 1.2.
+- Catalogue MVP fixé à `registration`, `email-verification`, `login` et `refresh`.
+- `verify-otp` et `resend-otp` explicitement définies comme opérations de `email-verification`.
+- `password-reset`, `two-factor-authentication` et le rate limiting explicitement exclus du MVP.
+- Distinction maintenue entre le catalogue d'authentification et les commandes CLI `remove` / `update`.
+- Ajout de précisions de périmètre dans la vision, le MVP, les conventions architecturales, les décisions techniques et la compatibilité.
+- Ajout de la spécification de la CLI v0.3 et du rapport de revue croisée associé.
+- `configuration.md` conservé strictement inchangé en version 1.1.
 
 ## Version 1.1 — 2026-12-15
 
@@ -27,7 +27,6 @@ Consolidation des six documents de cadrage originaux v1.0 à partir des décisio
 - Politique Origin précisée selon transport web cookie ou mobile JSON.
 - Configuration SMTP précisée : Nodemailer, port 587/STARTTLS par défaut, port 465/TLS implicite.
 - ADR-027 nettoyé : décisions validées transférées dans ADR-028 à ADR-033 ; points réellement reportés conservés comme tels.
-- ADR-010 et ADR-019 conservés et marqués comme remplacés par ADR-028 et ADR-030, sans réécriture d'un ADR accepté.
 
 ### Documents
 Les six documents v1.0 ont été conservés et mis à jour. Aucun des six n'a été reconstruit.

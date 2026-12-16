@@ -33,6 +33,22 @@ La détection automatique est utilisée lorsqu'elle est suffisamment fiable. En 
 - Configuration centralisée et validation au démarrage.
 - Logging avec Pino.
 
+
+## 3.1. Catalogue canonique des fonctionnalités
+
+Le catalogue MVP contient exactement les fonctionnalités suivantes :
+
+| Feature ID | Périmètre |
+|---|---|
+| `registration` | Inscription |
+| `email-verification` | Vérification d'adresse e-mail ; opérations `verify-otp` et `resend-otp` |
+| `login` | Connexion |
+| `refresh` | Renouvellement de l'access token |
+
+`verify-otp` et `resend-otp` sont des opérations de `email-verification` ; elles ne doivent pas être publiées comme features indépendantes.
+
+Sont explicitement hors du catalogue MVP : `password-reset`, `two-factor-authentication` et le rate limiting. Leur mention éventuelle dans une documentation historique ou une liste d'évolutions ne les rend pas disponibles dans le MVP.
+
 ## 4. Flux OTP
 
 Valeurs par défaut configurables :
@@ -326,7 +342,8 @@ Jest est le framework par défaut. La configuration doit être adaptée au langa
 - Bases autres que PostgreSQL.
 - Fournisseurs e-mail autres que SMTP comme intégration initiale.
 
+
 ## 15. Historique documentaire
 
 - **1.1 :** activation des contrôles de session et `tokenVersion` dans le middleware access et refresh ; clarification de `revokedAt` et `lastUsedAt` ; réponses anti-énumération `202` pour inscription et renvoi OTP ; paramètres Argon2id et politique Origin précisées ; Jest fixé par défaut.
-- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
+- **1.2 :** ajout du catalogue canonique des fonctionnalités (section 3.1) et des exclusions explicites du MVP.
