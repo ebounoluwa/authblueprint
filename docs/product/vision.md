@@ -71,7 +71,20 @@ Les éléments suivants ne sont pas des engagements du MVP :
 - révocation complète et gestion avancée des sessions ;
 - migration automatique et destructive d'une architecture existante.
 
+
 ## 9. Historique documentaire
 
 - **1.1 :** aucune modification de la vision produit ; mise à jour de version pour alignement avec les décisions techniques et le périmètre MVP consolidés.
-- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
+
+
+## 8. Catalogue fonctionnel du MVP
+
+Le catalogue de fonctionnalités d'authentification livré dans le MVP comprend exactement :
+
+1. `registration` ;
+2. `email-verification`, qui expose les opérations `verify-otp` et `resend-otp` ;
+3. `login` ;
+4. `refresh`.
+
+`verify-otp` et `resend-otp` sont des opérations de `email-verification`, et non des fonctionnalités autonomes. `password-reset`, `two-factor-authentication` et le rate limiting sont hors du catalogue MVP. Les commandes de gestion de la CLI (`remove` et `update`) ne sont pas des fonctionnalités d'authentification et restent disponibles dans la première version de la CLI.
+- **1.2 :** ajout du catalogue fonctionnel du MVP (section 8).

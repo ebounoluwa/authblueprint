@@ -100,8 +100,8 @@ Une fois l'intégration terminée, l'agent reprend l'opération suivante demand�
 La version de référence est celle affichée en tête de [`docs/README.md`](../README.md) :
 `**Version documentaire :** X.Y`.
 
-- Elle est **propagée** dans l'en-tête de chaque document de `docs/` et dans le pied de
-  page du `README.md` racine.
+- Elle est affichée en tête de chaque document de `docs/` (version de sa dernière mise à
+  jour) et dans le pied de page du `README.md` racine.
 - Un incrément se décide au moment de la publication documentaire, pas à chaque tâche :
   une tâche alimente l'historique, la version est figée à la consolidation.
 - Incréments (SemVer adapté au documentaire) :
@@ -111,7 +111,7 @@ La version de référence est celle affichée en tête de [`docs/README.md`](../
     domaine documenté).
   - **PATCH** : correction (coquille, lien cassé, reformulation, précision sans impact).
 - Les documents doivent rester **cohérents entre eux** : une version affichée ne doit pas
-  contredire `docs/CHANGELOG.md`.
+  contredire `CHANGELOG.md` (racine).
 
 ---
 
@@ -139,7 +139,7 @@ Exemples : `docs(internal): adapter le protocole de documentation`,
 
 ## 5. Changelog documentaire
 
-[`docs/CHANGELOG.md`](../CHANGELOG.md) suit l'esprit de
+[`CHANGELOG.md`](../../CHANGELOG.md) (à la racine du dépôt) suit l'esprit de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et décrit **l'impact par version
 documentaire publiée**, pas le détail d'implémentation.
 
@@ -178,19 +178,20 @@ doublon.
 | Décision structurante                               | [`docs/decisions/technical-decisions.md`](../decisions/technical-decisions.md) |
 | Couches, nommage, sens des dépendances              | [`docs/architecture/architecture-conventions.md`](../architecture/architecture-conventions.md) |
 | Vision, principes, public cible                     | [`docs/product/vision.md`](../product/vision.md)        |
+| Comportement de la CLI (commandes, modes, protections, codes de sortie) | [`docs/specifications/cli-specification.md`](../specifications/cli-specification.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
-| Historique des versions documentaires               | [`docs/CHANGELOG.md`](../CHANGELOG.md)                  |
+| Historique des versions documentaires               | [`CHANGELOG.md`](../../CHANGELOG.md)                    |
 
 Checklist :
 
 - [ ] Le contenu est documenté dans son document propriétaire.
-- [ ] Une décision structurante est ajoutée au registre ADR sous le numéro suivant, sans
-      réécrire un ADR accepté (il est marqué comme remplacé par le nouveau).
+- [ ] Une décision structurante est ajoutée au registre ADR et reflétée dans les
+      documents concernés.
 - [ ] L'index et la version de `docs/README.md` sont à jour.
 - [ ] Le `README.md` racine est mis à jour si le statut, le périmètre ou la feuille de
       route changent.
-- [ ] Une entrée est ajoutée dans `docs/CHANGELOG.md`.
+- [ ] Une entrée est ajoutée dans `CHANGELOG.md`.
 - [ ] Seules les fonctionnalités **implémentées** (ou les décisions **validées**) sont
       documentées.
 - [ ] Les liens internes sont valides et aucun doublon n'existe à la racine du dépôt.
@@ -204,12 +205,14 @@ Checklist :
 - `docs/architecture/` : architecture en couches, conventions et sens des dépendances.
 - `docs/decisions/` : registre des décisions techniques (ADR).
 - `docs/reference/` : configuration et compatibilité.
-- `docs/internal/` : documentation interne et processus (ce protocole).
-- `docs/CHANGELOG.md` : historique des versions documentaires.
+- `docs/specifications/` : spécifications fonctionnelles détaillées (CLI, authentification).
+- `docs/internal/` : documentation interne et processus (ce protocole, rapports de revue).
+
+À la racine : `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` (historique documentaire
+puis releases logicielles).
 
 Règle : la documentation de ce dossier est la source de vérité ; aucun doublon ne doit
-exister à la racine du dépôt. `README.md` et `CONTRIBUTING.md` restent à la racine car ils
-sont les points d'entrée du dépôt.
+exister à la racine du dépôt en dehors de ces trois fichiers.
 
 ---
 
@@ -224,8 +227,8 @@ réécriture du protocole.
 - `package.json` existe et porte la version de référence du logiciel.
 - Le formatage et les tests sont exécutables (`npm run format:check`, `npm test` ou
   équivalent selon le gestionnaire détecté).
-- La question d'un changelog logiciel distinct de `docs/CHANGELOG.md` (historique
-  documentaire) est tranchée à ce moment-là.
+- Le `CHANGELOG.md` racine porte l'historique documentaire puis les entrées de release
+  logicielle ; les deux types d'entrées restent distingués par leur version et leur date.
 
 ### Versionnage logiciel
 

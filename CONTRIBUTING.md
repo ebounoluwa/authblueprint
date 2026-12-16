@@ -46,6 +46,7 @@ Règles :
 Lorsqu'une route est ajoutée ou que l'API existante change, la documentation concernée doit être mise à jour dans le même travail :
 
 - routes et périmètre fonctionnel : [`docs/product/mvp.md`](docs/product/mvp.md) ;
+- comportement de la CLI (commandes, modes, protections, codes de sortie) : [`docs/specifications/cli-specification.md`](docs/specifications/cli-specification.md) ;
 - nouvelles variables ou valeurs de configuration : [`docs/reference/configuration.md`](docs/reference/configuration.md) ;
 - décision structurante : nouveau ADR dans [`docs/decisions/technical-decisions.md`](docs/decisions/technical-decisions.md) ;
 - impact sur les versions supportées : [`docs/reference/compatibility.md`](docs/reference/compatibility.md) ;
@@ -60,7 +61,7 @@ L'index complet se trouve dans [`docs/README.md`](docs/README.md).
 - [ ] Chaque commit correspond à une seule tâche.
 - [ ] Les messages respectent `type(scope): description`.
 - [ ] Le formatage est appliqué et les tests passent.
-- [ ] La documentation concernée est à jour, l'index et la version de [`docs/README.md`](docs/README.md) sont à jour, et une entrée a été ajoutée dans [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+- [ ] La documentation concernée est à jour, l'index et la version de [`docs/README.md`](docs/README.md) sont à jour, et une entrée a été ajoutée dans [`CHANGELOG.md`](CHANGELOG.md).
 - [ ] La branche est poussée avec `-u` lors de la première publication.
 
 ## 5. Intégration et release

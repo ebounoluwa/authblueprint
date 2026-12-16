@@ -268,7 +268,15 @@ Aucune mise à jour ne doit écraser silencieusement une personnalisation. Les m
 
 Chaque fonctionnalité générée doit inclure ses tests. Les tests doivent être placés conformément à la convention détectée ou choisie par le projet cible. Jest est le framework par défaut ; sa configuration est adaptée au langage et au système de modules détectés.
 
+
 ## 15. Historique documentaire
 
 - **1.1 :** clarification de l'interdiction stricte des branches métier dans les services ; framework Jest fixé par défaut ; harmonisation avec les décisions de sécurité et de session du MVP.
-- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
+
+
+## Périmètre des composants générés et gestion CLI
+
+Les composants d'authentification générables dans le MVP correspondent exclusivement aux features `registration`, `email-verification`, `login` et `refresh`. Les opérations `verify-otp` et `resend-otp` appartiennent à `email-verification`.
+
+Les commandes CLI `remove` et `update` gèrent les composants déjà générés de ce catalogue ; elles ne constituent pas des fonctionnalités d'authentification supplémentaires. Aucun composant de `password-reset`, `two-factor-authentication` ou rate limiting ne doit être généré comme fonctionnalité MVP.
+- **1.2 :** précision du périmètre des composants générés et de la gestion CLI (`remove`, `update`).
