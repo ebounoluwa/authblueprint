@@ -1,6 +1,6 @@
 # AuthBlueprint — Architecture et conventions
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.2  
 **Statut :** conventions validées pour le MVP
 
 ## 1. Architectures prises en charge
@@ -271,3 +271,4 @@ Chaque fonctionnalité générée doit inclure ses tests. Les tests doivent êtr
 ## 15. Historique documentaire
 
 - **1.1 :** clarification de l'interdiction stricte des branches métier dans les services ; framework Jest fixé par défaut ; harmonisation avec les décisions de sécurité et de session du MVP.
+- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
