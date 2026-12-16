@@ -33,14 +33,14 @@ Cette documentation est organisée en six catégories : le produit, l'architectu
 
 ## Historique
 
-- [Historique documentaire](CHANGELOG.md) — versions successives des documents de cadrage et modifications apportées.
+- [Historique](../CHANGELOG.md) — versions successives des documents de cadrage, puis des releases logicielles.
 
 ## Règles de maintenance
 
 Le workflow Git (branches, un commit par tâche, messages conventionnels) et les règles de contribution sont définis dans [CONTRIBUTING.md](../CONTRIBUTING.md). L'intégration des branches, le versionnage documentaire et la checklist de mise à jour sont détaillés dans le [protocole interne](internal/ai-update-protocol.md).
 
-- La version de référence est celle affichée en tête de ce document et dans la dernière entrée de [`CHANGELOG.md`](CHANGELOG.md). Chaque document porte la version de sa dernière mise à jour.
-- Les documents de ce dossier sont la source de vérité ; aucun doublon ne doit exister à la racine du dépôt.
+- La version de référence est celle affichée en tête de ce document et dans la dernière entrée de [`CHANGELOG.md`](../CHANGELOG.md). Chaque document porte la version de sa dernière mise à jour.
+- Les documents de ce dossier sont la source de vérité ; aucun doublon ne doit exister à la racine du dépôt. Seuls `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` y sont légitimement placés.
 - Toute décision structurante est ajoutée au registre ADR et reflétée dans les documents concernés.
 - Les spécifications détaillées vivent dans `specifications/` ; la spécification CLI y est publiée en v0.3.
 - Toute évolution de schéma doit être accompagnée d'une migration et d'une mise à jour documentaire.

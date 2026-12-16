@@ -61,7 +61,7 @@ L'index complet se trouve dans [`docs/README.md`](docs/README.md).
 - [ ] Chaque commit correspond à une seule tâche.
 - [ ] Les messages respectent `type(scope): description`.
 - [ ] Le formatage est appliqué et les tests passent.
-- [ ] La documentation concernée est à jour, l'index et la version de [`docs/README.md`](docs/README.md) sont à jour, et une entrée a été ajoutée dans [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+- [ ] La documentation concernée est à jour, l'index et la version de [`docs/README.md`](docs/README.md) sont à jour, et une entrée a été ajoutée dans [`CHANGELOG.md`](CHANGELOG.md).
 - [ ] La branche est poussée avec `-u` lors de la première publication.
 
 ## 5. Intégration et release

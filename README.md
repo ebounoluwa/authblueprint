@@ -83,7 +83,7 @@ Index complet : [`docs/README.md`](docs/README.md).
 | [Décisions (ADR)](docs/decisions/technical-decisions.md) | Décisions validées et points ouverts |
 | [Configuration](docs/reference/configuration.md) | Variables, secrets, cookies |
 | [Compatibilité](docs/reference/compatibility.md) | Versions et gestionnaires de paquets |
-| [Historique](docs/CHANGELOG.md) | Versions documentaires et évolutions |
+| [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
 | [Spécification CLI](docs/specifications/cli-specification.md) | Commandes, modes, protections, codes de sortie (v0.3) |
 | [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
 
