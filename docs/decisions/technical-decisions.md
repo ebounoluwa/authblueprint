@@ -1,6 +1,6 @@
 # AuthBlueprint — Registre des décisions techniques (ADR)
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.2  
 **Statut :** décisions consolidées du cadrage MVP  
 **Convention :** les décisions ci-dessous sont validées sauf mention explicite « reporté » ou « à préciser ». Les décisions 1.1 complètent les décisions antérieures ; lorsqu'une décision est contredite, l'ancien ADR est conservé et marqué comme remplacé par le nouvel ADR.
 
@@ -287,3 +287,4 @@ Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énuméra
 ## Historique documentaire
 
 - **1.1 :** ADR-010 et ADR-019 conservés et marqués comme remplacés par ADR-028 et ADR-030 ; décisions validées depuis la v1.0 ajoutées en ADR-028 à ADR-033 ; les points encore reportés sont isolés dans ADR-027.
+- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.

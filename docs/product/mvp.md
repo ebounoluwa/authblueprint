@@ -1,6 +1,6 @@
 # AuthBlueprint — MVP
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.2  
 **Statut :** cadrage consolidé — périmètre validé
 
 ## 1. Objectif
@@ -329,3 +329,4 @@ Jest est le framework par défaut. La configuration doit être adaptée au langa
 ## 15. Historique documentaire
 
 - **1.1 :** activation des contrôles de session et `tokenVersion` dans le middleware access et refresh ; clarification de `revokedAt` et `lastUsedAt` ; réponses anti-énumération `202` pour inscription et renvoi OTP ; paramètres Argon2id et politique Origin précisées ; Jest fixé par défaut.
+- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.

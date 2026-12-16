@@ -1,6 +1,6 @@
 # AuthBlueprint — Compatibilité
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.2  
 **Statut :** matrice de compatibilité MVP
 
 ## 1. Runtime
@@ -99,3 +99,4 @@ Jest est le framework de test par défaut du générateur. La configuration doit
 ## 11. Historique documentaire
 
 - **1.1 :** ajout de Jest et précision de l'adaptation des tests aux variantes de langage et de modules.
+- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.

@@ -1,5 +1,18 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 1.2 — 2026-12-16
+
+Ajout de la documentation interne et adaptation du protocole de mise à jour au dépôt.
+
+### Modifications principales
+- Protocole interne adapté : workflow d'intégration `develop` → `staging` → `main`, version documentaire, convention de commits, règles du changelog et checklist de mise à jour pointant vers les documents propriétaires réels.
+- Procédure de release logicielle (SemVer, `package.json`, tag) conservée en annexe, à activer au début de l'implémentation.
+- Convention de commits unifiée dans `CONTRIBUTING.md` (types `perf` inclus) avec renvoi vers le protocole interne pour l'intégration et la release.
+- Documentation interne ajoutée à l'index de `docs/README.md`.
+
+### Documents
+Les six documents de cadrage sont conservés ; leurs en-têtes et l'index passent en version documentaire 1.2.
+
 ## Version 1.1 — 2026-12-15
 
 Consolidation des six documents de cadrage originaux v1.0 à partir des décisions validées depuis leur rédaction.

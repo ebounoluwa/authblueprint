@@ -1,6 +1,6 @@
 # AuthBlueprint — Configuration
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.2  
 **Statut :** conventions et valeurs par défaut consolidées
 
 ## 1. Principes
@@ -201,3 +201,4 @@ Chaque hash doit conserver les paramètres nécessaires à sa vérification. Les
 ## 14. Historique documentaire
 
 - **1.1 :** précision SMTP (Nodemailer, port 587/STARTTLS, port 465/TLS), origine autorisée et politique CSRF web/mobile, variable `LOG_LEVEL`, paramètres Argon2id.
+- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.

@@ -24,7 +24,7 @@ Format :
 type(scope): description
 ```
 
-Types autorisés : `feat`, `fix`, `docs`, `chore`, `refactor`, `test`.
+Types autorisés : `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `perf`.
 
 Exemples :
 
@@ -60,5 +60,11 @@ L'index complet se trouve dans [`docs/README.md`](docs/README.md).
 - [ ] Chaque commit correspond à une seule tâche.
 - [ ] Les messages respectent `type(scope): description`.
 - [ ] Le formatage est appliqué et les tests passent.
-- [ ] La documentation concernée est à jour.
+- [ ] La documentation concernée est à jour, l'index et la version de [`docs/README.md`](docs/README.md) sont à jour, et une entrée a été ajoutée dans [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 - [ ] La branche est poussée avec `-u` lors de la première publication.
+
+## 5. Intégration et release
+
+L'intégration d'une branche et la publication d'une version suivent la procédure détaillée de [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md) (§2 et annexe) : rebase sur `develop`, merge `develop` → `staging` → `main`, push des trois branches, suppression de la branche, puis tag après confirmation.
+
+Aucun merge, suppression de branche ou création de tag n'est effectué sans confirmation explicite de l'utilisateur.
