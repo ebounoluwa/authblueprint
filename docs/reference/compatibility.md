@@ -92,6 +92,7 @@ Aucun support officiel MVP n'est annoncé pour :
 - versions Prisma autres que 6.x et 7.x ;
 - runtimes Node.js antérieurs à 22 LTS.
 
+
 ## 10. Tests
 
 Jest est le framework de test par défaut du générateur. La configuration doit être adaptée au langage et au système de modules du projet cible ; les tests sont générés avec chaque fonctionnalité.
@@ -99,4 +100,11 @@ Jest est le framework de test par défaut du générateur. La configuration doit
 ## 11. Historique documentaire
 
 - **1.1 :** ajout de Jest et précision de l'adaptation des tests aux variantes de langage et de modules.
-- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
+
+
+## 6. Périmètre fonctionnel couvert
+
+La matrice de compatibilité de ce document s'applique au catalogue MVP suivant : `registration`, `email-verification` (opérations `verify-otp` et `resend-otp`), `login` et `refresh`.
+
+`password-reset`, `two-factor-authentication` et le rate limiting ne font pas partie du MVP et ne sont donc pas couverts comme fonctionnalités disponibles. `remove` et `update` sont des commandes CLI de gestion des composants générés, non des features d'authentification.
+- **1.2 :** ajout du périmètre fonctionnel couvert par la matrice de compatibilité (section 6).

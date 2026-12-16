@@ -2,7 +2,7 @@
 
 **Version documentaire :** 1.2  
 **Statut :** décisions consolidées du cadrage MVP  
-**Convention :** les décisions ci-dessous sont validées sauf mention explicite « reporté » ou « à préciser ». Les décisions 1.1 complètent les décisions antérieures ; lorsqu'une décision est contredite, l'ancien ADR est conservé et marqué comme remplacé par le nouvel ADR.
+**Convention :** les décisions ci-dessous sont validées sauf mention explicite « reporté » ou « à préciser ». Les décisions 1.1 complètent ou remplacent les formulations antérieures contradictoires.
 
 ## ADR-001 — Générateur de code, pas de service runtime hébergé
 
@@ -81,13 +81,11 @@
 
 ## ADR-010 — Statuts HTTP sémantiques
 
-**Statut :** remplacé par ADR-028 — Anti-énumération et réponses register/resend.
-
 - **Contexte :** assurer une intégration conforme aux clients HTTP et outils d'observabilité.
-- **Décision :** utiliser les statuts adaptés : 201 pour inscription, 200 pour succès usuels, 400 validation, 401 authentification, 404 ressource absente, 409 conflit, 500 erreur inattendue.
-- **Justification :** respect de la sémantique HTTP.
-- **Alternative écartée :** retourner 200 pour tous les résultats.
-- **Conséquences :** `statusCode` dans le JSON doit correspondre au statut HTTP effectif.
+- **Décision :** `POST /register` et `POST /resend-otp` retournent `202 Accepted` avec une réponse publique générique identique. Les autres opérations utilisent des statuts HTTP cohérents avec leur résultat, sans révéler l'existence ou l'état d'un compte.
+- **Justification :** respect de la sémantique HTTP et prévention de l'énumération de comptes.
+- **Alternative écartée :** `201` sur inscription et réponses distinctes selon l'existence du compte.
+- **Conséquences :** `statusCode` dans le JSON doit correspondre au statut HTTP effectif ; les réponses de register/resend sont définies dans [`../product/mvp.md`](../product/mvp.md).
 
 ## ADR-011 — Préfixe et versionnement des routes
 
@@ -156,13 +154,11 @@
 
 ## ADR-019 — Sessions persistées et tokenVersion
 
-**Statut :** remplacé par ADR-030 — Contrôle de session et tokenVersion dans access middleware.
-
 - **Contexte :** préparer la révocation future sans stocker les JWT.
-- **Décision :** ne pas stocker les JWT ; créer une `UserSession` à chaque connexion ; ajouter `tokenVersion` à `User`, initialisé à 0 ; vérifier la session au refresh.
-- **Justification :** base de données prête pour une évolution vers la révocation.
-- **Alternatives étudiées :** aucun état de session ; stockage des JWT.
-- **Conséquences :** révocation immédiate et vérification systématique sur routes protégées reportées ; les sessions ont une expiration alignée sur le refresh token.
+- **Décision :** ne pas stocker les JWT ; créer une `UserSession` à chaque connexion ; ajouter `tokenVersion` à `User`, initialisé à 0 ; vérifier en base l'utilisateur, la session, leur association, l'expiration, `revokedAt` et `tokenVersion` dans le middleware access et l'endpoint refresh.
+- **Justification :** contrôle effectif de la validité des sessions et préparation de l'invalidation globale.
+- **Alternatives étudiées :** aucun état de session ; stockage des JWT ; vérification limitée au refresh.
+- **Conséquences :** vérification DB à chaque requête protégée. Le champ `revokedAt` est contrôlé mais la fonctionnalité qui le renseigne (logout/révocation) reste hors MVP. `lastUsedAt` est conservé sans mise à jour systématique à chaque requête. L'incrémentation de `tokenVersion` pour invalidation globale peut rester une fonctionnalité ultérieure.
 
 ## ADR-020 — Transport des jetons
 
@@ -234,8 +230,6 @@ Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énuméra
 
 ## ADR-028 — Anti-énumération et réponses register/resend
 
-**Remplace :** ADR-010 — Statuts HTTP sémantiques.
-
 - **Contexte :** empêcher de déduire l'existence ou l'état d'un compte via l'inscription et le renvoi OTP.
 - **Décision :** `POST /register` et `POST /resend-otp` retournent toujours `202` et la même enveloppe : `success=true`, `statusCode=202`, message `Si cette adresse peut être utilisée, un e-mail vous sera envoyé.`, `data=null`.
 - **Justification :** réponse observable identique, quel que soit l'état du compte.
@@ -251,8 +245,6 @@ Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énuméra
 - **Conséquences :** déléguer les branches métier à `rules`, `helpers` ou composants adaptés. Les contrôles purement techniques ne doivent pas servir à contourner la règle.
 
 ## ADR-030 — Contrôle de session et tokenVersion dans access middleware
-
-**Remplace :** ADR-019 — Sessions persistées et tokenVersion.
 
 - **Contexte :** assurer la révocation/invalidation effective des jetons via état DB.
 - **Décision :** le middleware access vérifie à chaque requête protégée la signature, expiration, type, claims, existence utilisateur, égalité `tokenVersion`, existence et association de session, `revokedAt` nul et session non expirée. L'endpoint refresh applique les vérifications correspondantes.
@@ -284,7 +276,14 @@ Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énuméra
 - **Alternative écartée :** traiter l'absence d'Origin de façon identique pour tous les transports.
 - **Conséquences :** transport explicitement configuré ; origines centralisées et validées.
 
-## Historique documentaire
+## ADR-034 — Catalogue fonctionnel MVP
 
-- **1.1 :** ADR-010 et ADR-019 conservés et marqués comme remplacés par ADR-028 et ADR-030 ; décisions validées depuis la v1.0 ajoutées en ADR-028 à ADR-033 ; les points encore reportés sont isolés dans ADR-027.
-- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
+- **Décision :** le catalogue MVP contient `registration`, `email-verification`, `login` et `refresh`.
+- **Précision :** `verify-otp` et `resend-otp` sont deux opérations de `email-verification`, pas des features autonomes.
+- **Hors périmètre :** `password-reset`, `two-factor-authentication` et le rate limiting.
+- **Conséquence CLI :** `remove` et `update` restent des commandes de gestion de composants dans la première version de la CLI ; elles ne modifient pas le catalogue des fonctionnalités d'authentification.
+
+## 13. Historique documentaire
+
+- **1.1 :** ADR-010 et ADR-019 mis à jour ; décisions validées depuis la v1.0 ajoutées en ADR-028 à ADR-033 ; les points encore reportés sont isolés dans ADR-027.
+- **1.2 :** clarification d'ADR-010 et ADR-019 ; ajout d'ADR-034 — Catalogue fonctionnel MVP.
