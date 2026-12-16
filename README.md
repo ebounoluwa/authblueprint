@@ -4,7 +4,7 @@
 
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Statut](https://img.shields.io/badge/statut-cadrage-orange)](#-statut)
-[![Documentation](https://img.shields.io/badge/documentation-v1.1-informational)](docs/README.md)
+[![Documentation](https://img.shields.io/badge/documentation-v1.2-informational)](docs/README.md)
 
 AuthBlueprint est une **CLI et un générateur de code source** distribué via npm. Il intègre progressivement une authentification dans les applications Node.js en produisant du code lisible, maintenable et **détenu par le projet cible**.
 
@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** La documentation de conception est consolidée en **v1.1**. L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** La documentation de conception est consolidée en **v1.2**. L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -84,6 +84,7 @@ Index complet : [`docs/README.md`](docs/README.md).
 | [Configuration](docs/reference/configuration.md) | Variables, secrets, cookies |
 | [Compatibilité](docs/reference/compatibility.md) | Versions et gestionnaires de paquets |
 | [Historique](docs/CHANGELOG.md) | Versions documentaires et évolutions |
+| [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
 
 ---
 
@@ -91,7 +92,8 @@ Index complet : [`docs/README.md`](docs/README.md).
 
 | Étape | Statut |
 |---|---|
-| Cadrage produit et technique v1.1 | ✅ Terminé |
+| Cadrage produit et technique (v1.1) | ✅ Terminé |
+| Documentation interne et protocole (v1.2) | ✅ Terminé |
 | Spécifications détaillées (CLI, authentification) | ⏳ À rédiger |
 | Implémentation de la CLI et des templates | ⏳ À venir |
 | Tests et publication npm | ⏳ À venir |
@@ -105,6 +107,7 @@ Index complet : [`docs/README.md`](docs/README.md).
 Une branche par tâche depuis `develop`, un commit par tâche au format `type(scope): description`, formatage et tests avant commit, puis push avec `-u`.
 
 > Workflow complet : [`CONTRIBUTING.md`](CONTRIBUTING.md).
+> Intégration et release : [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md).
 
 ---
 
@@ -118,6 +121,6 @@ Distribué sous licence [MIT](LICENSE).
 
 **AuthBlueprint** — *Your stack. Your architecture. Your authentication.*
 
-Dernière mise à jour : 15 décembre 2026 · Version documentaire : 1.1
+Dernière mise à jour : 16 décembre 2026 · Version documentaire : 1.2
 
 </div>

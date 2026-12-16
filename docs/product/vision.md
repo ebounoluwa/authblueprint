@@ -1,6 +1,6 @@
 # AuthBlueprint — Vision
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.2  
 **Statut :** cadrage consolidé — décisions de conception validées  
 **Périmètre :** vision produit et principes directeurs
 
@@ -74,3 +74,4 @@ Les éléments suivants ne sont pas des engagements du MVP :
 ## 9. Historique documentaire
 
 - **1.1 :** aucune modification de la vision produit ; mise à jour de version pour alignement avec les décisions techniques et le périmètre MVP consolidés.
+- **1.2 :** aucune modification du contenu ; mise à jour de version pour alignement avec la documentation interne et le protocole de mise à jour.
