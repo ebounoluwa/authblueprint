@@ -100,8 +100,8 @@ Une fois l'intégration terminée, l'agent reprend l'opération suivante demand�
 La version de référence est celle affichée en tête de [`docs/README.md`](../README.md) :
 `**Version documentaire :** X.Y`.
 
-- Elle est **propagée** dans l'en-tête de chaque document de `docs/` et dans le pied de
-  page du `README.md` racine.
+- Elle est affichée en tête de chaque document de `docs/` (version de sa dernière mise à
+  jour) et dans le pied de page du `README.md` racine.
 - Un incrément se décide au moment de la publication documentaire, pas à chaque tâche :
   une tâche alimente l'historique, la version est figée à la consolidation.
 - Incréments (SemVer adapté au documentaire) :
@@ -178,6 +178,7 @@ doublon.
 | Décision structurante                               | [`docs/decisions/technical-decisions.md`](../decisions/technical-decisions.md) |
 | Couches, nommage, sens des dépendances              | [`docs/architecture/architecture-conventions.md`](../architecture/architecture-conventions.md) |
 | Vision, principes, public cible                     | [`docs/product/vision.md`](../product/vision.md)        |
+| Comportement de la CLI (commandes, modes, protections, codes de sortie) | [`docs/specifications/cli-specification.md`](../specifications/cli-specification.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
 | Historique des versions documentaires               | [`docs/CHANGELOG.md`](../CHANGELOG.md)                  |
@@ -185,8 +186,8 @@ doublon.
 Checklist :
 
 - [ ] Le contenu est documenté dans son document propriétaire.
-- [ ] Une décision structurante est ajoutée au registre ADR sous le numéro suivant, sans
-      réécrire un ADR accepté (il est marqué comme remplacé par le nouveau).
+- [ ] Une décision structurante est ajoutée au registre ADR et reflétée dans les
+      documents concernés.
 - [ ] L'index et la version de `docs/README.md` sont à jour.
 - [ ] Le `README.md` racine est mis à jour si le statut, le périmètre ou la feuille de
       route changent.
@@ -204,7 +205,8 @@ Checklist :
 - `docs/architecture/` : architecture en couches, conventions et sens des dépendances.
 - `docs/decisions/` : registre des décisions techniques (ADR).
 - `docs/reference/` : configuration et compatibilité.
-- `docs/internal/` : documentation interne et processus (ce protocole).
+- `docs/specifications/` : spécifications fonctionnelles détaillées (CLI, authentification).
+- `docs/internal/` : documentation interne et processus (ce protocole, rapports de revue).
 - `docs/CHANGELOG.md` : historique des versions documentaires.
 
 Règle : la documentation de ce dossier est la source de vérité ; aucun doublon ne doit

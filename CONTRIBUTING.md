@@ -46,6 +46,7 @@ Règles :
 Lorsqu'une route est ajoutée ou que l'API existante change, la documentation concernée doit être mise à jour dans le même travail :
 
 - routes et périmètre fonctionnel : [`docs/product/mvp.md`](docs/product/mvp.md) ;
+- comportement de la CLI (commandes, modes, protections, codes de sortie) : [`docs/specifications/cli-specification.md`](docs/specifications/cli-specification.md) ;
 - nouvelles variables ou valeurs de configuration : [`docs/reference/configuration.md`](docs/reference/configuration.md) ;
 - décision structurante : nouveau ADR dans [`docs/decisions/technical-decisions.md`](docs/decisions/technical-decisions.md) ;
 - impact sur les versions supportées : [`docs/reference/compatibility.md`](docs/reference/compatibility.md) ;
