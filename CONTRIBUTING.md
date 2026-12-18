@@ -46,12 +46,17 @@ Règles :
 Lorsqu'une route est ajoutée ou que l'API existante change, la documentation concernée doit être mise à jour dans le même travail :
 
 - routes et périmètre fonctionnel : [`docs/product/mvp.md`](docs/product/mvp.md) ;
-- comportement de la CLI (commandes, modes, protections, codes de sortie) : [`docs/specifications/cli-specification.md`](docs/specifications/cli-specification.md) ;
+- comportement de la CLI (commandes, modes, protections, codes de sortie) : [`docs/specifications/cli-specification-v1.0.md`](docs/specifications/cli-specification-v1.0.md) ;
+- architecture interne de la CLI (couches, ports, planification, exécution) : [`docs/specifications/cli-architecture-decisions-v1.0.md`](docs/specifications/cli-architecture-decisions-v1.0.md) ;
+- contrat ProjectContext (schéma, invariants, builder, validator) : [`docs/specifications/project-context-spec-v1.0.md`](docs/specifications/project-context-spec-v1.0.md) ;
+- détecteurs ProjectContext (contrats, priorités, snapshot) : [`docs/specifications/project-context-detectors-spec-v1.0.md`](docs/specifications/project-context-detectors-spec-v1.0.md) ;
 - nouvelles variables ou valeurs de configuration : [`docs/reference/configuration.md`](docs/reference/configuration.md) ;
 - décision structurante : nouveau ADR dans [`docs/decisions/technical-decisions.md`](docs/decisions/technical-decisions.md) ;
 - impact sur les versions supportées : [`docs/reference/compatibility.md`](docs/reference/compatibility.md) ;
 - règles de couches ou de nommage : [`docs/architecture/architecture-conventions.md`](docs/architecture/architecture-conventions.md) ;
 - vision et frontière runtime : [`docs/product/vision.md`](docs/product/vision.md).
+
+Les documents remplacés sont conservés dans [`archive/docs-v1.2/`](archive/docs-v1.2/README.md) et ne doivent pas être modifiés.
 
 L'index complet se trouve dans [`docs/README.md`](docs/README.md).
 

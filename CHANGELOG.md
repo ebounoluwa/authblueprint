@@ -1,5 +1,16 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 2.0 — 2026-12-18
+
+Publication de la baseline documentaire CLI v1.0 et archivage de la documentation v1.2.
+
+### Modifications principales
+- Ajout des spécifications normatives CLI v1.0 : comportement fonctionnel, décisions d'architecture, contrat `ProjectContext` et contrats des détecteurs.
+- Ajout de la revue finale interdocumentaire validant la baseline.
+- Conservation des documents produit, architecture, décisions et références v1.2 comme références actives.
+- Archivage du snapshot complet v1.2 dans `archive/docs-v1.2/`, incluant l'ancienne spécification CLI v0.3 et le rapport de revue croisée v1.2.
+- Mise à jour de l'index `docs/README.md`, du README racine, des liens de contribution et du protocole interne.
+
 ## Version 1.2 — 2026-12-16
 
 Clarification du catalogue fonctionnel MVP et alignement documentaire avec la spécification CLI.

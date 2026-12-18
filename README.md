@@ -4,7 +4,7 @@
 
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Statut](https://img.shields.io/badge/statut-cadrage-orange)](#-statut)
-[![Documentation](https://img.shields.io/badge/documentation-v1.2-informational)](docs/README.md)
+[![Documentation](https://img.shields.io/badge/documentation-v2.0-informational)](docs/README.md)
 
 AuthBlueprint est une **CLI et un générateur de code source** distribué via npm. Il intègre progressivement une authentification dans les applications Node.js en produisant du code lisible, maintenable et **détenu par le projet cible**.
 
@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** La documentation de conception est consolidée en **v1.2**. L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et la documentation de conception est consolidée en **v2.0**. L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -75,6 +75,8 @@ AuthBlueprint s'intègre dans trois contextes :
 
 Index complet : [`docs/README.md`](docs/README.md).
 
+**Références produit v1.2**
+
 | Document | Contenu |
 |---|---|
 | [Vision produit](docs/product/vision.md) | Vision, principes, public cible |
@@ -83,9 +85,24 @@ Index complet : [`docs/README.md`](docs/README.md).
 | [Décisions (ADR)](docs/decisions/technical-decisions.md) | Décisions validées et points ouverts |
 | [Configuration](docs/reference/configuration.md) | Variables, secrets, cookies |
 | [Compatibilité](docs/reference/compatibility.md) | Versions et gestionnaires de paquets |
-| [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
-| [Spécification CLI](docs/specifications/cli-specification.md) | Commandes, modes, protections, codes de sortie (v0.3) |
+
+**Spécifications CLI v1.0 (baseline)**
+
+| Document | Contenu |
+|---|---|
+| [Spécification CLI](docs/specifications/cli-specification-v1.0.md) | Commandes, modes, protections, transactions, codes de sortie |
+| [Décisions d'architecture CLI](docs/specifications/cli-architecture-decisions-v1.0.md) | Couches, dépendances, ports, planification, exécution |
+| [ProjectContext](docs/specifications/project-context-spec-v1.0.md) | Schéma normalisé, invariants, builder, validator |
+| [Détecteurs ProjectContext](docs/specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot |
+| [Revue finale interdocumentaire](docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue et décisions de fermeture |
+
+**Processus et historique**
+
+| Document | Contenu |
+|---|---|
 | [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
+| [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
+| [Archive v1.2](archive/docs-v1.2/README.md) | Ancienne documentation et spec CLI v0.3 |
 
 ---
 
@@ -93,10 +110,10 @@ Index complet : [`docs/README.md`](docs/README.md).
 
 | Étape | Statut |
 |---|---|
-| Cadrage produit et technique (v1.1) | ✅ Terminé |
-| Documentation interne et protocole (v1.2) | ✅ Terminé |
-| Spécification de la CLI (v0.3) | ✅ Terminé |
-| Spécifications détaillées restantes (authentification, technique) | ⏳ À rédiger |
+| Cadrage produit et technique (v1.2) | ✅ Terminé |
+| Documentation interne et protocole (v2.0) | ✅ Terminé |
+| Spécifications CLI, architecture et ProjectContext (v1.0) | ✅ Terminé |
+| Spécifications détaillées restantes (authentification) | ⏳ À rédiger |
 | Implémentation de la CLI et des templates | ⏳ À venir |
 | Tests et publication npm | ⏳ À venir |
 
@@ -123,6 +140,6 @@ Distribué sous licence [MIT](LICENSE).
 
 **AuthBlueprint** — *Your stack. Your architecture. Your authentication.*
 
-Dernière mise à jour : 16 décembre 2026 · Version documentaire : 1.2
+Dernière mise à jour : 18 décembre 2026 · Version documentaire : 2.0
 
 </div>
