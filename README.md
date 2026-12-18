@@ -4,7 +4,7 @@
 
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Statut](https://img.shields.io/badge/statut-cadrage-orange)](#-statut)
-[![Documentation](https://img.shields.io/badge/documentation-v3.3-informational)](docs/README.md)
+[![Documentation](https://img.shields.io/badge/documentation-v3.4-informational)](docs/README.md)
 
 AuthBlueprint est une **CLI et un générateur de code source** distribué via npm. Il intègre progressivement une authentification dans les applications Node.js en produisant du code lisible, maintenable et **détenu par le projet cible**.
 
@@ -92,6 +92,8 @@ Index actif : [`docs/README.md`](docs/README.md).
 | [Schéma de configuration](docs/specifications/authblueprint-config-schema-v1.0.md) | Schéma exact de `authblueprint.config.json`, types, défauts, validation, exemples |
 | [Schéma du manifeste local](docs/specifications/authblueprint-manifest-schema-v1.0.md) | Schéma exact de `authblueprint.manifest.json`, features, fichiers, empreintes, packages |
 | [Cycle de vie configuration et manifeste](docs/specifications/configuration-and-manifest-lifecycle.md) | États, préconditions, cohérence croisée, mise à jour, corruption et récupération |
+| [Contrats internes des ports et adaptateurs](docs/specifications/cli-internal-contracts-spec-v1.0.md) | Signatures JSDoc, contrats des sept ports, erreurs, entrées/sorties et invariants |
+| [Plan de changement et transaction](docs/specifications/change-plan-and-transaction-spec-v1.0.md) | Schéma du `ChangePlan`, journal, staging, revalidation, commit, rollback, limites et reprise |
 
 **Documents produit et architecture actifs**
 
@@ -153,6 +155,6 @@ Distribué sous licence [MIT](LICENSE).
 
 **AuthBlueprint** — *Your stack. Your architecture. Your authentication.*
 
-Dernière mise à jour : 18 décembre 2026 · Version documentaire : 3.3
+Dernière mise à jour : 18 décembre 2026 · Version documentaire : 3.4
 
 </div>
