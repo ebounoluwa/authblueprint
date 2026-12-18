@@ -1,6 +1,6 @@
 # AuthBlueprint — Protocole de mise à jour de la documentation
 
-**Version documentaire :** 3.3  
+**Version documentaire :** 3.4  
 **Statut :** processus interne (contributeurs et agents IA)
 
 À lire avant de documenter une nouvelle route, de modifier le contrat de l'API ou de
