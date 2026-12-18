@@ -1,5 +1,20 @@
 # AuthBlueprint — Historique documentaire
 
+## Corrections éditoriales post-3.4 — 2026-12-18
+
+Alignement de la feuille de route documentaire avec la baseline 3.4 publiée.
+
+### Modifications principales
+- Correction de la section 3 de la feuille de route : référence à la baseline 3.3 remplacée par 3.4 (état actuel).
+- Ajout de la mention des contrats ports/adaptateurs (B3) et transaction (B4) dans le référentiel existant.
+- Mise à jour du domaine B : statut de B3 et B4 passé de "Créer" à "Créé et validé", priorité de "Haute" à "Résolue".
+- Clarification de la section 9 : ajout d'une phrase introductive indiquant qu'il s'agit de l'état historique à la baseline 3.1, conversion au passé et ajout d'une note de renvoi vers la section 10.
+- Restructuration de la section 10 : détails explicites de D1, D2, D3, B3 et B4 avec confirmation que P1 est terminé.
+- Aucune modification des spécifications CLI v1.0 ni des contrats P1 validés.
+
+### Documents
+- Mise à jour éditoriale de `docs/internal/documentation-roadmap-v1.2.md` (correction de cohérence, sans changement de version documentaire).
+
 ## Version 3.4 — 2026-12-18
 
 Validation et publication des contrats transverses P1 : contrats des ports et adaptateurs (B3) et plan de changement et transaction (B4).
