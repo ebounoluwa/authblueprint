@@ -15,7 +15,7 @@ publier une version documentaire.
 
 ## 1. Workflow Git
 
-Le workflow de base est défini dans [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §1 et n'est
+Le workflow de base est défini dans [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) §1 et n'est
 pas dupliqué ici. En résumé :
 
 1. Créer une branche depuis `develop` (`feat/…`, `fix/…`, `docs/…`, `chore/…`).
@@ -119,7 +119,7 @@ La version de référence est celle affichée en tête de [`docs/README.md`](../
 
 Les messages suivent [Conventional Commits](https://www.conventionalcommits.org/fr/) :
 `type(scope): description` **à l'impératif**, en minuscules, sans point final. La liste des
-types et les règles sont définies dans [`CONTRIBUTING.md`](../../CONTRIBUTING.md) §2.
+types et les règles sont définies dans [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) §2.
 
 | Type       | Usage                                                        |
 | ---------- | ------------------------------------------------------------ |
@@ -139,7 +139,7 @@ Exemples : `docs(internal): adapter le protocole de documentation`,
 
 ## 5. Changelog documentaire
 
-[`CHANGELOG.md`](../../CHANGELOG.md) (à la racine du dépôt) suit l'esprit de
+[`CHANGELOG.md`](../../../CHANGELOG.md) (à la racine du dépôt) suit l'esprit de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et décrit **l'impact par version
 documentaire publiée**, pas le détail d'implémentation.
 
@@ -181,7 +181,7 @@ doublon.
 | Comportement de la CLI (commandes, modes, protections, codes de sortie) | [`docs/specifications/cli-specification.md`](../specifications/cli-specification.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
-| Historique des versions documentaires               | [`CHANGELOG.md`](../../CHANGELOG.md)                    |
+| Historique des versions documentaires               | [`CHANGELOG.md`](../../../CHANGELOG.md)                    |
 
 Checklist :
 
