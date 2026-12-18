@@ -1,6 +1,6 @@
 # AuthBlueprint — Protocole de mise à jour de la documentation
 
-**Version documentaire :** 1.2  
+**Version documentaire :** 2.0  
 **Statut :** processus interne (contributeurs et agents IA)
 
 À lire avant de documenter une nouvelle route, de modifier le contrat de l'API ou de
@@ -172,22 +172,19 @@ doublon.
 
 | Contenu modifié                                     | Document propriétaire                                   |
 | --------------------------------------------------- | ------------------------------------------------------- |
-| Routes, flux, contrats, erreurs, validation         | [`docs/product/mvp.md`](../product/mvp.md)              |
-| Variables, secrets, cookies, configuration          | [`docs/reference/configuration.md`](../reference/configuration.md) |
-| Versions, gestionnaires de paquets, dépendances     | [`docs/reference/compatibility.md`](../reference/compatibility.md) |
-| Décision structurante                               | [`docs/decisions/technical-decisions.md`](../decisions/technical-decisions.md) |
-| Couches, nommage, sens des dépendances              | [`docs/architecture/architecture-conventions.md`](../architecture/architecture-conventions.md) |
-| Vision, principes, public cible                     | [`docs/product/vision.md`](../product/vision.md)        |
-| Comportement de la CLI (commandes, modes, protections, codes de sortie) | [`docs/specifications/cli-specification.md`](../specifications/cli-specification.md) |
+| Comportement de la CLI (commandes, modes, protections, codes de sortie) | [`docs/specifications/cli-specification-v1.0.md`](../specifications/cli-specification-v1.0.md) |
+| Architecture interne de la CLI (couches, ports, planification, exécution) | [`docs/specifications/cli-architecture-decisions-v1.0.md`](../specifications/cli-architecture-decisions-v1.0.md) |
+| Contrat ProjectContext (schéma, invariants, builder, validator) | [`docs/specifications/project-context-spec-v1.0.md`](../specifications/project-context-spec-v1.0.md) |
+| Détecteurs ProjectContext (contrats, priorités, snapshot) | [`docs/specifications/project-context-detectors-spec-v1.0.md`](../specifications/project-context-detectors-spec-v1.0.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
 | Historique des versions documentaires               | [`CHANGELOG.md`](../../CHANGELOG.md)                    |
+| Références historiques v1.2 (lecture seule)         | [`archive/docs-v1.2/README.md`](../../archive/docs-v1.2/README.md) |
 
 Checklist :
 
 - [ ] Le contenu est documenté dans son document propriétaire.
-- [ ] Une décision structurante est ajoutée au registre ADR et reflétée dans les
-      documents concernés.
+- [ ] Une décision structurante est documentée dans les spécifications actives et reflétée dans les documents concernés.
 - [ ] L'index et la version de `docs/README.md` sont à jour.
 - [ ] Le `README.md` racine est mis à jour si le statut, le périmètre ou la feuille de
       route changent.
@@ -195,21 +192,21 @@ Checklist :
 - [ ] Seules les fonctionnalités **implémentées** (ou les décisions **validées**) sont
       documentées.
 - [ ] Les liens internes sont valides et aucun doublon n'existe à la racine du dépôt.
+- [ ] Les documents archivés dans `archive/docs-v1.2/` ne sont pas modifiés.
 - [ ] Le travail est sur une branche dédiée, avec un commit par tâche.
 
 ---
 
 ## 7. Organisation de `docs/`
 
-- `docs/product/` : vision, périmètre du MVP, flux et exclusions.
-- `docs/architecture/` : architecture en couches, conventions et sens des dépendances.
-- `docs/decisions/` : registre des décisions techniques (ADR).
-- `docs/reference/` : configuration et compatibilité.
-- `docs/specifications/` : spécifications fonctionnelles détaillées (CLI, authentification).
-- `docs/internal/` : documentation interne et processus (ce protocole, rapports de revue).
+- `docs/specifications/` : spécifications normatives de la CLI v1.0 (comportement, architecture, ProjectContext, détecteurs).
+- `docs/reviews/` : revue finale interdocumentaire de la baseline.
+- `docs/internal/` : documentation interne et processus (ce protocole).
 
 À la racine : `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` (historique documentaire
 puis releases logicielles).
+
+Les documents produit, architecture, décisions, références et rapports v1.2, ainsi que l'ancienne spécification CLI v0.3, sont conservés dans [`archive/docs-v1.2/`](../../archive/docs-v1.2/README.md) et ne doivent pas être modifiés.
 
 Règle : la documentation de ce dossier est la source de vérité ; aucun doublon ne doit
 exister à la racine du dépôt en dehors de ces trois fichiers.
