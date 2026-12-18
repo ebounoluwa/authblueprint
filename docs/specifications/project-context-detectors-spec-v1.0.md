@@ -386,7 +386,7 @@ Cette règle ne supprime aucun élément de `detectedFrameworks`.
 
 Ces codes constituent le catalogue normatif v1.0 du domaine concerné.
 
-**À préciser :** relation exacte entre `FrameworkObservations.version`/`declaredVersion` au niveau supérieur et les valeurs de `detectedFrameworks` lorsque plusieurs frameworks sont présents.
+**Règles finales :** conformément au §15.4, les champs top-level `primary`, `version` et `declaredVersion` se rapportent exclusivement au framework primaire. Sans primaire fiable, les trois champs sont `null`. Tous les frameworks identifiés restent dans `detectedFrameworks`.
 
 ### 8.6 DatabaseDetector
 
