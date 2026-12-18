@@ -330,7 +330,7 @@ Le périmètre exact du scan, la profondeur et les exclusions sont normés au §
 
 **Priorité :** aucun choix arbitraire ne doit être effectué entre plusieurs gestionnaires concurrents sans indice de priorité fiable. `npm-shrinkwrap.json` et `package-lock.json` correspondent tous deux à npm ; leur coexistence ne doit pas être assimilée automatiquement à deux gestionnaires différents.
 
-**À préciser :** priorité entre `npm-shrinkwrap.json` et `package-lock.json` lorsqu'ils coexistent, ainsi que les critères permettant de désigner un lockfile primaire dans ce cas.
+**Règles finales :** pour npm, `npm-shrinkwrap.json` est primaire devant `package-lock.json` conformément au §15.3. Les deux sont conservés et un warning `PACKAGE_MANAGER_REDUNDANT_LOCKFILES` est émis. Un lockfile pnpm ou Yarn avec un lockfile npm constitue un conflit de gestionnaires.
 
 ### 8.5 FrameworkDetector
 
