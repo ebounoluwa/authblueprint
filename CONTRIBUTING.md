@@ -52,7 +52,7 @@ Lorsqu'une documentation active évolue, le document propriétaire concerné doi
 - produit (vision, MVP, compatibilité, configuration) : [`docs/product/`](docs/product/) ;
 - architecture et conventions du code généré, décisions techniques : [`docs/architecture/`](docs/architecture/).
 
-Le protocole interne de mise à jour est actif dans [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md). La feuille de route documentaire centrale est [`docs/internal/documentation-roadmap-v1.1.md`](docs/internal/documentation-roadmap-v1.1.md).
+Le protocole interne de mise à jour est actif dans [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md). La feuille de route documentaire centrale est [`docs/internal/documentation-roadmap-v1.2.md`](docs/internal/documentation-roadmap-v1.2.md).
 
 Les documents produit et architecture actifs sont dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/) ; leurs mises à jour suivent la checklist du protocole. Les anciennes versions remplacées sont archivées dans [`docs/archive/`](docs/archive/README.md) et ne doivent pas être modifiées.
 

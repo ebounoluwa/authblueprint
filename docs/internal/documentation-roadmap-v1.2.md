@@ -1,9 +1,9 @@
 # AuthBlueprint — Plan directeur documentaire
 
-**Document :** `docs/internal/documentation-roadmap-v1.1.md`  
-**Version :** 1.1  
+**Document :** `docs/internal/documentation-roadmap-v1.2.md`  
+**Version :** 1.2  
 **Statut :** feuille de route de travail — approuvée comme méthode de constitution du dossier documentaire  
-**Baseline documentaire du dépôt :** 3.2  
+**Baseline documentaire du dépôt :** 3.3  
 **Dernière mise à jour :** 18 décembre 2026  
 **Périmètre :** documentation nécessaire pour préparer l'implémentation du MVP AuthBlueprint par une IA de codage travaillant dans le dépôt GitHub du projet.
 
@@ -31,11 +31,11 @@ Cette feuille de route est maintenue comme Source du projet ChatGPT et versionn�
 
 ## 3. Référentiel documentaire existant
 
-Le référentiel actif a été aligné sur l'état réel du dépôt à la baseline documentaire 3.2. Le référentiel produit n'est pas un fichier unique : il est réparti entre `docs/product/` et `docs/architecture/`, complété par les quatre spécifications CLI/ProjectContext, les schémas P1 de configuration et de manifeste, la revue finale et le protocole interne.
+Le référentiel actif a été aligné sur l'état réel du dépôt à la baseline documentaire 3.3. Le référentiel produit n'est pas un fichier unique : il est réparti entre `docs/product/` et `docs/architecture/`, complété par les quatre spécifications CLI/ProjectContext, les contrats P1 de configuration, de manifeste et de cycle de vie, la revue finale et le protocole interne.
 
 | Document existant | Version | Rôle | État documentaire |
 |---|---:|---|---|
-| `docs/README.md` | 3.2 | Index actif, hiérarchie des références et politique de version | Disponible ; index de référence |
+| `docs/README.md` | 3.3 | Index actif, hiérarchie des références et politique de version | Disponible ; index de référence |
 | `docs/product/vision.md` | 1.2 (baseline 3.1) | Vision, principes, public cible et frontière runtime | Disponible ; référence produit |
 | `docs/product/mvp.md` | 1.2 (baseline 3.1) | Périmètre MVP, catalogue canonique, flux OTP, JWT, modèles et routes | Disponible ; référence produit |
 | `docs/product/compatibility.md` | 1.2 (baseline 3.1) | Matrice des versions, gestionnaires de paquets, langages et modules | Disponible ; référence compatibilité |
@@ -48,9 +48,10 @@ Le référentiel actif a été aligné sur l'état réel du dépôt à la baseli
 | `docs/specifications/project-context-detectors-spec-v1.0.md` | 1.0 | Contrats des sept détecteurs et de l'orchestration | Disponible ; référence normative détecteurs |
 | `docs/specifications/authblueprint-config-schema-v1.0.md` | 1.0 (baseline 3.2) | Schéma exact de `authblueprint.config.json`, types, défauts, validation et exemples | Disponible ; référence normative configuration |
 | `docs/specifications/authblueprint-manifest-schema-v1.0.md` | 1.0 (baseline 3.2) | Schéma exact du manifeste local, fichiers, empreintes, dépendances et provenance | Disponible ; référence normative manifeste |
+| `docs/specifications/configuration-and-manifest-lifecycle.md` | 1.0 (baseline 3.3) | États du couple, préconditions par commande, cohérence croisée, mise à jour, corruption et récupération | Disponible ; référence normative cycle de vie |
 | `docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md` | 1.0 | Revue finale interdocumentaire de la baseline CLI | Disponible ; rapport de revue |
-| `docs/internal/ai-update-protocol.md` | 3.2 | Workflow Git, intégration, version documentaire, commits et checklist | Disponible ; processus interne actif |
-| `docs/internal/documentation-roadmap-v1.1.md` | 1.1 (baseline 3.2) | Feuille de route directrice documentaire et état d'avancement | Disponible ; document de pilotage |
+| `docs/internal/ai-update-protocol.md` | 3.3 | Workflow Git, intégration, version documentaire, commits et checklist | Disponible ; processus interne actif |
+| `docs/internal/documentation-roadmap-v1.2.md` | 1.2 (baseline 3.3) | Feuille de route directrice documentaire et état d'avancement | Disponible ; document de pilotage |
 | `docs/archive/README.md` | — | Archive en lecture seule des documents remplacés | Historique non normatif |
 
 ### 3.1 État global
@@ -68,7 +69,7 @@ Le dossier final est organisé en sept domaines. Les noms de fichiers proposés 
 | ID | Document cible | Action | Contenu attendu | Priorité |
 |---|---|---|---|---|
 | A1 | Référentiel produit et architecture actifs (`docs/product/`, `docs/architecture/`) | Conserver | Vision, MVP, compatibilité, configuration, conventions du code généré et décisions produit | Existant |
-| A2 | `docs/internal/documentation-roadmap-v1.1.md` | Maintenir | Inventaire documentaire, ordre de travail, dépendances, décisions ouvertes, critères de sortie | Immédiate |
+| A2 | `docs/internal/documentation-roadmap-v1.2.md` | Maintenir | Inventaire documentaire, ordre de travail, dépendances, décisions ouvertes, critères de sortie | Immédiate |
 | A3 | `documentation-governance.md` | À évaluer ; ne pas dupliquer le protocole | Compléter le protocole existant ou créer un index qui y renvoie : convention de version, statuts, hiérarchie normative, journal des changements et processus de revue | Moyenne |
 
 ### Domaine B — CLI et architecture du générateur
@@ -96,7 +97,7 @@ Le dossier final est organisé en sept domaines. Les noms de fichiers proposés 
 |---|---|---|---|---|
 | D1 | `authblueprint-config-schema-v1.0.md` | Créé et validé | Schéma exact de `authblueprint.config.json`, champs, types, valeurs par défaut, validation, compatibilité et exemples | Résolue |
 | D2 | `authblueprint-manifest-schema-v1.0.md` | Créé et validé | Schéma exact du manifeste local, version de schéma, features, fichiers, templates, empreintes, dépendances, provenance et relations | Résolue |
-| D3 | `configuration-and-manifest-lifecycle.md` | Créer | Création, lecture, validation, migration de schéma, corruption, absence, sauvegarde et cohérence config/manifeste | Haute |
+| D3 | `configuration-and-manifest-lifecycle.md` | Créé et validé | Création, lecture, validation, migration de schéma, corruption, absence, sauvegarde et cohérence config/manifeste | Résolue |
 
 ### Domaine E — Fonctionnalités d'authentification générées (MVP)
 
@@ -138,8 +139,8 @@ Les éléments suivants ont été identifiés lors de la revue des Sources. Ils 
 
 | ID | Sujet à fermer | Pourquoi c'est nécessaire | Document de destination | Statut |
 |---|---|---|---|---|
-| OPEN-01 | Schéma complet de `authblueprint.config.json` | La CLI doit lire, valider et faire évoluer une configuration stable | D1, D3 | Fermé — D1 validé |
-| OPEN-02 | Schéma complet du manifeste local | `add`, `remove` et `update` dépendent d'une traçabilité fiable des fichiers, templates et dépendances | D2, D3 | Fermé — D2 validé |
+| OPEN-01 | Schéma complet de `authblueprint.config.json` | La CLI doit lire, valider et faire évoluer une configuration stable | D1, D3 | Fermé — D1 et D3 validés |
+| OPEN-02 | Schéma complet du manifeste local | `add`, `remove` et `update` dépendent d'une traçabilité fiable des fichiers, templates et dépendances | D2, D3 | Fermé — D2 et D3 validés |
 | OPEN-03 | Unicité et concurrence des OTP | Une règle fonctionnelle d'OTP actif doit être traduite en garantie technique atomique | E3, F4 | À concevoir |
 | OPEN-04 | Journal, reprise et limites de restauration | Le cycle transactionnel et le rollback sont déjà encadrés par la spec CLI (§9 et §13.7) et D10/D11 ; restent à consolider le journal, la reprise après panne et les garanties des gestionnaires de paquets | B4, B1 | Partiellement couvert — contrats détaillés à consolider |
 | OPEN-05 | Contrat d'envoi d'e-mail | SMTP via Nodemailer est déjà validé (ADR-024) ; restent à définir le contrat d'adaptateur, les erreurs et le mode de développement/test | F3, E3 | Partiellement couvert — contrat d'adaptateur à concevoir |
@@ -212,16 +213,17 @@ Statuts autorisés :
 - Les spécifications détaillées des fonctionnalités MVP viennent ensuite, en coordination avec les contrats transverses.
 - Le développement du code et le transfert à l'IA de codage restent volontairement différés jusqu'à l'atteinte des critères de la section 7.
 
-## 10. État d'avancement — baseline 3.2
+## 10. État d'avancement — baseline 3.3
 
-À la publication de la baseline documentaire 3.2 :
+À la publication de la baseline documentaire 3.3 :
 
 - D1 est validé : [`authblueprint-config-schema-v1.0.md`](../specifications/authblueprint-config-schema-v1.0.md) définit le schéma normatif de `authblueprint.config.json`.
 - D2 est validé : [`authblueprint-manifest-schema-v1.0.md`](../specifications/authblueprint-manifest-schema-v1.0.md) définit le schéma normatif de `authblueprint.manifest.json`.
-- OPEN-01 et OPEN-02 sont fermés. Les schémas sont publiés sans modification des quatre spécifications CLI v1.0.
-- P1 reste en cours : D3 (cycle de vie et cohérence config/manifeste), B3 (contrats des ports et adaptateurs) et B4 (plan de changement et transaction) restent à produire ou consolider.
+- D3 est validé : [`configuration-and-manifest-lifecycle.md`](../specifications/configuration-and-manifest-lifecycle.md) définit les états, préconditions, contrôles de cohérence croisée, mises à jour, erreurs et limites de récupération du couple configuration/manifeste.
+- OPEN-01 et OPEN-02 sont fermés. Les contrats sont publiés sans modification des quatre spécifications CLI v1.0.
+- P1 reste en cours : B3 (contrats des ports et adaptateurs) et B4 (plan de changement et transaction) restent à produire ou consolider.
 - Les phases P2 à P6 restent à réaliser avant le statut **READY FOR AI IMPLEMENTATION**.
 
 ---
 
-**Fin du plan directeur documentaire AuthBlueprint v1.1.**
+**Fin du plan directeur documentaire AuthBlueprint v1.2.**
