@@ -1,6 +1,6 @@
 # AuthBlueprint — Protocole de mise à jour de la documentation
 
-**Version documentaire :** 3.0  
+**Version documentaire :** 3.1  
 **Statut :** processus interne (contributeurs et agents IA)
 
 À lire avant de documenter une nouvelle route, de modifier le contrat de l'API ou de
@@ -183,6 +183,7 @@ doublon.
 | Architecture et conventions du code généré       | [`docs/architecture/architecture-conventions.md`](../architecture/architecture-conventions.md) |
 | Décisions techniques (ADR)                       | [`docs/architecture/technical-decisions.md`](../architecture/technical-decisions.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
+| Feuille de route documentaire, priorités et décisions ouvertes | [`docs/internal/documentation-roadmap-v1.0.md`](documentation-roadmap-v1.0.md) |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
 | Historique des versions documentaires               | [`CHANGELOG.md`](../../CHANGELOG.md)                    |
 | Documents remplacés (lecture seule)                 | [`docs/archive/README.md`](../archive/README.md)        |
@@ -209,7 +210,7 @@ Checklist :
 - `docs/architecture/` : architecture et conventions du code généré, décisions techniques (ADR).
 - `docs/specifications/` : spécifications normatives de la CLI v1.0 (comportement, architecture, ProjectContext, détecteurs).
 - `docs/reviews/` : revue finale interdocumentaire de la baseline.
-- `docs/internal/` : documentation interne et processus (ce protocole).
+- `docs/internal/` : documentation interne et processus (ce protocole et la feuille de route documentaire).
 - `docs/archive/` : documents remplacés, conservés en lecture seule sous `docs/archive/anciennes-versions/` (ancienne spécification CLI v0.3 et ancien rapport de revue v1.2).
 
 À la racine : `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` (historique documentaire puis releases logicielles).

@@ -1,5 +1,21 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.1 — 2026-12-18
+
+Intégration de la feuille de route documentaire centrale et alignement sur l'état réel du dépôt.
+
+### Modifications principales
+- Ajout de `docs/internal/documentation-roadmap-v1.0.md` : inventaire documentaire, domaines A à G, décisions ouvertes OPEN-01 à OPEN-08, phases P0 à P6 et critères de préparation à l'implémentation.
+- Alignement de l'inventaire sur la documentation active 3.0 : référentiel produit et architecture réparti dans `docs/product/` et `docs/architecture/`, sans fichier consolidé unique.
+- Précision des sujets déjà partiellement couverts : rollback et transaction, SMTP/Nodemailer, modèles Prisma, tokens et sessions ; rappel de l'absence de rotation du refresh token en v1.0.
+- Définition de la règle de référence : le fichier versionné dans le dépôt GitHub fait foi et la Source ChatGPT est synchronisée à chaque version validée.
+- Mise à jour de l'index `docs/README.md`, du protocole interne, du `README.md` racine et de `CONTRIBUTING.md`.
+- Aucune modification des spécifications CLI v1.0.
+
+### Documents
+- Nouveau document de pilotage dans `docs/internal/`.
+- Index, protocole et références alignés sur la version documentaire 3.1.
+
 ## Version 3.0 — 2026-12-18
 
 Réorganisation de la documentation active et harmonisation avec les spécifications CLI v1.0.
