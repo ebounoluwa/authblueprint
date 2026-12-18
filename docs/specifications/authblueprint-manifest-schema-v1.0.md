@@ -1,12 +1,12 @@
 # AuthBlueprint — Schéma du manifeste local
 
 **Version :** 1.0  
-**Statut :** PROPOSITION — À VALIDER  
+**Statut :** FINAL — schéma normatif validé  
 **Périmètre :** schéma normatif de `authblueprint.manifest.json`  
 **Document propriétaire :** schéma du manifeste local AuthBlueprint  
-**Baseline documentaire :** 3.2 (proposition P1)
+**Baseline documentaire :** 3.2
 
-> Ce document lève la dette documentaire signalée dans [`configuration.md`](../product/configuration.md) (§10) et précise les exigences de [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§8 et §13.6). Il ne devient normatif qu'après validation explicite des décisions de la section 11.
+> Ce document lève la dette documentaire signalée dans [`configuration.md`](../product/configuration.md) (§10) et précise les exigences de [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§8 et §13.6). Les décisions de la section 11 sont validées pour la baseline documentaire 3.2.
 
 ---
 
@@ -225,7 +225,7 @@ Un manifeste illisible, invalide ou de schéma incompatible donne `manifestStatu
 - Toute propriété inconnue est rejetée ; elle n'est jamais supprimée ni ignorée silencieusement.
 - Les modifications de schéma suivent la procédure de proposition, revue d'impact, validation explicite et version documentaire.
 
-## 11. Décisions à valider
+## 11. Décisions validées
 
 1. Nom et emplacement : `authblueprint.manifest.json` à la racine du projet, JSON strict UTF-8, versionné dans le dépôt.
 2. Structure racine `schemaVersion`, `authblueprintVersion`, `features`, `files`, `packages`, avec propriétés supplémentaires interdites.
@@ -559,4 +559,4 @@ Invalide : `requiredBy` vide (`MANIFEST_VALUE_INVALID`).
 
 ---
 
-**Fin de la proposition de schéma du manifeste local AuthBlueprint v1.0.**
+**Fin du schéma du manifeste local AuthBlueprint v1.0.**

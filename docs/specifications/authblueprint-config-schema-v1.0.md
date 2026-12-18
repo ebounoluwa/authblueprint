@@ -1,12 +1,12 @@
 # AuthBlueprint — Schéma de configuration du projet
 
 **Version :** 1.0  
-**Statut :** PROPOSITION — À VALIDER  
+**Statut :** FINAL — schéma normatif validé  
 **Périmètre :** schéma normatif de `authblueprint.config.json`  
 **Document propriétaire :** schéma de configuration du projet généré  
-**Baseline documentaire :** 3.2 (proposition P1)
+**Baseline documentaire :** 3.2
 
-> Ce document lève la dette documentaire signalée dans [`configuration.md`](../product/configuration.md) (§10) et complète [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§6.5 et §13.6). Il ne devient normatif qu'après validation explicite des décisions de la section 9.
+> Ce document lève la dette documentaire signalée dans [`configuration.md`](../product/configuration.md) (§10) et complète [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§6.5 et §13.6). Les décisions de la section 9 sont validées pour la baseline documentaire 3.2.
 
 ---
 
@@ -293,7 +293,7 @@ Invalide : traversal hors de `sourceRoot`.
 
 Invalide : collision de noms physiques après résolution et tentative de mapper un secret vers une autre variable.
 
-## 9. Décisions à valider
+## 9. Décisions validées
 
 1. Fichier `authblueprint.config.json` à la racine du projet, JSON strict UTF-8 sans commentaire.
 2. Structure racine `schemaVersion`, `project`, `api`, `paths`, `environment`.
@@ -304,3 +304,7 @@ Invalide : collision de noms physiques après résolution et tentative de mapper
 7. Mapping d'environnement limité aux clés logiques de `configuration.md`, identité par défaut, aucun secret stocké.
 8. Écriture canonique avec omission des surcharges par défaut et suppression des sections vides.
 9. Jeu de codes d'erreur `CONFIG_*` et code de sortie `3`, sauf absence de `tokenTransport` en non interactif (`2`).
+
+---
+
+**Fin du schéma de configuration AuthBlueprint v1.0.**
