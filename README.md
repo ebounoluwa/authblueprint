@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la documentation active (baseline **v2.0**). Les documents produit et techniques **v1.2** sont conservés dans [`archive/`](archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la documentation active (baseline **v2.0**). Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les autres documents produit et techniques **v1.2** sont conservés dans [`archive/`](archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -101,7 +101,7 @@ Index actif : [`docs/README.md`](docs/README.md).
 | Document | Contenu |
 |---|---|
 | [Archive v1.2](archive/README.md) | Ancienne documentation et spec CLI v0.3 |
-| [Protocole interne](archive/docs-v1.2/internal/ai-update-protocol.md) | Intégration, version documentaire, release (archive) |
+| [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
 | [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
 
 ---
@@ -126,7 +126,7 @@ Index actif : [`docs/README.md`](docs/README.md).
 Une branche par tâche depuis `develop`, un commit par tâche au format `type(scope): description`, formatage et tests avant commit, puis push avec `-u`.
 
 > Workflow complet : [`CONTRIBUTING.md`](CONTRIBUTING.md).
-> Intégration et release : [`archive/docs-v1.2/internal/ai-update-protocol.md`](archive/docs-v1.2/internal/ai-update-protocol.md).
+> Intégration et release : [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md).
 
 ---
 

@@ -12,6 +12,10 @@ Ce répertoire contient les spécifications normatives de la CLI AuthBlueprint v
 | [ProjectContext detectors v1.0](specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot et compatibilité | FINAL |
 | [Final cross-document review](reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue, décisions de fermeture et limites connues | FINAL |
 
+## Documentation interne
+
+- [Protocole de mise à jour de la documentation](internal/ai-update-protocol.md) — workflow d'intégration, version documentaire, commits, changelog et checklist de mise à jour.
+
 ## Hiérarchie des références
 
 1. La documentation produit AuthBlueprint v1.2 (vision, MVP, configuration, compatibilité) définit le produit et la matrice supportée.
@@ -21,6 +25,8 @@ Ce répertoire contient les spécifications normatives de la CLI AuthBlueprint v
 5. `project-context-detectors-spec-v1.0.md` spécialise les contrats des détecteurs.
 
 Pour une question de compatibilité, `compatibility.md` v1.2 fait autorité. Pour le comportement des détecteurs, le document des détecteurs complète le contrat ProjectContext sans le contredire.
+
+Les documents produit et techniques v1.2 mentionnés ci-dessus sont archivés dans [`archive/docs-v1.2/`](../archive/docs-v1.2/README.md).
 
 ## Politique de version
 

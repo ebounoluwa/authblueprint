@@ -28,7 +28,7 @@ Cette documentation est organisée en six catégories : le produit, l'architectu
 
 ## Documentation interne
 
-- [Protocole de mise à jour de la documentation](internal/ai-update-protocol.md) — workflow d'intégration, version documentaire, commits, changelog et checklist de mise à jour.
+- [Protocole de mise à jour de la documentation](../../docs/internal/ai-update-protocol.md) — workflow d'intégration, version documentaire, commits, changelog et checklist de mise à jour.
 - [Rapport de revue croisée v1.2](internal/reviews/2026-12-16-revue-v1.2.md) — revue de la documentation v1.1 et de la spécification CLI, écarts corrigés et points restant à détailler.
 
 ## Historique
@@ -37,7 +37,7 @@ Cette documentation est organisée en six catégories : le produit, l'architectu
 
 ## Règles de maintenance
 
-Le workflow Git (branches, un commit par tâche, messages conventionnels) et les règles de contribution sont définis dans [CONTRIBUTING.md](../../CONTRIBUTING.md). L'intégration des branches, le versionnage documentaire et la checklist de mise à jour sont détaillés dans le [protocole interne](internal/ai-update-protocol.md).
+Le workflow Git (branches, un commit par tâche, messages conventionnels) et les règles de contribution sont définis dans [CONTRIBUTING.md](../../CONTRIBUTING.md). L'intégration des branches, le versionnage documentaire et la checklist de mise à jour sont détaillés dans le [protocole interne](../../docs/internal/ai-update-protocol.md).
 
 - La version de référence est celle affichée en tête de ce document et dans la dernière entrée de [`CHANGELOG.md`](../../CHANGELOG.md). Chaque document porte la version de sa dernière mise à jour.
 - Les documents de ce dossier sont la source de vérité ; aucun doublon ne doit exister à la racine du dépôt. Seuls `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` y sont légitimement placés.

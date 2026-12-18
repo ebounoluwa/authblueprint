@@ -7,7 +7,8 @@ Publication de la baseline documentaire CLI v1.0 et archivage de la documentatio
 ### Modifications principales
 - Publication des spécifications normatives CLI v1.0 et de la revue finale interdocumentaire dans `docs/`.
 - Remplacement strict de `docs/` : seules les spécifications CLI v1.0 et la revue finale restent actives.
-- Archivage de l'intégralité de la documentation v1.2 dans `archive/docs-v1.2/` : documents produit, architecture, décisions, références, protocole interne, ancienne spécification CLI v0.3 et rapport de revue croisée.
+- Archivage des documents produit, architecture, décisions, références, de l'ancienne spécification CLI v0.3 et du rapport de revue croisée v1.2 dans `archive/docs-v1.2/`.
+- Maintien du protocole interne de mise à jour comme document actif dans `docs/internal/ai-update-protocol.md`.
 - Mise à jour de l'index `docs/README.md`, du README racine et des liens de contribution.
 
 ## Version 1.2 — 2026-12-16
