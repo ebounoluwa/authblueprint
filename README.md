@@ -4,7 +4,7 @@
 
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Statut](https://img.shields.io/badge/statut-cadrage-orange)](#-statut)
-[![Documentation](https://img.shields.io/badge/documentation-v2.0-informational)](docs/README.md)
+[![Documentation](https://img.shields.io/badge/documentation-v3.0-informational)](docs/README.md)
 
 AuthBlueprint est une **CLI et un générateur de code source** distribué via npm. Il intègre progressivement une authentification dans les applications Node.js en produisant du code lisible, maintenable et **détenu par le projet cible**.
 
@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la documentation active (baseline **v2.0**). Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les autres documents produit et techniques **v1.2** sont conservés dans [`archive/`](archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la baseline normative d'implémentation. Les documents produit, architecture, décisions et références sont actifs dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/). Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les anciennes versions remplacées sont conservées dans [`docs/archive/`](docs/archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -44,7 +44,7 @@ AuthBlueprint s'intègre dans trois contextes :
 - **Pas d'écrasement silencieux** : les fichiers existants et les modifications manuelles sont protégés.
 - **Architecture explicite** : Layered ou Feature-based, avec des dépendances acycliques.
 
-> Vision, principes et public cible : [`archive/docs-v1.2/product/vision.md`](archive/docs-v1.2/product/vision.md).
+> Vision, principes et public cible : [`docs/product/vision.md`](docs/product/vision.md).
 
 ---
 
@@ -56,7 +56,7 @@ AuthBlueprint s'intègre dans trois contextes :
 - Routes sous `/api/v1/auth` : `register`, `verify-email`, `resend-otp`, `login`, `refresh`.
 - Persistance **PostgreSQL** via **Prisma** (`User`, `EmailVerification`, `UserSession`).
 
-> Détails fonctionnels, routes et exclusions : [`archive/docs-v1.2/product/mvp.md`](archive/docs-v1.2/product/mvp.md).
+> Détails fonctionnels, routes et exclusions : [`docs/product/mvp.md`](docs/product/mvp.md).
 
 ---
 
@@ -66,8 +66,8 @@ AuthBlueprint s'intègre dans trois contextes :
 - **jose** (JWT HS256) · **argon2** · **Joi** · **Pino** · adaptateur **SMTP**
 - **npm**, **pnpm**, **Yarn** · **JavaScript/TypeScript** · **CommonJS/ESM**
 
-> Compatibilité : [`archive/docs-v1.2/reference/compatibility.md`](archive/docs-v1.2/reference/compatibility.md).
-> Architecture et conventions : [`archive/docs-v1.2/architecture/architecture-conventions.md`](archive/docs-v1.2/architecture/architecture-conventions.md).
+> Compatibilité : [`docs/product/compatibility.md`](docs/product/compatibility.md).
+> Architecture et conventions : [`docs/architecture/architecture-conventions.md`](docs/architecture/architecture-conventions.md).
 
 ---
 
@@ -75,7 +75,7 @@ AuthBlueprint s'intègre dans trois contextes :
 
 Index actif : [`docs/README.md`](docs/README.md).
 
-**Spécifications CLI v1.0 (baseline active)**
+**Spécifications CLI v1.0 (baseline normative)**
 
 | Document | Contenu |
 |---|---|
@@ -85,22 +85,22 @@ Index actif : [`docs/README.md`](docs/README.md).
 | [Détecteurs ProjectContext](docs/specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot |
 | [Revue finale interdocumentaire](docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue et décisions de fermeture |
 
-**Références produit v1.2 (archivées)**
+**Documents produit et architecture actifs**
 
 | Document | Contenu |
 |---|---|
-| [Vision produit](archive/docs-v1.2/product/vision.md) | Vision, principes, public cible |
-| [Périmètre du MVP](archive/docs-v1.2/product/mvp.md) | Fonctionnalités, OTP, JWT, routes |
-| [Architecture](archive/docs-v1.2/architecture/architecture-conventions.md) | Couches, nommage, dépendances |
-| [Décisions (ADR)](archive/docs-v1.2/decisions/technical-decisions.md) | Décisions validées et points ouverts |
-| [Configuration](archive/docs-v1.2/reference/configuration.md) | Variables, secrets, cookies |
-| [Compatibilité](archive/docs-v1.2/reference/compatibility.md) | Versions et gestionnaires de paquets |
+| [Vision produit](docs/product/vision.md) | Vision, principes, public cible |
+| [Périmètre du MVP](docs/product/mvp.md) | Catalogue canonique, OTP, JWT, routes |
+| [Architecture et conventions](docs/architecture/architecture-conventions.md) | Couches, nommage, dépendances du code généré |
+| [Décisions techniques (ADR)](docs/architecture/technical-decisions.md) | Décisions validées et points ouverts |
+| [Configuration](docs/product/configuration.md) | Variables, secrets, cookies |
+| [Compatibilité](docs/product/compatibility.md) | Versions, gestionnaires de paquets, langages et modules |
 
 **Processus et historique**
 
 | Document | Contenu |
 |---|---|
-| [Archive v1.2](archive/README.md) | Ancienne documentation et spec CLI v0.3 |
+| [Archive](docs/archive/README.md) | Ancienne spécification CLI v0.3 et ancien rapport de revue v1.2 |
 | [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
 | [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
 
@@ -113,11 +113,12 @@ Index actif : [`docs/README.md`](docs/README.md).
 | Cadrage produit et technique (v1.2) | ✅ Terminé |
 | Documentation interne et protocole (v2.0) | ✅ Terminé |
 | Spécifications CLI, architecture et ProjectContext (v1.0) | ✅ Terminé |
+| Réorganisation de la documentation active (v3.0) | ✅ Terminé |
 | Spécifications détaillées restantes (authentification) | ⏳ À rédiger |
 | Implémentation de la CLI et des templates | ⏳ À venir |
 | Tests et publication npm | ⏳ À venir |
 
-> Sujets ouverts et décisions : [`archive/docs-v1.2/decisions/technical-decisions.md`](archive/docs-v1.2/decisions/technical-decisions.md).
+> Sujets ouverts et décisions : [`docs/architecture/technical-decisions.md`](docs/architecture/technical-decisions.md).
 
 ---
 
@@ -140,6 +141,6 @@ Distribué sous licence [MIT](LICENSE).
 
 **AuthBlueprint** — *Your stack. Your architecture. Your authentication.*
 
-Dernière mise à jour : 18 décembre 2026 · Version documentaire : 2.0
+Dernière mise à jour : 18 décembre 2026 · Version documentaire : 3.0
 
 </div>
