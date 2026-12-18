@@ -430,7 +430,7 @@ Ces codes constituent le catalogue normatif v1.0 du domaine concerné.
 
 Ces codes constituent le catalogue normatif v1.0 du domaine concerné. Les incompatibilités officielles doivent être projetées dans `compatibility.issues` ou `compatibility.warnings` par la construction aval, et non confondues automatiquement avec des avertissements de qualité de détection.
 
-**À préciser :** la hiérarchie détaillée des sources de détection du fournisseur et le traitement des cas où seule une variable d'environnement indique un fournisseur. Le nom d'une variable peut être exploité sans exposer sa valeur.
+**Règles finales :** conformément au §15.5, la hiérarchie des preuves est : configuration ORM/schema active, configuration de connexion non sensible, fichier de configuration DB dédié, package installé, déclaration package. Les noms de variables d'environnement peuvent être inspectés, jamais leurs valeurs.
 
 ### 8.7 AuthBlueprintDetector
 
