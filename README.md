@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et la documentation de conception est consolidée en **v2.0**. L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la documentation active (baseline **v2.0**). Les documents produit et techniques **v1.2** sont conservés dans [`archive/`](archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -44,7 +44,7 @@ AuthBlueprint s'intègre dans trois contextes :
 - **Pas d'écrasement silencieux** : les fichiers existants et les modifications manuelles sont protégés.
 - **Architecture explicite** : Layered ou Feature-based, avec des dépendances acycliques.
 
-> Vision, principes et public cible : [`docs/product/vision.md`](docs/product/vision.md).
+> Vision, principes et public cible : [`archive/docs-v1.2/product/vision.md`](archive/docs-v1.2/product/vision.md).
 
 ---
 
@@ -56,7 +56,7 @@ AuthBlueprint s'intègre dans trois contextes :
 - Routes sous `/api/v1/auth` : `register`, `verify-email`, `resend-otp`, `login`, `refresh`.
 - Persistance **PostgreSQL** via **Prisma** (`User`, `EmailVerification`, `UserSession`).
 
-> Détails fonctionnels, routes et exclusions : [`docs/product/mvp.md`](docs/product/mvp.md).
+> Détails fonctionnels, routes et exclusions : [`archive/docs-v1.2/product/mvp.md`](archive/docs-v1.2/product/mvp.md).
 
 ---
 
@@ -66,27 +66,16 @@ AuthBlueprint s'intègre dans trois contextes :
 - **jose** (JWT HS256) · **argon2** · **Joi** · **Pino** · adaptateur **SMTP**
 - **npm**, **pnpm**, **Yarn** · **JavaScript/TypeScript** · **CommonJS/ESM**
 
-> Compatibilité : [`docs/reference/compatibility.md`](docs/reference/compatibility.md).
-> Architecture et conventions : [`docs/architecture/architecture-conventions.md`](docs/architecture/architecture-conventions.md).
+> Compatibilité : [`archive/docs-v1.2/reference/compatibility.md`](archive/docs-v1.2/reference/compatibility.md).
+> Architecture et conventions : [`archive/docs-v1.2/architecture/architecture-conventions.md`](archive/docs-v1.2/architecture/architecture-conventions.md).
 
 ---
 
 ## 📚 Documentation
 
-Index complet : [`docs/README.md`](docs/README.md).
+Index actif : [`docs/README.md`](docs/README.md).
 
-**Références produit v1.2**
-
-| Document | Contenu |
-|---|---|
-| [Vision produit](docs/product/vision.md) | Vision, principes, public cible |
-| [Périmètre du MVP](docs/product/mvp.md) | Fonctionnalités, OTP, JWT, routes |
-| [Architecture](docs/architecture/architecture-conventions.md) | Couches, nommage, dépendances |
-| [Décisions (ADR)](docs/decisions/technical-decisions.md) | Décisions validées et points ouverts |
-| [Configuration](docs/reference/configuration.md) | Variables, secrets, cookies |
-| [Compatibilité](docs/reference/compatibility.md) | Versions et gestionnaires de paquets |
-
-**Spécifications CLI v1.0 (baseline)**
+**Spécifications CLI v1.0 (baseline active)**
 
 | Document | Contenu |
 |---|---|
@@ -96,13 +85,24 @@ Index complet : [`docs/README.md`](docs/README.md).
 | [Détecteurs ProjectContext](docs/specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot |
 | [Revue finale interdocumentaire](docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue et décisions de fermeture |
 
+**Références produit v1.2 (archivées)**
+
+| Document | Contenu |
+|---|---|
+| [Vision produit](archive/docs-v1.2/product/vision.md) | Vision, principes, public cible |
+| [Périmètre du MVP](archive/docs-v1.2/product/mvp.md) | Fonctionnalités, OTP, JWT, routes |
+| [Architecture](archive/docs-v1.2/architecture/architecture-conventions.md) | Couches, nommage, dépendances |
+| [Décisions (ADR)](archive/docs-v1.2/decisions/technical-decisions.md) | Décisions validées et points ouverts |
+| [Configuration](archive/docs-v1.2/reference/configuration.md) | Variables, secrets, cookies |
+| [Compatibilité](archive/docs-v1.2/reference/compatibility.md) | Versions et gestionnaires de paquets |
+
 **Processus et historique**
 
 | Document | Contenu |
 |---|---|
-| [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
+| [Archive v1.2](archive/README.md) | Ancienne documentation et spec CLI v0.3 |
+| [Protocole interne](archive/docs-v1.2/internal/ai-update-protocol.md) | Intégration, version documentaire, release (archive) |
 | [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
-| [Archive v1.2](archive/docs-v1.2/README.md) | Ancienne documentation et spec CLI v0.3 |
 
 ---
 
@@ -117,7 +117,7 @@ Index complet : [`docs/README.md`](docs/README.md).
 | Implémentation de la CLI et des templates | ⏳ À venir |
 | Tests et publication npm | ⏳ À venir |
 
-> Sujets ouverts et décisions : [`docs/decisions/technical-decisions.md`](docs/decisions/technical-decisions.md).
+> Sujets ouverts et décisions : [`archive/docs-v1.2/decisions/technical-decisions.md`](archive/docs-v1.2/decisions/technical-decisions.md).
 
 ---
 
@@ -126,7 +126,7 @@ Index complet : [`docs/README.md`](docs/README.md).
 Une branche par tâche depuis `develop`, un commit par tâche au format `type(scope): description`, formatage et tests avant commit, puis push avec `-u`.
 
 > Workflow complet : [`CONTRIBUTING.md`](CONTRIBUTING.md).
-> Intégration et release : [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md).
+> Intégration et release : [`archive/docs-v1.2/internal/ai-update-protocol.md`](archive/docs-v1.2/internal/ai-update-protocol.md).
 
 ---
 

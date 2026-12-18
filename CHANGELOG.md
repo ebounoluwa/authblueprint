@@ -5,11 +5,10 @@
 Publication de la baseline documentaire CLI v1.0 et archivage de la documentation v1.2.
 
 ### Modifications principales
-- Ajout des spécifications normatives CLI v1.0 : comportement fonctionnel, décisions d'architecture, contrat `ProjectContext` et contrats des détecteurs.
-- Ajout de la revue finale interdocumentaire validant la baseline.
-- Conservation des documents produit, architecture, décisions et références v1.2 comme références actives.
-- Archivage du snapshot complet v1.2 dans `archive/docs-v1.2/`, incluant l'ancienne spécification CLI v0.3 et le rapport de revue croisée v1.2.
-- Mise à jour de l'index `docs/README.md`, du README racine, des liens de contribution et du protocole interne.
+- Publication des spécifications normatives CLI v1.0 et de la revue finale interdocumentaire dans `docs/`.
+- Remplacement strict de `docs/` : seules les spécifications CLI v1.0 et la revue finale restent actives.
+- Archivage de l'intégralité de la documentation v1.2 dans `archive/docs-v1.2/` : documents produit, architecture, décisions, références, protocole interne, ancienne spécification CLI v0.3 et rapport de revue croisée.
+- Mise à jour de l'index `docs/README.md`, du README racine et des liens de contribution.
 
 ## Version 1.2 — 2026-12-16
 

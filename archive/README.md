@@ -5,8 +5,8 @@ Ce dossier conserve le snapshot de la documentation AuthBlueprint v1.2, remplac�
 ## Statut
 
 - Archive historique : ces documents ne sont pas la référence active.
-- Les documents produit, architecture, décisions et références v1.2 encore cités par les spécifications CLI v1.0 restent disponibles dans `docs/`.
-- Les documents réellement remplacés ne sont conservés que dans cette archive : l'ancienne spécification CLI v0.3 et le rapport de revue croisée v1.2.
+- Tous les documents de l'ancienne documentation v1.2 sont conservés ici, y compris les références produit encore citées par les spécifications CLI v1.0.
+- Le dossier actif `docs/` ne contient que la baseline CLI v1.0 (spécifications et revue finale).
 
 ## Contenu
 
