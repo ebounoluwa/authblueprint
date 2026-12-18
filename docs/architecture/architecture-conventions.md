@@ -1,7 +1,9 @@
 # AuthBlueprint — Architecture et conventions
 
-**Version documentaire :** 1.2  
+**Version documentaire :** 1.2 (document) · baseline active 3.0  
 **Statut :** conventions validées pour le MVP
+
+> **Périmètre.** Ce document décrit l'**architecture et les conventions du code généré dans le projet cible**, ainsi que les responsabilités de ses couches. Il ne décrit pas l'architecture interne de la CLI : celle-ci est définie par les [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md) (quatre couches `presentation`, `application`, `domain`, `infrastructure` et bootstrap séparé). Les variantes JavaScript/TypeScript et CommonJS/ESM ci-dessous concernent le code généré ; la CLI elle-même reste JavaScript/CommonJS pour la première version (D1 et D12).
 
 ## 1. Architectures prises en charge
 
@@ -269,14 +271,16 @@ Aucune mise à jour ne doit écraser silencieusement une personnalisation. Les m
 Chaque fonctionnalité générée doit inclure ses tests. Les tests doivent être placés conformément à la convention détectée ou choisie par le projet cible. Jest est le framework par défaut ; sa configuration est adaptée au langage et au système de modules détectés.
 
 
-## 15. Historique documentaire
+## 15. Périmètre des composants générés et gestion CLI
+
+Le catalogue canonique des fonctionnalités du MVP est défini dans [MVP §3.1](../product/mvp.md#31-catalogue-canonique-des-fonctionnalités) : `registration`, `email-verification` (opérations `verify-otp` et `resend-otp`), `login` et `refresh`. La décision est enregistrée par l'[ADR-034](technical-decisions.md#adr-034--catalogue-fonctionnel-mvp).
+
+Les composants d'authentification générables dans le MVP correspondent exclusivement à ce catalogue. Les commandes CLI `remove` et `update` gèrent les composants déjà générés ; elles ne constituent pas des fonctionnalités d'authentification supplémentaires.
+
+Aucun composant de `password-reset`, `two-factor-authentication` ou rate limiting ne doit être généré comme fonctionnalité MVP. Ce document ne redéfinit pas le catalogue : il renvoie au MVP comme source canonique.
+
+## 16. Historique documentaire
 
 - **1.1 :** clarification de l'interdiction stricte des branches métier dans les services ; framework Jest fixé par défaut ; harmonisation avec les décisions de sécurité et de session du MVP.
-
-
-## Périmètre des composants générés et gestion CLI
-
-Les composants d'authentification générables dans le MVP correspondent exclusivement aux features `registration`, `email-verification`, `login` et `refresh`. Les opérations `verify-otp` et `resend-otp` appartiennent à `email-verification`.
-
-Les commandes CLI `remove` et `update` gèrent les composants déjà générés de ce catalogue ; elles ne constituent pas des fonctionnalités d'authentification supplémentaires. Aucun composant de `password-reset`, `two-factor-authentication` ou rate limiting ne doit être généré comme fonctionnalité MVP.
 - **1.2 :** précision du périmètre des composants générés et de la gestion CLI (`remove`, `update`).
+- **Baseline active 3.0 :** promotion dans `docs/architecture/`, ajout du périmètre de responsabilité (code généré vs CLI) et renvoi au catalogue canonique du MVP.
