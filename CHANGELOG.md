@@ -1,5 +1,20 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.2 — 2026-12-18
+
+Validation et publication des premiers contrats bloquants P1 : schémas de configuration et du manifeste local.
+
+### Modifications principales
+- Publication du schéma normatif de `authblueprint.config.json` : structure `schemaVersion`, `project`, `api`, `paths`, `environment`, types, valeurs par défaut, sérialisation canonique, erreurs `CONFIG_*` et exemples valides/invalides.
+- Publication du schéma normatif de `authblueprint.manifest.json` : fonctionnalités, fichiers suivis, identifiants logiques, templates, empreintes SHA-256, dépendances, provenance des packages, erreurs `MANIFEST_*` et exemples.
+- Fermeture de OPEN-01 et OPEN-02 ; mise à jour de la feuille de route en version 1.1 avec l'état d'avancement P1.
+- Mise à jour de l'index `docs/README.md`, du protocole interne, du `README.md` racine et de `CONTRIBUTING.md`.
+- Aucune modification des quatre spécifications CLI v1.0.
+
+### Documents
+- Ajout de `docs/specifications/authblueprint-config-schema-v1.0.md` et `docs/specifications/authblueprint-manifest-schema-v1.0.md`.
+- Feuille de route promue en `docs/internal/documentation-roadmap-v1.1.md` ; index et protocole alignés sur la version documentaire 3.2.
+
 ## Version 3.1 — 2026-12-18
 
 Intégration de la feuille de route documentaire centrale et alignement sur l'état réel du dépôt.
