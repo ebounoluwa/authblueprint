@@ -259,7 +259,7 @@ Les exclusions, règles de classification de l’architecture applicative et rè
 
 **Matrice AuthBlueprint v1.2 :** Node.js 22 LTS minimum pour les nouveaux projets et les projets existants. Une version antérieure à 22 n'est pas officiellement supportée.
 
-**À préciser :** comportement exact de la comparaison pour les prereleases Node.js et politique de normalisation des chaînes de version invalides. Le principe SemVer est validé, mais ces cas limites restent à formaliser dans les tests.
+**Règles finales :** les prereleases Node.js et les versions invalides sont traitées conformément au §15.7 : une prerelease n'est pas considérée comme une version stable supportée ; une chaîne SemVer invalide ou non interprétable produit `null` et un warning de détection.
 
 ### 8.3 LanguageDetector
 
