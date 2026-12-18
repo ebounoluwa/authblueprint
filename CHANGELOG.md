@@ -2,13 +2,14 @@
 
 ## Corrections éditoriales post-3.4 — 2026-12-18
 
-Alignement de la feuille de route documentaire avec l'état réel de la baseline 3.4 : mise à jour des références de baseline, correction du statut des documents B3 et B4, clarification de l'historique de la section 9 et restructuration de la section 10 pour refléter la complétion de la phase P1. Alignement de la feuille de route du README racine pour distinguer les contrats P1 terminés des phases documentaires restantes.
+Alignement de la feuille de route documentaire avec l'état réel de la baseline 3.4 : mise à jour des références de baseline, correction du statut des documents B3 et B4, clarification de l'historique de la section 9 et restructuration de la section 10 pour refléter la complétion de la phase P1. Alignement de la feuille de route du README racine pour distinguer les contrats P1 terminés des phases documentaires restantes. Harmonisation de la spécification ProjectContext Detectors v1.0 : suppression des cinq mentions obsolètes « À préciser » des détecteurs §8.2, §8.4, §8.5, §8.6 et §8.7, déjà résolues dans les règles finales §15.3 à §15.7.
 
 Correction éditoriale sans changement de version documentaire.
 
 ### Documents
 - Feuille de route mise à jour.
 - README racine mis à jour.
+- Spécification ProjectContext Detectors harmonisée.
 
 ## Version 3.4 — 2026-12-18
 

@@ -259,7 +259,7 @@ Les exclusions, règles de classification de l’architecture applicative et rè
 
 **Matrice AuthBlueprint v1.2 :** Node.js 22 LTS minimum pour les nouveaux projets et les projets existants. Une version antérieure à 22 n'est pas officiellement supportée.
 
-**À préciser :** comportement exact de la comparaison pour les prereleases Node.js et politique de normalisation des chaînes de version invalides. Le principe SemVer est validé, mais ces cas limites restent à formaliser dans les tests.
+**Règles finales :** les prereleases Node.js et les versions invalides sont traitées conformément au §15.7 : une prerelease n'est pas considérée comme une version stable supportée ; une chaîne SemVer invalide ou non interprétable produit `null` et un warning de détection.
 
 ### 8.3 LanguageDetector
 
@@ -330,7 +330,7 @@ Le périmètre exact du scan, la profondeur et les exclusions sont normés au §
 
 **Priorité :** aucun choix arbitraire ne doit être effectué entre plusieurs gestionnaires concurrents sans indice de priorité fiable. `npm-shrinkwrap.json` et `package-lock.json` correspondent tous deux à npm ; leur coexistence ne doit pas être assimilée automatiquement à deux gestionnaires différents.
 
-**À préciser :** priorité entre `npm-shrinkwrap.json` et `package-lock.json` lorsqu'ils coexistent, ainsi que les critères permettant de désigner un lockfile primaire dans ce cas.
+**Règles finales :** pour npm, `npm-shrinkwrap.json` est primaire devant `package-lock.json` conformément au §15.3. Les deux sont conservés et un warning `PACKAGE_MANAGER_REDUNDANT_LOCKFILES` est émis. Un lockfile pnpm ou Yarn avec un lockfile npm constitue un conflit de gestionnaires.
 
 ### 8.5 FrameworkDetector
 
@@ -386,7 +386,7 @@ Cette règle ne supprime aucun élément de `detectedFrameworks`.
 
 Ces codes constituent le catalogue normatif v1.0 du domaine concerné.
 
-**À préciser :** relation exacte entre `FrameworkObservations.version`/`declaredVersion` au niveau supérieur et les valeurs de `detectedFrameworks` lorsque plusieurs frameworks sont présents.
+**Règles finales :** conformément au §15.4, les champs top-level `primary`, `version` et `declaredVersion` se rapportent exclusivement au framework primaire. Sans primaire fiable, les trois champs sont `null`. Tous les frameworks identifiés restent dans `detectedFrameworks`.
 
 ### 8.6 DatabaseDetector
 
@@ -430,7 +430,7 @@ Ces codes constituent le catalogue normatif v1.0 du domaine concerné.
 
 Ces codes constituent le catalogue normatif v1.0 du domaine concerné. Les incompatibilités officielles doivent être projetées dans `compatibility.issues` ou `compatibility.warnings` par la construction aval, et non confondues automatiquement avec des avertissements de qualité de détection.
 
-**À préciser :** la hiérarchie détaillée des sources de détection du fournisseur et le traitement des cas où seule une variable d'environnement indique un fournisseur. Le nom d'une variable peut être exploité sans exposer sa valeur.
+**Règles finales :** conformément au §15.5, la hiérarchie des preuves est : configuration ORM/schema active, configuration de connexion non sensible, fichier de configuration DB dédié, package installé, déclaration package. Les noms de variables d'environnement peuvent être inspectés, jamais leurs valeurs.
 
 ### 8.7 AuthBlueprintDetector
 
@@ -477,7 +477,7 @@ Ces codes constituent le catalogue normatif v1.0 du domaine concerné. Les incom
 - `AUTHBLUEPRINT_FEATURE_FILES_MISSING`
 - `AUTHBLUEPRINT_FEATURE_PATH_INVALID`
 
-**À préciser :** table de vérité complète combinant `isInitialized`, `manifestExists` et `manifestStatus`, distinction de tous les cas d'accès/lecture, ainsi que la projection éventuelle de métadonnées de fonctionnalités plus riches du manifeste vers le contrat minimal `{ id, version }`.
+**Règles finales :** conformément au §15.6, la table de vérité normative est établie : `manifestExists: false` → `manifestStatus: missing` et `isInitialized: false` ; `manifestExists: true` et `manifestStatus: valid` → `isInitialized: true` ; `manifestExists: true` et `manifestStatus: invalid` ou `unknown` → `isInitialized: false`. Les features sont projetées en `{ id, version }` uniquement.
 
 ## 9. Snapshot intermédiaire
 
