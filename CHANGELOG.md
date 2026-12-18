@@ -2,12 +2,13 @@
 
 ## Corrections éditoriales post-3.4 — 2026-12-18
 
-Alignement de la feuille de route documentaire avec l'état réel de la baseline 3.4 : mise à jour des références de baseline, correction du statut des documents B3 et B4, clarification de l'historique de la section 9 et restructuration de la section 10 pour refléter la complétion de la phase P1.
+Alignement de la feuille de route documentaire avec l'état réel de la baseline 3.4 : mise à jour des références de baseline, correction du statut des documents B3 et B4, clarification de l'historique de la section 9 et restructuration de la section 10 pour refléter la complétion de la phase P1. Alignement de la feuille de route du README racine pour distinguer les contrats P1 terminés des phases documentaires restantes.
 
 Correction éditoriale sans changement de version documentaire.
 
 ### Documents
 - Feuille de route mise à jour.
+- README racine mis à jour.
 
 ## Version 3.4 — 2026-12-18
 
