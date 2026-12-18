@@ -127,7 +127,12 @@ Index actif : [`docs/README.md`](docs/README.md).
 | Réorganisation de la documentation active (v3.0) | ✅ Terminé |
 | Schémas de configuration et du manifeste local (v3.2) | ✅ Terminé |
 | Cycle de vie configuration/manifeste (v3.3) | ✅ Terminé |
-| Contrats transverses, features et dossier de transfert | ⏳ À rédiger |
+| Contrats transverses P1 : ports, adaptateurs et transaction (v3.4) | ✅ Terminé |
+| Architecture du code généré et modèle de données (P2) | ⏳ À rédiger |
+| Spécifications détaillées des 4 features MVP (P3) | ⏳ À rédiger |
+| Sécurité, intégrations et stratégie de tests (P4) | ⏳ À rédiger |
+| Revue de cohérence croisée et corrections (P5) | ⏳ À réaliser |
+| Dossier de transfert à l'IA de codage (P6) | ⏳ À réaliser |
 | Implémentation de la CLI et des templates | ⏳ À venir |
 | Tests et publication npm | ⏳ À venir |
 
