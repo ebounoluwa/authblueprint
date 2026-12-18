@@ -4,7 +4,7 @@
 
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Statut](https://img.shields.io/badge/statut-cadrage-orange)](#-statut)
-[![Documentation](https://img.shields.io/badge/documentation-v3.2-informational)](docs/README.md)
+[![Documentation](https://img.shields.io/badge/documentation-v3.3-informational)](docs/README.md)
 
 AuthBlueprint est une **CLI et un générateur de code source** distribué via npm. Il intègre progressivement une authentification dans les applications Node.js en produisant du code lisible, maintenable et **détenu par le projet cible**.
 
@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la baseline normative d'implémentation. Les documents produit, architecture, décisions et références sont actifs dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/). Les schémas normatifs de configuration et du manifeste local sont publiés dans [`docs/specifications/`](docs/specifications/). La [feuille de route documentaire](docs/internal/documentation-roadmap-v1.1.md) organise les travaux et décisions restants. Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les anciennes versions remplacées sont conservées dans [`docs/archive/`](docs/archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la baseline normative d'implémentation. Les documents produit, architecture, décisions et références sont actifs dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/). Les contrats normatifs de configuration, du manifeste local et de leur cycle de vie sont publiés dans [`docs/specifications/`](docs/specifications/). La [feuille de route documentaire](docs/internal/documentation-roadmap-v1.2.md) organise les travaux et décisions restants. Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les anciennes versions remplacées sont conservées dans [`docs/archive/`](docs/archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -85,12 +85,13 @@ Index actif : [`docs/README.md`](docs/README.md).
 | [Détecteurs ProjectContext](docs/specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot |
 | [Revue finale interdocumentaire](docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue et décisions de fermeture |
 
-**Schémas normatifs P1**
+**Contrats normatifs P1**
 
 | Document | Contenu |
 |---|---|
 | [Schéma de configuration](docs/specifications/authblueprint-config-schema-v1.0.md) | Schéma exact de `authblueprint.config.json`, types, défauts, validation, exemples |
 | [Schéma du manifeste local](docs/specifications/authblueprint-manifest-schema-v1.0.md) | Schéma exact de `authblueprint.manifest.json`, features, fichiers, empreintes, packages |
+| [Cycle de vie configuration et manifeste](docs/specifications/configuration-and-manifest-lifecycle.md) | États, préconditions, cohérence croisée, mise à jour, corruption et récupération |
 
 **Documents produit et architecture actifs**
 
@@ -108,7 +109,7 @@ Index actif : [`docs/README.md`](docs/README.md).
 | Document | Contenu |
 |---|---|
 | [Archive](docs/archive/README.md) | Ancienne spécification CLI v0.3 et ancien rapport de revue v1.2 |
-| [Feuille de route documentaire](docs/internal/documentation-roadmap-v1.1.md) | Inventaire, domaines A à G, décisions ouvertes, phases P0 à P6 |
+| [Feuille de route documentaire](docs/internal/documentation-roadmap-v1.2.md) | Inventaire, domaines A à G, décisions ouvertes, phases P0 à P6 |
 | [Protocole interne](docs/internal/ai-update-protocol.md) | Intégration, version documentaire, release |
 | [Historique](CHANGELOG.md) | Versions documentaires et évolutions |
 
@@ -123,11 +124,12 @@ Index actif : [`docs/README.md`](docs/README.md).
 | Spécifications CLI, architecture et ProjectContext (v1.0) | ✅ Terminé |
 | Réorganisation de la documentation active (v3.0) | ✅ Terminé |
 | Schémas de configuration et du manifeste local (v3.2) | ✅ Terminé |
-| Cycle de vie config/manifeste, contrats transverses et features | ⏳ À rédiger |
+| Cycle de vie configuration/manifeste (v3.3) | ✅ Terminé |
+| Contrats transverses, features et dossier de transfert | ⏳ À rédiger |
 | Implémentation de la CLI et des templates | ⏳ À venir |
 | Tests et publication npm | ⏳ À venir |
 
-> Feuille de route documentaire détaillée (P0 à P6 et critères de préparation) : [`docs/internal/documentation-roadmap-v1.1.md`](docs/internal/documentation-roadmap-v1.1.md).
+> Feuille de route documentaire détaillée (P0 à P6 et critères de préparation) : [`docs/internal/documentation-roadmap-v1.2.md`](docs/internal/documentation-roadmap-v1.2.md).
 > Sujets ouverts et décisions : [`docs/architecture/technical-decisions.md`](docs/architecture/technical-decisions.md).
 
 ---
@@ -151,6 +153,6 @@ Distribué sous licence [MIT](LICENSE).
 
 **AuthBlueprint** — *Your stack. Your architecture. Your authentication.*
 
-Dernière mise à jour : 18 décembre 2026 · Version documentaire : 3.2
+Dernière mise à jour : 18 décembre 2026 · Version documentaire : 3.3
 
 </div>
