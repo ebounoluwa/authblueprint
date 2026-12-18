@@ -31,7 +31,7 @@ Cette feuille de route est maintenue comme Source du projet ChatGPT et versionn�
 
 ## 3. Référentiel documentaire existant
 
-Le référentiel actif a été aligné sur l'état réel du dépôt à la baseline documentaire 3.3. Le référentiel produit n'est pas un fichier unique : il est réparti entre `docs/product/` et `docs/architecture/`, complété par les quatre spécifications CLI/ProjectContext, les contrats P1 de configuration, de manifeste et de cycle de vie, la revue finale et le protocole interne.
+Le référentiel actif a été aligné sur l'état réel du dépôt à la baseline documentaire 3.4. Le référentiel produit n'est pas un fichier unique : il est réparti entre `docs/product/` et `docs/architecture/`, complété par les quatre spécifications CLI/ProjectContext, les contrats P1 de configuration, de manifeste, de cycle de vie, des ports/adaptateurs et de transaction, la revue finale et le protocole interne.
 
 | Document existant | Version | Rôle | État documentaire |
 |---|---:|---|---|
@@ -80,8 +80,8 @@ Le dossier final est organisé en sept domaines. Les noms de fichiers proposés 
 |---|---|---|---|---|
 | B1 | `cli-specification-v1.0.md` | Conserver ; compléter seulement si revue d'écart le justifie | Commandes, options, interactions, preview, non-interactif, erreurs, protections, transactions | Existant |
 | B2 | `cli-architecture-decisions-v1.0.md` | Conserver ; compléter seulement si revue d'écart le justifie | Couches, bootstrap, ports, planificateur, exécuteur, templates, gestionnaires de paquets, tests | Existant |
-| B3 | `cli-internal-contracts-spec-v1.0.md` | Créer | Signatures JSDoc, contrats des ports/adaptateurs, erreurs, entrées/sorties et invariants | Haute |
-| B4 | `change-plan-and-transaction-spec-v1.0.md` | Créer ou extraire/compléter les contrats existants | Schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites et reprise | Haute |
+| B3 | `cli-internal-contracts-spec-v1.0.md` | Créé et validé | Signatures JSDoc, contrats des ports/adaptateurs, erreurs, entrées/sorties et invariants | Résolue |
+| B4 | `change-plan-and-transaction-spec-v1.0.md` | Créé et validé | Schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites et reprise | Résolue |
 | B5 | `template-system-spec-v1.0.md` | Créer | Catalogue des templates, identifiants et versions, variables, rendu déterministe, validation, staging et compatibilité | Haute |
 | B6 | `cli-implementation-structure.md` | Créer après fermeture des contrats | Arborescence cible, modules, responsabilités, points d'entrée et règles d'import | Haute |
 
@@ -207,23 +207,26 @@ Statuts autorisés :
 
 ## 9. État initial de la feuille de route
 
-À l'intégration de cette version dans la baseline documentaire 3.1 :
+Cette section décrit l'état historique du projet lors de l'intégration de la feuille de route dans la baseline documentaire 3.1 :
 
-- Le référentiel actif est celui inventorié en section 3 ; le référentiel produit est réparti entre `docs/product/`, `docs/architecture/`, les spécifications CLI/ProjectContext et la revue finale, sans fichier produit consolidé unique.
-- Le présent plan directeur est intégré dans `docs/internal/` et versionné dans le dépôt GitHub ; le dépôt constitue la version publiée de référence et la Source ChatGPT est synchronisée à chaque version validée.
-- Les documents D1 et D2 (configuration et manifeste) sont les premiers contrats bloquants à concevoir.
-- Les spécifications détaillées des fonctionnalités MVP viennent ensuite, en coordination avec les contrats transverses.
-- Le développement du code et le transfert à l'IA de codage restent volontairement différés jusqu'à l'atteinte des critères de la section 7.
+- Le référentiel actif était celui inventorié en section 3 ; le référentiel produit était réparti entre `docs/product/`, `docs/architecture/`, les spécifications CLI/ProjectContext et la revue finale, sans fichier produit consolidé unique.
+- Le plan directeur était intégré dans `docs/internal/` et versionné dans le dépôt GitHub ; le dépôt constituait la version publiée de référence et la Source ChatGPT était synchronisée à chaque version validée.
+- Les documents D1 et D2 (configuration et manifeste) étaient identifiés comme les premiers contrats bloquants à concevoir.
+- Les spécifications détaillées des fonctionnalités MVP devaient venir ensuite, en coordination avec les contrats transverses.
+- Le développement du code et le transfert à l'IA de codage restaient volontairement différés jusqu'à l'atteinte des critères de la section 7.
+
+**Note :** L'état actuel du projet est décrit en section 10 (baseline 3.4).
 
 ## 10. État d'avancement — baseline 3.4
 
 À la publication de la baseline documentaire 3.4 :
 
-- D1 est validé : [`authblueprint-config-schema-v1.0.md`](../specifications/authblueprint-config-schema-v1.0.md) définit le schéma normatif de `authblueprint.config.json`.
-- D2 est validé : [`authblueprint-manifest-schema-v1.0.md`](../specifications/authblueprint-manifest-schema-v1.0.md) définit le schéma normatif de `authblueprint.manifest.json`.
-- D3 est validé : [`configuration-and-manifest-lifecycle.md`](../specifications/configuration-and-manifest-lifecycle.md) définit les états, préconditions, contrôles de cohérence croisée, mises à jour, erreurs et limites de récupération du couple configuration/manifeste.
-- B3 et B4 sont validés et publiés. Les contrats transverses P1 sont terminés.
-- P1 terminé ; B3 (contrats des ports et adaptateurs) et B4 (plan de changement et transaction) sont finalisés et publiés.
+- **D1 est validé** : [`authblueprint-config-schema-v1.0.md`](../specifications/authblueprint-config-schema-v1.0.md) définit le schéma normatif de `authblueprint.config.json`.
+- **D2 est validé** : [`authblueprint-manifest-schema-v1.0.md`](../specifications/authblueprint-manifest-schema-v1.0.md) définit le schéma normatif de `authblueprint.manifest.json`.
+- **D3 est validé** : [`configuration-and-manifest-lifecycle.md`](../specifications/configuration-and-manifest-lifecycle.md) définit les états, préconditions, contrôles de cohérence croisée, mises à jour, erreurs et limites de récupération du couple configuration/manifeste.
+- **B3 est validé** : [`cli-internal-contracts-spec-v1.0.md`](../specifications/cli-internal-contracts-spec-v1.0.md) définit les signatures JSDoc, contrats des sept ports internes, erreurs, entrées/sorties et invariants.
+- **B4 est validé** : [`change-plan-and-transaction-spec-v1.0.md`](../specifications/change-plan-and-transaction-spec-v1.0.md) définit le schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites de restauration et reprise.
+- **P1 est terminé** : tous les contrats transverses prioritaires (D1, D2, D3, B3, B4) sont finalisés et publiés.
 - Les phases P2 à P6 restent à réaliser avant le statut **READY FOR AI IMPLEMENTATION**.
 
 ---
