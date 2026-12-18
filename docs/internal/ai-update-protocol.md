@@ -1,6 +1,6 @@
 # AuthBlueprint — Protocole de mise à jour de la documentation
 
-**Version documentaire :** 3.1  
+**Version documentaire :** 3.2  
 **Statut :** processus interne (contributeurs et agents IA)
 
 À lire avant de documenter une nouvelle route, de modifier le contrat de l'API ou de
@@ -176,6 +176,8 @@ doublon.
 | Architecture interne de la CLI (couches, ports, planification, exécution) | [`docs/specifications/cli-architecture-decisions-v1.0.md`](../specifications/cli-architecture-decisions-v1.0.md) |
 | Contrat ProjectContext (schéma, invariants, builder, validator) | [`docs/specifications/project-context-spec-v1.0.md`](../specifications/project-context-spec-v1.0.md) |
 | Détecteurs ProjectContext (contrats, priorités, snapshot) | [`docs/specifications/project-context-detectors-spec-v1.0.md`](../specifications/project-context-detectors-spec-v1.0.md) |
+| Schéma de `authblueprint.config.json` (structure, types, défauts, validation) | [`docs/specifications/authblueprint-config-schema-v1.0.md`](../specifications/authblueprint-config-schema-v1.0.md) |
+| Schéma du manifeste local (features, fichiers, empreintes, packages, provenance) | [`docs/specifications/authblueprint-manifest-schema-v1.0.md`](../specifications/authblueprint-manifest-schema-v1.0.md) |
 | Vision, principes, public cible                 | [`docs/product/vision.md`](../product/vision.md)        |
 | Périmètre MVP et catalogue canonique             | [`docs/product/mvp.md`](../product/mvp.md)              |
 | Matrice de compatibilité                         | [`docs/product/compatibility.md`](../product/compatibility.md) |
@@ -183,7 +185,7 @@ doublon.
 | Architecture et conventions du code généré       | [`docs/architecture/architecture-conventions.md`](../architecture/architecture-conventions.md) |
 | Décisions techniques (ADR)                       | [`docs/architecture/technical-decisions.md`](../architecture/technical-decisions.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
-| Feuille de route documentaire, priorités et décisions ouvertes | [`docs/internal/documentation-roadmap-v1.0.md`](documentation-roadmap-v1.0.md) |
+| Feuille de route documentaire, priorités et décisions ouvertes | [`docs/internal/documentation-roadmap-v1.1.md`](documentation-roadmap-v1.1.md) |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
 | Historique des versions documentaires               | [`CHANGELOG.md`](../../CHANGELOG.md)                    |
 | Documents remplacés (lecture seule)                 | [`docs/archive/README.md`](../archive/README.md)        |
@@ -208,7 +210,7 @@ Checklist :
 
 - `docs/product/` : vision, périmètre MVP et catalogue canonique, compatibilité, configuration.
 - `docs/architecture/` : architecture et conventions du code généré, décisions techniques (ADR).
-- `docs/specifications/` : spécifications normatives de la CLI v1.0 (comportement, architecture, ProjectContext, détecteurs).
+- `docs/specifications/` : spécifications normatives de la CLI v1.0 (comportement, architecture, ProjectContext, détecteurs) et schémas normatifs de configuration et du manifeste local.
 - `docs/reviews/` : revue finale interdocumentaire de la baseline.
 - `docs/internal/` : documentation interne et processus (ce protocole et la feuille de route documentaire).
 - `docs/archive/` : documents remplacés, conservés en lecture seule sous `docs/archive/anciennes-versions/` (ancienne spécification CLI v0.3 et ancien rapport de revue v1.2).
