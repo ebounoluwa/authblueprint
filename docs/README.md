@@ -1,46 +1,35 @@
-# Documentation AuthBlueprint
+# AuthBlueprint — Documentation technique CLI
 
-**Version documentaire :** 1.2
+Ce répertoire contient les spécifications normatives de la CLI AuthBlueprint v1.0. Ces documents constituent la référence de conception et d'implémentation de la première version.
 
-Cette documentation est organisée en six catégories : le produit, l'architecture, les décisions, les références techniques, les spécifications et la documentation interne.
+## Documents normatifs
 
-## Produit
-
-- [Vision produit](product/vision.md) — vision, principes directeurs, utilisateurs visés, frontière runtime et catalogue fonctionnel du MVP.
-- [Périmètre du MVP](product/mvp.md) — catalogue canonique des fonctionnalités, flux OTP, JWT, modèles de données, routes et exclusions.
-
-## Architecture
-
-- [Architecture et conventions](architecture/architecture-conventions.md) — structures Layered et Feature-based, responsabilités des couches, nommage, protection des fichiers et périmètre des composants générés.
-
-## Décisions
-
-- [Décisions techniques (ADR)](decisions/technical-decisions.md) — registre des décisions validées, du cadrage MVP au catalogue fonctionnel (ADR-001 à ADR-034).
-
-## Références
-
-- [Configuration](reference/configuration.md) — variables d'environnement, secrets, cookies et configuration du projet.
-- [Compatibilité](reference/compatibility.md) — versions supportées, gestionnaires de paquets, matrice et périmètre fonctionnel couverts.
-
-## Spécifications
-
-- [Spécification de la CLI](specifications/cli-specification.md) — comportement fonctionnel de la CLI (v0.3) : modes interactif et non interactif, commandes, prévisualisation, protection des fichiers, rollback et codes de sortie.
+| Document | Responsabilité | Statut |
+|---|---|---|
+| [CLI specification v1.0](specifications/cli-specification-v1.0.md) | Comportement utilisateur, commandes, protections, transactions, erreurs et critères d'acceptation | FINAL |
+| [Architecture decisions v1.0](specifications/cli-architecture-decisions-v1.0.md) | Couches, dépendances, ports, planification, exécution et tests | FINAL |
+| [ProjectContext spec v1.0](specifications/project-context-spec-v1.0.md) | Schéma normalisé, invariants, builder, validator et erreurs | FINAL |
+| [ProjectContext detectors v1.0](specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot et compatibilité | FINAL |
+| [Final cross-document review](reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue, décisions de fermeture et limites connues | FINAL |
 
 ## Documentation interne
 
 - [Protocole de mise à jour de la documentation](internal/ai-update-protocol.md) — workflow d'intégration, version documentaire, commits, changelog et checklist de mise à jour.
-- [Rapport de revue croisée v1.2](internal/reviews/2026-12-16-revue-v1.2.md) — revue de la documentation v1.1 et de la spécification CLI, écarts corrigés et points restant à détailler.
 
-## Historique
+## Hiérarchie des références
 
-- [Historique](../CHANGELOG.md) — versions successives des documents de cadrage, puis des releases logicielles.
+1. La documentation produit AuthBlueprint v1.2 (vision, MVP, configuration, compatibilité) définit le produit et la matrice supportée.
+2. `cli-specification-v1.0.md` définit le comportement observable de la CLI.
+3. `cli-architecture-decisions-v1.0.md` définit l'architecture interne de la CLI.
+4. `project-context-spec-v1.0.md` définit le contrat du contexte partagé.
+5. `project-context-detectors-spec-v1.0.md` spécialise les contrats des détecteurs.
 
-## Règles de maintenance
+Pour une question de compatibilité, `compatibility.md` v1.2 fait autorité. Pour le comportement des détecteurs, le document des détecteurs complète le contrat ProjectContext sans le contredire.
 
-Le workflow Git (branches, un commit par tâche, messages conventionnels) et les règles de contribution sont définis dans [CONTRIBUTING.md](../CONTRIBUTING.md). L'intégration des branches, le versionnage documentaire et la checklist de mise à jour sont détaillés dans le [protocole interne](internal/ai-update-protocol.md).
+Les documents produit et techniques v1.2 mentionnés ci-dessus sont archivés dans [`archive/docs-v1.2/`](../archive/docs-v1.2/README.md).
 
-- La version de référence est celle affichée en tête de ce document et dans la dernière entrée de [`CHANGELOG.md`](../CHANGELOG.md). Chaque document porte la version de sa dernière mise à jour.
-- Les documents de ce dossier sont la source de vérité ; aucun doublon ne doit exister à la racine du dépôt. Seuls `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` y sont légitimement placés.
-- Toute décision structurante est ajoutée au registre ADR et reflétée dans les documents concernés.
-- Les spécifications détaillées vivent dans `specifications/` ; la spécification CLI y est publiée en v0.3.
-- Toute évolution de schéma doit être accompagnée d'une migration et d'une mise à jour documentaire.
+## Politique de version
+
+Les quatre spécifications v1.0 sont figées comme baseline de l'implémentation MVP. Elles ne doivent pas être modifiées directement pour refléter un détail d'implémentation. Une modification du contrat exige une proposition, une analyse d'impact interdocumentaire, une mise à jour de version et des tests associés. Les corrections purement éditoriales sans changement de sens peuvent être intégrées sans changer la version, avec revue.
+
+Le statut FINAL signifie que le périmètre décrit est suffisamment défini pour être implémenté. Il ne signifie pas que le logiciel est déjà implémenté ni qu'aucune version future ne sera nécessaire.
