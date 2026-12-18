@@ -1,5 +1,20 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.3 — 2026-12-18
+
+Validation et publication du contrat de cycle de vie conjoint de la configuration et du manifeste local, dernier contrat de données de P1.
+
+### Modifications principales
+- Publication du contrat normatif du cycle de vie : états `not_initialized`, `partial`, `invalid`, `inconsistent` et `ready`, distinction `invalid` / `unreadable`, préconditions par commande et séparation des responsabilités entre `init`, `add`, `remove`, `update`, `config`, `list` et `doctor`.
+- Définition des contrôles de cohérence croisée config/manifeste, des codes `PROJECT_*`, `CONFIG_UNREADABLE`, `MANIFEST_UNREADABLE` et `CONFIG_MANIFEST_INCONSISTENT`, et des règles de non-réparation, de sauvegarde transactionnelle et de compatibilité de schéma.
+- Mise à jour de la feuille de route en version 1.2 : D3 validé, `OPEN-01` et `OPEN-02` confirmés fermés, P1 se poursuivant avec B3 et B4.
+- Mise à jour de l'index `docs/README.md`, du protocole interne, du `README.md` racine et de `CONTRIBUTING.md`.
+- Aucune modification des quatre spécifications CLI v1.0.
+
+### Documents
+- Ajout de `docs/specifications/configuration-and-manifest-lifecycle.md`.
+- Feuille de route promue en `docs/internal/documentation-roadmap-v1.2.md` ; index et protocole alignés sur la version documentaire 3.3.
+
 ## Version 3.2 — 2026-12-18
 
 Validation et publication des premiers contrats bloquants P1 : schémas de configuration et du manifeste local.
