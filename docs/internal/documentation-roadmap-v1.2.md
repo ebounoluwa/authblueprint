@@ -3,7 +3,7 @@
 **Document :** `docs/internal/documentation-roadmap-v1.2.md`  
 **Version :** 1.2  
 **Statut :** feuille de route de travail — approuvée comme méthode de constitution du dossier documentaire  
-**Baseline documentaire du dépôt :** 3.3  
+**Baseline documentaire du dépôt :** 3.4  
 **Dernière mise à jour :** 18 décembre 2026  
 **Périmètre :** documentation nécessaire pour préparer l'implémentation du MVP AuthBlueprint par une IA de codage travaillant dans le dépôt GitHub du projet.
 
@@ -35,7 +35,7 @@ Le référentiel actif a été aligné sur l'état réel du dépôt à la baseli
 
 | Document existant | Version | Rôle | État documentaire |
 |---|---:|---|---|
-| `docs/README.md` | 3.3 | Index actif, hiérarchie des références et politique de version | Disponible ; index de référence |
+| `docs/README.md` | 3.4 | Index actif, hiérarchie des références et politique de version | Disponible ; index de référence |
 | `docs/product/vision.md` | 1.2 (baseline 3.1) | Vision, principes, public cible et frontière runtime | Disponible ; référence produit |
 | `docs/product/mvp.md` | 1.2 (baseline 3.1) | Périmètre MVP, catalogue canonique, flux OTP, JWT, modèles et routes | Disponible ; référence produit |
 | `docs/product/compatibility.md` | 1.2 (baseline 3.1) | Matrice des versions, gestionnaires de paquets, langages et modules | Disponible ; référence compatibilité |
@@ -49,9 +49,11 @@ Le référentiel actif a été aligné sur l'état réel du dépôt à la baseli
 | `docs/specifications/authblueprint-config-schema-v1.0.md` | 1.0 (baseline 3.2) | Schéma exact de `authblueprint.config.json`, types, défauts, validation et exemples | Disponible ; référence normative configuration |
 | `docs/specifications/authblueprint-manifest-schema-v1.0.md` | 1.0 (baseline 3.2) | Schéma exact du manifeste local, fichiers, empreintes, dépendances et provenance | Disponible ; référence normative manifeste |
 | `docs/specifications/configuration-and-manifest-lifecycle.md` | 1.0 (baseline 3.3) | États du couple, préconditions par commande, cohérence croisée, mise à jour, corruption et récupération | Disponible ; référence normative cycle de vie |
+| `docs/specifications/cli-internal-contracts-spec-v1.0.md` | 1.0 (baseline 3.4) | Signatures JSDoc, contrats des sept ports internes, erreurs, entrées/sorties et invariants | Disponible ; référence normative ports/adaptateurs |
+| `docs/specifications/change-plan-and-transaction-spec-v1.0.md` | 1.0 (baseline 3.4) | Schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites de restauration et reprise | Disponible ; référence normative moteur |
 | `docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md` | 1.0 | Revue finale interdocumentaire de la baseline CLI | Disponible ; rapport de revue |
-| `docs/internal/ai-update-protocol.md` | 3.3 | Workflow Git, intégration, version documentaire, commits et checklist | Disponible ; processus interne actif |
-| `docs/internal/documentation-roadmap-v1.2.md` | 1.2 (baseline 3.3) | Feuille de route directrice documentaire et état d'avancement | Disponible ; document de pilotage |
+| `docs/internal/ai-update-protocol.md` | 3.4 | Workflow Git, intégration, version documentaire, commits et checklist | Disponible ; processus interne actif |
+| `docs/internal/documentation-roadmap-v1.2.md` | 1.2 (baseline 3.4) | Feuille de route directrice documentaire et état d'avancement | Disponible ; document de pilotage |
 | `docs/archive/README.md` | — | Archive en lecture seule des documents remplacés | Historique non normatif |
 
 ### 3.1 État global
@@ -142,9 +144,9 @@ Les éléments suivants ont été identifiés lors de la revue des Sources. Ils 
 | OPEN-01 | Schéma complet de `authblueprint.config.json` | La CLI doit lire, valider et faire évoluer une configuration stable | D1, D3 | Fermé — D1 et D3 validés |
 | OPEN-02 | Schéma complet du manifeste local | `add`, `remove` et `update` dépendent d'une traçabilité fiable des fichiers, templates et dépendances | D2, D3 | Fermé — D2 et D3 validés |
 | OPEN-03 | Unicité et concurrence des OTP | Une règle fonctionnelle d'OTP actif doit être traduite en garantie technique atomique | E3, F4 | À concevoir |
-| OPEN-04 | Journal, reprise et limites de restauration | Le cycle transactionnel et le rollback sont déjà encadrés par la spec CLI (§9 et §13.7) et D10/D11 ; restent à consolider le journal, la reprise après panne et les garanties des gestionnaires de paquets | B4, B1 | Partiellement couvert — contrats détaillés à consolider |
+| OPEN-04 | Journal, reprise et limites de restauration | Le cycle transactionnel et le rollback sont déjà encadrés par la spec CLI (§9 et §13.7) et D10/D11 ; le journal, la reprise après panne et les garanties des gestionnaires de paquets sont consolidés par B4 | B4 | Fermé — B4 validé |
 | OPEN-05 | Contrat d'envoi d'e-mail | SMTP via Nodemailer est déjà validé (ADR-024) ; restent à définir le contrat d'adaptateur, les erreurs et le mode de développement/test | F3, E3 | Partiellement couvert — contrat d'adaptateur à concevoir |
-| OPEN-06 | Contrats précis des ports et adaptateurs | Les responsabilités sont décidées, mais les signatures, erreurs et retours doivent être exhaustifs | B3 | À concevoir |
+| OPEN-06 | Contrats précis des ports et adaptateurs | Les responsabilités, les signatures, erreurs et retours des sept ports internes sont maintenant exhaustifs dans B3 | B3 | Fermé — B3 validé |
 | OPEN-07 | Contraintes, migrations et transactions Prisma/PostgreSQL | Les modèles initiaux et les versions sont déjà définis ; restent à fermer les contraintes exactes, l'unicité OTP, les migrations et les transactions | F4, E2–E5 | Partiellement couvert — contrats détaillés à concevoir |
 | OPEN-08 | Contrats techniques détaillés des tokens et sessions | Les formats, durées, contrôles de session et l'absence de rotation en v1.0 sont validés ; restent à formaliser les contrats d'émission, de validation et de renouvellement de l'access token | E4, E5, F1 | Partiellement couvert — contrats détaillés à formaliser |
 
@@ -213,15 +215,15 @@ Statuts autorisés :
 - Les spécifications détaillées des fonctionnalités MVP viennent ensuite, en coordination avec les contrats transverses.
 - Le développement du code et le transfert à l'IA de codage restent volontairement différés jusqu'à l'atteinte des critères de la section 7.
 
-## 10. État d'avancement — baseline 3.3
+## 10. État d'avancement — baseline 3.4
 
-À la publication de la baseline documentaire 3.3 :
+À la publication de la baseline documentaire 3.4 :
 
 - D1 est validé : [`authblueprint-config-schema-v1.0.md`](../specifications/authblueprint-config-schema-v1.0.md) définit le schéma normatif de `authblueprint.config.json`.
 - D2 est validé : [`authblueprint-manifest-schema-v1.0.md`](../specifications/authblueprint-manifest-schema-v1.0.md) définit le schéma normatif de `authblueprint.manifest.json`.
 - D3 est validé : [`configuration-and-manifest-lifecycle.md`](../specifications/configuration-and-manifest-lifecycle.md) définit les états, préconditions, contrôles de cohérence croisée, mises à jour, erreurs et limites de récupération du couple configuration/manifeste.
-- OPEN-01 et OPEN-02 sont fermés. Les contrats sont publiés sans modification des quatre spécifications CLI v1.0.
-- P1 reste en cours : B3 (contrats des ports et adaptateurs) et B4 (plan de changement et transaction) restent à produire ou consolider.
+- B3 et B4 sont validés et publiés. Les contrats transverses P1 sont terminés.
+- P1 terminé ; B3 (contrats des ports et adaptateurs) et B4 (plan de changement et transaction) sont finalisés et publiés.
 - Les phases P2 à P6 restent à réaliser avant le statut **READY FOR AI IMPLEMENTATION**.
 
 ---

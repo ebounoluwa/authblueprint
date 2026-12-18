@@ -1,5 +1,20 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.4 — 2026-12-18
+
+Validation et publication des contrats transverses P1 : contrats des ports et adaptateurs (B3) et plan de changement et transaction (B4).
+
+### Modifications principales
+- Publication du spec `cli-internal-contracts-spec-v1.0.md` (B3) : signatures JSDoc, contrats des sept ports internes, erreurs, entrées/sorties et invariants.
+- Publication du spec `change-plan-and-transaction-spec-v1.0.md` (B4) : schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites de restauration et reprise.
+- Mise à jour de l'index `docs/README.md`, du protocole interne, du `README.md` racine et de `CONTRIBUTING.md`.
+- P1 se termine avec la validation de B3 et B4 ; OPEN-04 et OPEN-06 fermés.
+
+### Documents
+- Ajout de `docs/specifications/cli-internal-contracts-spec-v1.0.md`.
+- Ajout de `docs/specifications/change-plan-and-transaction-spec-v1.0.md`.
+- Feuille de route promue au statut 3.4 ; index et protocole alignés sur la version documentaire 3.4.
+
 ## Version 3.3 — 2026-12-18
 
 Validation et publication du contrat de cycle de vie conjoint de la configuration et du manifeste local, dernier contrat de données de P1.

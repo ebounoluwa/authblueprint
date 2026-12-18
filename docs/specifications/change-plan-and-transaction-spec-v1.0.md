@@ -1,12 +1,12 @@
 # AuthBlueprint — Plan de changement et transaction
 
 **Version :** 1.0  
-**Statut :** PROPOSITION — À VALIDER  
+**Statut :** FINAL — contrat normatif validé  
 **Périmètre :** schéma du `ChangePlan`, planification, prévisualisation, autorisation, staging, revalidation, application, vérification, commit, journal, rollback et récupération  
 **Document propriétaire :** moteur de planification et d'exécution transactionnelle de la CLI  
-**Baseline documentaire :** 3.4 (proposition P1 — B4)
+**Baseline documentaire :** 3.4
 
-> Ce document précise les décisions D8, D10, D11 et D15 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles de [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§7, §8, §9, §13.7 et §13.8), le contrat [`configuration-and-manifest-lifecycle.md`](configuration-and-manifest-lifecycle.md) (D3) et les ports définis dans `cli-internal-contracts-spec-v1.0.md` (B3). Il ne devient normatif qu'après validation explicite des décisions de la section 11.
+> Ce document précise les décisions D8, D10, D11 et D15 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles de [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§7, §8, §9, §13.7 et §13.8), le contrat [`configuration-and-manifest-lifecycle.md`](configuration-and-manifest-lifecycle.md) (D3) et les ports définis dans `cli-internal-contracts-spec-v1.0.md` (B3). Les décisions de la section 11 sont validées pour la baseline documentaire 3.4.
 
 ---
 
@@ -649,7 +649,7 @@ Stratégie : tests unitaires du planificateur avec ports factices et fixtures de
 | Deux transactions concurrentes sur le même fichier | L'une détecte la modification d'empreinte et s'arrête ; l'état concurrent est préservé et signalé |
 | Commit réussi | Journal `committed`, répertoire supprimé, manifeste et fichiers cohérents selon D2/D3 |
 
-## 11. Décisions à valider
+## 11. Décisions validées
 
 1. `ChangePlan` conforme à D10 avec `actions.files[]`, `actions.dependencies[]`, `actions.tests[]` dérivé des fichiers, `conflicts[]`, `warnings[]` et `summary` recalculée et vérifiée.
 2. Plans immuables, sérialisables, sans secret ; empreinte canonique `planFingerprint` liant l'autorisation au plan exact.
@@ -665,4 +665,4 @@ Stratégie : tests unitaires du planificateur avec ports factices et fixtures de
 
 ---
 
-**Fin de la proposition de plan de changement et de transaction AuthBlueprint v1.0.**
+**Fin du contrat de plan de changement et de transaction AuthBlueprint v1.0.**

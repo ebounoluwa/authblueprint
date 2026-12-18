@@ -1,12 +1,12 @@
 # AuthBlueprint — Contrats internes des ports et adaptateurs CLI
 
 **Version :** 1.0  
-**Statut :** PROPOSITION — À VALIDER  
+**Statut :** FINAL — contrat normatif validé  
 **Périmètre :** signatures JSDoc, erreurs, entrées/sorties, invariants des sept ports internes et responsabilités de leurs adaptateurs  
 **Document propriétaire :** contrats internes de la CLI (ports et adaptateurs)  
-**Baseline documentaire :** 3.4 (proposition P1 — B3)
+**Baseline documentaire :** 3.4
 
-> Ce document précise les décisions D5, D9, D13 et D14 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles de [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§5.2, §7, §8, §13.2, §13.7 et §13.10), le contrat [`project-context-spec-v1.0.md`](project-context-spec-v1.0.md) et les contrats P1 de configuration, de manifeste et de cycle de vie. Il ne devient normatif qu'après validation explicite des décisions de la section 10.
+> Ce document précise les décisions D5, D9, D13 et D14 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles de [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§5.2, §7, §8, §13.2, §13.7 et §13.10), le contrat [`project-context-spec-v1.0.md`](project-context-spec-v1.0.md) et les contrats P1 de configuration, de manifeste et de cycle de vie. Les décisions de la section 10 sont validées pour la baseline documentaire 3.4.
 
 ---
 
@@ -592,7 +592,7 @@ Les sous-dossiers `infrastructure/process/` et les fichiers d'adaptateurs préci
 - L'ajout d'un huitième port, notamment un port de configuration dédié, nécessiterait une décision explicite distincte ; la présente proposition maintient les sept contrats D5.
 - Les détails d'implémentation Node.js (API `fs`, `child_process`) peuvent évoluer sans changer ce contrat tant que les invariants du présent document restent satisfaits.
 
-## 10. Décisions à valider
+## 10. Décisions validées
 
 1. Les sept ports D5 sont conservés sans ajout : `FileSystem`, `ProcessRunner`, `PackageManager`, `Logger`, `Prompt`, port d'analyse et `ManifestRepository`.
 2. Le port d'analyse D5 `ProjectDetector` est réalisé par le contrat `ProjectAnalyzer` déjà défini, sans créer de second port ; les sept détecteurs spécialisés restent des collaborateurs Infrastructure.
@@ -607,4 +607,4 @@ Les sous-dossiers `infrastructure/process/` et les fichiers d'adaptateurs préci
 
 ---
 
-**Fin de la proposition de contrats internes des ports et adaptateurs AuthBlueprint v1.0.**
+**Fin du contrat de contrats internes des ports et adaptateurs AuthBlueprint v1.0.**
