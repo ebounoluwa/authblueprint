@@ -1,7 +1,7 @@
 # AuthBlueprint — Documentation
 
-**Version documentaire :** 3.3  
-**Statut :** documentation active — baseline CLI v1.0, cadrage produit promu, feuille de route et contrats P1  
+**Version documentaire :** 3.4  
+**Statut :** documentation active — baseline CLI v1.0, cadrage produit promu, feuille de route et contrats transverses P1  
 **Dernière mise à jour :** 18 décembre 2026
 
 Ce répertoire regroupe la documentation active d'AuthBlueprint. Les spécifications CLI v1.0 constituent la baseline normative d'implémentation ; les documents produit et d'architecture décrivent le périmètre, la compatibilité et les conventions du code généré.
@@ -36,13 +36,15 @@ Ce répertoire regroupe la documentation active d'AuthBlueprint. Les spécificat
 | [ProjectContext detectors v1.0](specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot et compatibilité | FINAL |
 | [Revue finale interdocumentaire](reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue, décisions de fermeture et limites connues | FINAL |
 
-### Contrats normatifs P1 : configuration, manifeste et cycle de vie
+### Contrats normatifs P1 : configuration, manifeste, ports et transaction
 
 | Document | Responsabilité | Statut |
 |---|---|---|
 | [Schéma de configuration](specifications/authblueprint-config-schema-v1.0.md) | Schéma exact de `authblueprint.config.json`, types, défauts, validation, sérialisation et exemples | FINAL |
 | [Schéma du manifeste local](specifications/authblueprint-manifest-schema-v1.0.md) | Schéma exact de `authblueprint.manifest.json`, features, fichiers, templates, empreintes, dépendances et provenance | FINAL |
 | [Cycle de vie configuration et manifeste](specifications/configuration-and-manifest-lifecycle.md) | États du couple, préconditions par commande, cohérence croisée, mise à jour, corruption et récupération | FINAL |
+| [Contrats internes des ports et adaptateurs](specifications/cli-internal-contracts-spec-v1.0.md) | Signatures JSDoc, contrats des sept ports/adaptateurs, erreurs, entrées/sorties et invariants | FINAL |
+| [Plan de changement et transaction](specifications/change-plan-and-transaction-spec-v1.0.md) | Schéma du `ChangePlan`, journal, staging, revalidation, commit, rollback, limites et reprise | FINAL |
 
 ### Processus interne
 
@@ -60,7 +62,7 @@ Ce répertoire regroupe la documentation active d'AuthBlueprint. Les spécificat
 3. Les [décisions d'architecture CLI v1.0](specifications/cli-architecture-decisions-v1.0.md) définissent l'architecture interne de la CLI.
 4. La [spécification ProjectContext v1.0](specifications/project-context-spec-v1.0.md) définit le contrat du contexte partagé.
 5. La [spécification des détecteurs ProjectContext v1.0](specifications/project-context-detectors-spec-v1.0.md) spécialise les contrats des détecteurs.
-6. Les [schémas de configuration](specifications/authblueprint-config-schema-v1.0.md) et du [manifeste local](specifications/authblueprint-manifest-schema-v1.0.md) définissent les formats JSON normatifs utilisés par la CLI et `ProjectContext` ; le [contrat de cycle de vie](specifications/configuration-and-manifest-lifecycle.md) définit leur création, leur cohérence, leur mise à jour et leur récupération.
+6. Les [schémas de configuration](specifications/authblueprint-config-schema-v1.0.md) et du [manifeste local](specifications/authblueprint-manifest-schema-v1.0.md) définissent les formats JSON normatifs utilisés par la CLI et `ProjectContext` ; le [contrat de cycle de vie](specifications/configuration-and-manifest-lifecycle.md) définit leur création, leur cohérence, leur mise à jour et leur récupération ; les [contrats internes des ports et adaptateurs](specifications/cli-internal-contracts-spec-v1.0.md) et le [plan de changement et transaction](specifications/change-plan-and-transaction-spec-v1.0.md) définissent le moteur de planification et d'exécution transactionnelle de la CLI.
 7. Les [conventions d'architecture](architecture/architecture-conventions.md) et les [décisions techniques](architecture/technical-decisions.md) complètent ces documents pour le code généré et le cadrage produit. En cas de divergence sur le comportement ou l'architecture de la CLI, les spécifications CLI v1.0 prévalent ; pour la matrice de compatibilité, [compatibility.md](product/compatibility.md) fait autorité.
 8. La [feuille de route documentaire](internal/documentation-roadmap-v1.2.md) organise le travail documentaire et les décisions encore ouvertes ; elle ne remplace aucun contrat normatif.
 
@@ -68,7 +70,7 @@ Les documents conservés dans [`docs/archive/`](archive/README.md) sont historiq
 
 ## Politique de version
 
-La version documentaire 3.3 valide et publie le contrat de cycle de vie conjoint de la configuration et du manifeste local (`docs/specifications/configuration-and-manifest-lifecycle.md`), dernier contrat de données de P1, et met à jour la feuille de route en version 1.2. La version 3.2 validait les schémas normatifs de configuration (`authblueprint.config.json`) et du manifeste local (`authblueprint.manifest.json`). La version 3.1 intégrait la feuille de route documentaire, alignée sur l'état réel du dépôt et les décisions déjà couvertes. La version 3.0 correspondait à la réorganisation de la documentation active : promotion des documents produit et architecture, regroupement des documents réellement remplacés dans `docs/archive/anciennes-versions/v1.2/` et harmonisation des renvois avec les spécifications CLI v1.0.
+La version documentaire 3.4 valide et publie les contrats transverses de P1 : les contrats des ports et adaptateurs CLI (`docs/specifications/cli-internal-contracts-spec-v1.0.md`) et le plan de changement et transaction (`docs/specifications/change-plan-and-transaction-spec-v1.0.md`), met à jour la feuille de route en version 1.2 et clôt P1. La version 3.3 validait et publiait le contrat de cycle de vie conjoint de la configuration et du manifeste local (`docs/specifications/configuration-and-manifest-lifecycle.md`), dernier contrat de données de P1. La version 3.2 validait les schémas normatifs de configuration (`authblueprint.config.json`) et du manifeste local (`authblueprint.manifest.json`). La version 3.1 intégrait la feuille de route documentaire, alignée sur l'état réel du dépôt et les décisions déjà couvertes. La version 3.0 correspondait à la réorganisation de la documentation active : promotion des documents produit et architecture, regroupement des documents réellement remplacés dans `docs/archive/anciennes-versions/v1.2/` et harmonisation des renvois avec les spécifications CLI v1.0.
 
 Les quatre spécifications CLI v1.0 sont conservées sans modification et restent la baseline figée de l'implémentation MVP. Elles ne doivent pas être modifiées directement pour refléter un détail d'implémentation. Une modification du contrat exige une proposition, une analyse d'impact interdocumentaire, une mise à jour de version et des tests associés. Les corrections purement éditoriales sans changement de sens peuvent être intégrées sans changer la version, avec revue.
 
