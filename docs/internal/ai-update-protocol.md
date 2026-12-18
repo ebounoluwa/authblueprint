@@ -153,9 +153,9 @@ Exemples de commits atomiques corrects :
 Exemple de commit non atomique (à éviter) :
 - `docs(specifications): align all detectors with final rules` (regroupe 5 modifications indépendantes)
 
-### Co-auteur
+### Co-auteur (optionnel)
 
-Lorsqu'un travail est effectué en collaboration avec un agent IA, ajouter une ligne `Co-authored-by:` dans le corps du message de commit pour reconnaître la contribution :
+Lorsque demandé explicitement, ajouter une ligne `Co-authored-by:` dans le corps du message de commit pour reconnaître la contribution d'un agent IA :
 
 ```
 docs(specifications): align RuntimeDetector with §15.7
@@ -168,7 +168,7 @@ Co-authored-by: Kiro <kiro@kiro.dev>
 
 Cette ligne doit être placée après le corps du message, séparée par une ligne vide.
 
-Format du message complet :
+Format du message complet avec co-auteur :
 ```
 type(scope): description courte
 
@@ -177,6 +177,8 @@ et les détails de la modification.
 
 Co-authored-by: Nom <email>
 ```
+
+**Par défaut, ne pas ajouter de co-auteur.** L'ajouter uniquement si l'utilisateur le demande explicitement pour une tâche ou une série de commits spécifique.
 
 ---
 
