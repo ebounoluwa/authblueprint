@@ -135,6 +135,49 @@ Exemples : `docs(internal): adapter le protocole de documentation`,
 `feat(auth): générer l'endpoint de vérification OTP`,
 `chore(release): v2.1.0`.
 
+### Commits atomiques
+
+**Règle générale :** Un commit doit correspondre à **un changement cohérent et identifiable**.
+
+- Chaque commit doit pouvoir être compris isolément et représenter une unité logique de travail.
+- Ne jamais regrouper des modifications indépendantes dans un seul commit.
+- Ne jamais mélanger plusieurs tâches ou plusieurs types de changements dans un même commit.
+- Lorsqu'une tâche implique plusieurs modifications indépendantes (par exemple, harmoniser plusieurs sections d'un document), créer un commit par modification.
+- Un commit doit pouvoir être revert sans affecter d'autres changements logiquement distincts.
+
+Exemples de commits atomiques corrects :
+- `docs(specifications): align RuntimeDetector with §15.7`
+- `docs(specifications): align PackageManagerDetector with §15.3`
+- `docs(changelog): add ProjectContext Detectors harmonization entry`
+
+Exemple de commit non atomique (à éviter) :
+- `docs(specifications): align all detectors with final rules` (regroupe 5 modifications indépendantes)
+
+### Co-auteur
+
+Lorsqu'un travail est effectué en collaboration avec un agent IA, ajouter une ligne `Co-authored-by:` dans le corps du message de commit pour reconnaître la contribution :
+
+```
+docs(specifications): align RuntimeDetector with §15.7
+
+Remove obsolete 'À préciser' mention resolved by final rule §15.7
+regarding prereleases and invalid version handling.
+
+Co-authored-by: Kiro <kiro@kiro.dev>
+```
+
+Cette ligne doit être placée après le corps du message, séparée par une ligne vide.
+
+Format du message complet :
+```
+type(scope): description courte
+
+Corps du message optionnel expliquant le contexte
+et les détails de la modification.
+
+Co-authored-by: Nom <email>
+```
+
 ---
 
 ## 5. Changelog documentaire
