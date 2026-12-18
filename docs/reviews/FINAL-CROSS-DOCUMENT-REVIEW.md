@@ -1,16 +1,41 @@
-# AuthBlueprint — Revue finale interdocumentaire
+# AuthBlueprint — Revue de cohérence CLI et ProjectContext (baseline initiale)
 
 **Version :** 1.0  
 **Date :** 18 décembre 2026  
-**Statut :** FINAL — baseline documentaire d'implémentation
+**Statut :** HISTORIQUE — revue de la baseline initiale CLI et ProjectContext v1.0
 
-## Documents examinés
+## Périmètre documentaire de cette revue
+
+Cette revue porte exclusivement sur la **baseline initiale** des spécifications CLI et ProjectContext, publiée en version documentaire 2.0 (décembre 2026).
+
+**Documents examinés :**
 
 - CLI specification v0.3
 - CLI architecture decisions v0.1 (D1 à D8)
 - ProjectContext technical specification v0.1
 - ProjectContext detectors specification v0.2
 - Documentation produit AuthBlueprint v1.2, notamment `compatibility.md`, `configuration.md`, `architecture-conventions.md` et `REVIEW-REPORT.md`.
+
+**Documents consolidés résultants :**
+
+- `cli-specification-v1.0.md`
+- `cli-architecture-decisions-v1.0.md`
+- `project-context-spec-v1.0.md`
+- `project-context-detectors-spec-v1.0.md`
+
+**Documents non couverts par cette revue :**
+
+Les contrats transverses P1 publiés ultérieurement ne faisaient pas partie de cette revue historique :
+
+- `authblueprint-config-schema-v1.0.md` (version documentaire 3.2)
+- `authblueprint-manifest-schema-v1.0.md` (version documentaire 3.2)
+- `configuration-and-manifest-lifecycle.md` (version documentaire 3.3)
+- `cli-internal-contracts-spec-v1.0.md` (version documentaire 3.4)
+- `change-plan-and-transaction-spec-v1.0.md` (version documentaire 3.4)
+
+**Revue globale future :**
+
+Cette revue historique ne remplace pas la revue globale de cohérence croisée prévue en phase P5 de la feuille de route documentaire. P5 devra examiner l'ensemble du référentiel actif, incluant tous les contrats P1 et les documents produits pendant P2, P3 et P4, et identifier les contradictions, références cassées, décisions divergentes et lacunes documentaires encore présentes.
 
 ## Résultat
 
