@@ -1,12 +1,12 @@
 # AuthBlueprint — Cycle de vie de la configuration et du manifeste
 
 **Version :** 1.0  
-**Statut :** PROPOSITION — À VALIDER  
+**Statut :** FINAL — contrat normatif validé  
 **Périmètre :** états, création, lecture, validation, cohérence, mise à jour, corruption et récupération de `authblueprint.config.json` et `authblueprint.manifest.json`  
 **Document propriétaire :** cycle de vie conjoint de la configuration et du manifeste local  
-**Baseline documentaire :** 3.3 (proposition P1 — D3)
+**Baseline documentaire :** 3.3
 
-> Ce document complète [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md), [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) et [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§8, §9 et §13.6). Il ne devient normatif qu'après validation explicite des décisions de la section 12.
+> Ce document complète [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md), [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) et [`cli-specification-v1.0.md`](cli-specification-v1.0.md) (§8, §9 et §13.6). Les décisions de la section 12 sont validées pour la baseline documentaire 3.3.
 
 ---
 
@@ -296,7 +296,7 @@ Ces situations sont rapportées par `doctor` et traitées par les plans de chang
 | Échec pendant `init` ou `add` | Aucun manifeste ni configuration partiellement commité ; rollback selon B4 |
 | Fichier suivi modifié manuellement | Couple toujours `ready` ; `doctor` signale la divergence ; aucune récupération silencieuse |
 
-## 12. Décisions à valider
+## 12. Décisions validées
 
 1. États de cycle de vie `not_initialized`, `partial`, `invalid`, `inconsistent` et `ready`, avec distinction `invalid` / `unreadable`.
 2. Préconditions par commande : `init` uniquement depuis `not_initialized` ; `add`, `remove`, `update` et `config` écriture uniquement depuis `ready` ; `list` et `doctor` en lecture seule.
@@ -310,4 +310,4 @@ Ces situations sont rapportées par `doctor` et traitées par les plans de chang
 
 ---
 
-**Fin de la proposition de cycle de vie configuration et manifeste AuthBlueprint v1.0.**
+**Fin du contrat de cycle de vie de la configuration et du manifeste AuthBlueprint v1.0.**
