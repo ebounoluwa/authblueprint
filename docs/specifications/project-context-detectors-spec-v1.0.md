@@ -477,7 +477,7 @@ Ces codes constituent le catalogue normatif v1.0 du domaine concerné. Les incom
 - `AUTHBLUEPRINT_FEATURE_FILES_MISSING`
 - `AUTHBLUEPRINT_FEATURE_PATH_INVALID`
 
-**À préciser :** table de vérité complète combinant `isInitialized`, `manifestExists` et `manifestStatus`, distinction de tous les cas d'accès/lecture, ainsi que la projection éventuelle de métadonnées de fonctionnalités plus riches du manifeste vers le contrat minimal `{ id, version }`.
+**Règles finales :** conformément au §15.6, la table de vérité normative est établie : `manifestExists: false` → `manifestStatus: missing` et `isInitialized: false` ; `manifestExists: true` et `manifestStatus: valid` → `isInitialized: true` ; `manifestExists: true` et `manifestStatus: invalid` ou `unknown` → `isInitialized: false`. Les features sont projetées en `{ id, version }` uniquement.
 
 ## 9. Snapshot intermédiaire
 
