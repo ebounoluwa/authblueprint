@@ -1,5 +1,22 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.0 — 2026-12-18
+
+Réorganisation de la documentation active et harmonisation avec les spécifications CLI v1.0.
+
+### Modifications principales
+- Promotion des six documents de cadrage v1.2 dans `docs/product/` et `docs/architecture/` (vision, MVP, compatibilité, configuration, architecture et conventions, décisions techniques).
+- Regroupement des seuls documents remplacés — l'ancienne spécification CLI v0.3 et l'ancien rapport de revue v1.2 — dans `docs/archive/anciennes-versions/v1.2/`.
+- Mise à jour de l'index `docs/README.md`, du `README.md` racine, de `CONTRIBUTING.md` et du protocole interne.
+- Harmonisation des décisions techniques avec les spécifications CLI v1.0 : renvois vers D6 à D13, clarification des points reportés et désignation du catalogue MVP comme source canonique.
+- Clarification des périmètres entre code généré et architecture interne de la CLI, correction de l'ordre des sections et explicitation de la dette documentaire sur le schéma de `authblueprint.config.json` et du manifeste.
+- Aucune modification des quatre spécifications CLI v1.0.
+
+### Documents
+- Documents produit, architecture et décisions promus comme documentation active.
+- Archive réduite aux documents réellement remplacés et conservée en lecture seule.
+- Protocole interne et index alignés sur la version documentaire 3.0.
+
 ## Version 2.0 — 2026-12-18
 
 Publication de la baseline documentaire CLI v1.0 et archivage de la documentation v1.2.

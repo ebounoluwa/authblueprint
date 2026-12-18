@@ -1,8 +1,10 @@
 # AuthBlueprint — Registre des décisions techniques (ADR)
 
-**Version documentaire :** 1.2  
-**Statut :** décisions consolidées du cadrage MVP  
+**Version documentaire :** 1.2 (document) · baseline active 3.0  
+**Statut :** décisions consolidées du cadrage MVP, harmonisées avec les spécifications CLI v1.0  
 **Convention :** les décisions ci-dessous sont validées sauf mention explicite « reporté » ou « à préciser ». Les décisions 1.1 complètent ou remplacent les formulations antérieures contradictoires.
+
+> **Périmètre.** Ce registre conserve les décisions produit et techniques du cadrage MVP et du code généré. L'architecture **interne de la CLI** (couches, ports, planification, exécution) et ses contrats normatifs sont définis par les spécifications CLI v1.0 ; les renvois ci-dessous pointent vers les décisions complémentaires D1 à D15. En cas de divergence sur le comportement de la CLI, la [spécification CLI v1.0](../specifications/cli-specification-v1.0.md) prévaut ; pour la matrice supportée, [compatibility.md](../product/compatibility.md) fait autorité.
 
 ## ADR-001 — Générateur de code, pas de service runtime hébergé
 
@@ -20,6 +22,7 @@
 - **Justification :** limiter le bruit et préserver l'architecture existante.
 - **Alternative écartée :** générer systématiquement tout le système d'authentification.
 - **Conséquences :** le manifeste doit suivre les composants, dépendances et prérequis générés.
+- **Renvoi CLI :** les champs du manifeste, le plan de changement et le cycle transactionnel sont précisés par la [spécification CLI v1.0](../specifications/cli-specification-v1.0.md) (§8) et par D10 à D12 des [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md).
 
 ## ADR-003 — Protection des fichiers
 
@@ -28,6 +31,7 @@
 - **Justification :** le code appartient au projet cible.
 - **Alternatives écartées :** remplacement automatique ; recréation automatique des fichiers supprimés.
 - **Conséquences :** suivi d'empreintes, manifeste local et stratégie de diff nécessaires.
+- **Renvoi CLI :** les règles détaillées de protection, de revalidation avant écriture et de résolution sans merge automatique sont définies dans la [spécification CLI v1.0](../specifications/cli-specification-v1.0.md) (§8 et §13.7-13.8) et dans D11-D12 des [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md).
 
 ## ADR-004 — Runtime et socle technique du MVP
 
@@ -52,6 +56,7 @@
 - **Justification :** respecter l'outillage existant.
 - **Alternative écartée :** imposer npm partout.
 - **Conséquences :** la CLI doit détecter les lockfiles et éviter de modifier arbitrairement le gestionnaire.
+- **Précision :** l'ADR-025 conserve le détail opérationnel de cette décision ; l'implémentation des adaptateurs et la résolution des lockfiles sont alignées sur D13 des [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md).
 
 ## ADR-007 — Architectures Layered et Feature-based
 
@@ -133,7 +138,7 @@
 - **Décision :** bibliothèque `argon2`, variante Argon2id.
 - **Justification :** fonction de hachage de mot de passe conçue pour résister aux attaques matérielles.
 - **Alternative écartée :** hachage rapide généraliste.
-- **Conséquences :** paramètres de coût à fixer et tester avant implémentation définitive.
+- **Conséquences :** paramètres par défaut fixés par l'ADR-031 (`memoryCost=19456`, `timeCost=2`, `parallelism=1`), centralisés et configurables ; chaque hash conserve les paramètres nécessaires à sa vérification.
 
 ## ADR-017 — JWT HS256 et secrets distincts
 
@@ -159,6 +164,7 @@
 - **Justification :** contrôle effectif de la validité des sessions et préparation de l'invalidation globale.
 - **Alternatives étudiées :** aucun état de session ; stockage des JWT ; vérification limitée au refresh.
 - **Conséquences :** vérification DB à chaque requête protégée. Le champ `revokedAt` est contrôlé mais la fonctionnalité qui le renseigne (logout/révocation) reste hors MVP. `lastUsedAt` est conservé sans mise à jour systématique à chaque requête. L'incrémentation de `tokenVersion` pour invalidation globale peut rester une fonctionnalité ultérieure.
+- **Renvoi actif :** le comportement détaillé est précisé dans le [MVP](../product/mvp.md) (§6.5) ; les spécifications CLI v1.0 ne modifient pas cette décision.
 
 ## ADR-020 — Transport des jetons
 
@@ -199,15 +205,16 @@
 - **Décision :** SMTP via une couche `integrations`, paramètres configurables par environnement.
 - **Justification :** protocole largement disponible et abstraction du fournisseur.
 - **Alternative écartée :** dépendance directe à un fournisseur propriétaire.
-- **Conséquences :** interface d'adaptateur et variables SMTP à documenter dans [`../reference/configuration.md`](../reference/configuration.md).
+- **Conséquences :** interface d'adaptateur et variables SMTP à documenter dans [`../product/configuration.md`](../product/configuration.md).
 
 ## ADR-025 — Détection du gestionnaire de paquets
 
 - **Contexte :** respecter les outils du projet cible.
-- **Décision :** npm, pnpm, Yarn ; détection via lockfiles ; npm pour dossier vide ; clarification si plusieurs lockfiles.
+- **Décision :** npm, pnpm et Yarn sont pris en charge ; détection via lockfiles ; npm pour dossier vide ; clarification si plusieurs lockfiles de gestionnaires différents sont présents.
 - **Justification :** ne pas imposer un gestionnaire à un projet existant.
 - **Alternative écartée :** conversion automatique vers npm.
 - **Conséquences :** commandes d'installation et de scripts adaptées au gestionnaire détecté.
+- **Harmonisation :** cette décision précise l'ADR-006 sans la contredire. Les responsabilités des adaptateurs, les ports et l'absence d'installation ou de substitution automatique sont définies par D13 des [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md) et par la [spécification des détecteurs](../specifications/project-context-detectors-spec-v1.0.md).
 
 ## ADR-026 — Détection et adaptation de projets existants
 
@@ -216,17 +223,22 @@
 - **Justification :** préserver la stabilité du projet.
 - **Alternative écartée :** forcer les versions du nouveau projet.
 - **Conséquences :** compatibilité des templates à tester sur les matrices prises en charge.
+- **Harmonisation :** la détection de projet est centralisée, en lecture seule et fondée sur des indices hiérarchisés ; les ambiguïtés sont représentées et ne sont jamais résolues arbitrairement. Voir D6, D7 et D9 des [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md), la [spécification ProjectContext](../specifications/project-context-spec-v1.0.md) et la [spécification des détecteurs](../specifications/project-context-detectors-spec-v1.0.md). La matrice de versions de référence reste [compatibility.md](../product/compatibility.md).
 
 ## ADR-027 — Points reportés ou à préciser
 
 Les sujets suivants ne sont pas des décisions validées et restent explicitement reportés ou à préciser :
 - stratégie technique détaillée de contrainte/transaction/lock garantissant l'atomicité d'un OTP actif unique ; le résultat fonctionnel (un seul OTP actif par utilisateur et usage) est validé ;
 - conventions détaillées de pagination et format des dates pour d'éventuelles routes futures ;
-- stratégie de migration et de résolution de conflits du manifeste au-delà des règles de protection des fichiers déjà validées ;
-- incrémentation de `tokenVersion` dans le cadre d'une fonctionnalité future d'invalidation globale ;
-- mise à jour de `lastUsedAt` : champ conservé, stratégie de mise à jour reportée ; aucune mise à jour à chaque requête n'est exigée au MVP.
+- mise à jour de `lastUsedAt` : champ conservé, aucune mise à jour à chaque requête n'est exigée au MVP ; la stratégie de mise à jour reste reportée ;
+- incrémentation de `tokenVersion` pour une future invalidation globale : le contrôle de `tokenVersion` est actif, mais l'incrémentation appartient à une fonctionnalité ultérieure.
 
-Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énumération de register/resend et les contrôles access/refresh ne sont plus des questions ouvertes : ils sont décidés dans les ADR complémentaires ci-dessous et les documents correspondants.
+Points auparavant reportés et désormais couverts par les spécifications CLI v1.0 :
+- **Manifeste et compatibilité de schéma :** le manifeste est versionné séparément de la CLI ; un schéma inconnu ou incompatible interrompt l'opération et aucune migration implicite n'est effectuée ([spécification CLI v1.0](../specifications/cli-specification-v1.0.md) §8 et §13.6).
+- **Transactions et génération :** le cycle `plan -> preview -> authorize -> stage -> apply -> verify -> commit`, le rollback et la récupération sont régis par la spécification CLI v1.0 (§13.7), D10 à D12 et D15 des [décisions d'architecture CLI v1.0](../specifications/cli-architecture-decisions-v1.0.md).
+- **Résolution des conflits de fichiers :** aucun merge textuel automatique ; en cas de fichier modifié manuellement, conserver, exporter un template de comparaison ou remplacer explicitement après sauvegarde ([spécification CLI v1.0](../specifications/cli-specification-v1.0.md) §13.8). La migration de schéma du manifeste reste hors périmètre v1.0 et devra être explicitement documentée dans une version ultérieure.
+
+Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énumération de register/resend et les contrôles access/refresh ne sont plus des questions ouvertes : ils sont décidés dans les ADR complémentaires ci-dessous et dans les documents produit actifs.
 
 ## ADR-028 — Anti-énumération et réponses register/resend
 
@@ -282,8 +294,10 @@ Les paramètres Argon2id, Jest, la politique Origin web/mobile, l'anti-énuméra
 - **Précision :** `verify-otp` et `resend-otp` sont deux opérations de `email-verification`, pas des features autonomes.
 - **Hors périmètre :** `password-reset`, `two-factor-authentication` et le rate limiting.
 - **Conséquence CLI :** `remove` et `update` restent des commandes de gestion de composants dans la première version de la CLI ; elles ne modifient pas le catalogue des fonctionnalités d'authentification.
+- **Source canonique :** le catalogue est défini dans [MVP §3.1](../product/mvp.md#31-catalogue-canonique-des-fonctionnalités). Cet ADR enregistre la décision ; les autres documents y renvoient au lieu de redéfinir un catalogue divergent.
 
-## 13. Historique documentaire
+## Historique documentaire
 
 - **1.1 :** ADR-010 et ADR-019 mis à jour ; décisions validées depuis la v1.0 ajoutées en ADR-028 à ADR-033 ; les points encore reportés sont isolés dans ADR-027.
 - **1.2 :** clarification d'ADR-010 et ADR-019 ; ajout d'ADR-034 — Catalogue fonctionnel MVP.
+- **Baseline active 3.0 :** promotion dans `docs/architecture/`, harmonisation des renvois avec les spécifications CLI v1.0 (D6-D13) et clarification des points reportés d'ADR-027.

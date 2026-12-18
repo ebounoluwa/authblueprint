@@ -1,34 +1,63 @@
-# AuthBlueprint — Documentation technique CLI
+# AuthBlueprint — Documentation
 
-Ce répertoire contient les spécifications normatives de la CLI AuthBlueprint v1.0. Ces documents constituent la référence de conception et d'implémentation de la première version.
+**Version documentaire :** 3.0  
+**Statut :** documentation active — baseline CLI v1.0 et cadrage produit promu  
+**Dernière mise à jour :** 18 décembre 2026
 
-## Documents normatifs
+Ce répertoire regroupe la documentation active d'AuthBlueprint. Les spécifications CLI v1.0 constituent la baseline normative d'implémentation ; les documents produit et d'architecture décrivent le périmètre, la compatibilité et les conventions du code généré.
+
+## Index actif
+
+### Produit
+
+| Document | Responsabilité |
+|---|---|
+| [Vision produit](product/vision.md) | Vision, principes, public cible et frontière runtime |
+| [Périmètre du MVP](product/mvp.md) | Catalogue canonique des fonctionnalités, flux OTP, JWT, modèles, routes et exclusions |
+| [Compatibilité](product/compatibility.md) | Matrice des versions, gestionnaires de paquets, langages et modules supportés |
+| [Configuration](product/configuration.md) | Variables d'environnement, secrets, cookies, origines et configuration du projet |
+
+### Architecture et conventions du code généré
+
+| Document | Responsabilité |
+|---|---|
+| [Architecture et conventions](architecture/architecture-conventions.md) | Structures Layered et Feature-based, responsabilités des couches, nommage, protection des fichiers et tests du code généré |
+| [Décisions techniques (ADR)](architecture/technical-decisions.md) | Registre des décisions produit et techniques (ADR-001 à ADR-034), harmonisé avec les spécifications CLI v1.0 |
+
+> Ces deux documents décrivent le **code généré dans le projet cible** et les décisions de cadrage. L'architecture **interne de la CLI** est définie dans les [décisions d'architecture CLI](specifications/cli-architecture-decisions-v1.0.md).
+
+### Spécifications CLI v1.0 (normatives)
 
 | Document | Responsabilité | Statut |
 |---|---|---|
 | [CLI specification v1.0](specifications/cli-specification-v1.0.md) | Comportement utilisateur, commandes, protections, transactions, erreurs et critères d'acceptation | FINAL |
-| [Architecture decisions v1.0](specifications/cli-architecture-decisions-v1.0.md) | Couches, dépendances, ports, planification, exécution et tests | FINAL |
+| [Architecture decisions v1.0](specifications/cli-architecture-decisions-v1.0.md) | Couches, dépendances, ports, planification, exécution et tests de la CLI | FINAL |
 | [ProjectContext spec v1.0](specifications/project-context-spec-v1.0.md) | Schéma normalisé, invariants, builder, validator et erreurs | FINAL |
 | [ProjectContext detectors v1.0](specifications/project-context-detectors-spec-v1.0.md) | Contrats des sept détecteurs, priorités, snapshot et compatibilité | FINAL |
-| [Final cross-document review](reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue, décisions de fermeture et limites connues | FINAL |
+| [Revue finale interdocumentaire](reviews/FINAL-CROSS-DOCUMENT-REVIEW.md) | Résultats de la revue, décisions de fermeture et limites connues | FINAL |
 
-## Documentation interne
+### Processus interne
 
 - [Protocole de mise à jour de la documentation](internal/ai-update-protocol.md) — workflow d'intégration, version documentaire, commits, changelog et checklist de mise à jour.
 
+### Archive
+
+- [Archive documentaire](archive/README.md) — anciennes versions remplacées, conservées en lecture seule (ancienne spécification CLI v0.3 et ancien rapport de revue v1.2).
+
 ## Hiérarchie des références
 
-1. La documentation produit AuthBlueprint v1.2 (vision, MVP, configuration, compatibilité) définit le produit et la matrice supportée.
-2. `cli-specification-v1.0.md` définit le comportement observable de la CLI.
-3. `cli-architecture-decisions-v1.0.md` définit l'architecture interne de la CLI.
-4. `project-context-spec-v1.0.md` définit le contrat du contexte partagé.
-5. `project-context-detectors-spec-v1.0.md` spécialise les contrats des détecteurs.
+1. La documentation produit active ([vision](product/vision.md), [MVP](product/mvp.md), [compatibilité](product/compatibility.md), [configuration](product/configuration.md)) définit le produit, le périmètre et la matrice supportée. Le catalogue fonctionnel canonique est défini dans [MVP §3.1](product/mvp.md#31-catalogue-canonique-des-fonctionnalités).
+2. La [spécification CLI v1.0](specifications/cli-specification-v1.0.md) définit le comportement observable de la CLI.
+3. Les [décisions d'architecture CLI v1.0](specifications/cli-architecture-decisions-v1.0.md) définissent l'architecture interne de la CLI.
+4. La [spécification ProjectContext v1.0](specifications/project-context-spec-v1.0.md) définit le contrat du contexte partagé.
+5. La [spécification des détecteurs ProjectContext v1.0](specifications/project-context-detectors-spec-v1.0.md) spécialise les contrats des détecteurs.
+6. Les [conventions d'architecture](architecture/architecture-conventions.md) et les [décisions techniques](architecture/technical-decisions.md) complètent ces documents pour le code généré et le cadrage produit. En cas de divergence sur le comportement ou l'architecture de la CLI, les spécifications CLI v1.0 prévalent ; pour la matrice de compatibilité, [compatibility.md](product/compatibility.md) fait autorité.
 
-Pour une question de compatibilité, `compatibility.md` v1.2 fait autorité. Pour le comportement des détecteurs, le document des détecteurs complète le contrat ProjectContext sans le contredire.
-
-Les documents produit et techniques v1.2 mentionnés ci-dessus sont archivés dans [`archive/docs-v1.2/`](../archive/docs-v1.2/README.md).
+Les documents conservés dans [`docs/archive/`](archive/README.md) sont historiques et ne constituent pas une référence active.
 
 ## Politique de version
+
+La version documentaire 3.0 correspond à la réorganisation de la documentation active : promotion des documents produit et architecture, regroupement des documents réellement remplacés dans `docs/archive/anciennes-versions/v1.2/` et harmonisation des renvois avec les spécifications CLI v1.0. Les quatre spécifications CLI v1.0 sont conservées sans modification.
 
 Les quatre spécifications v1.0 sont figées comme baseline de l'implémentation MVP. Elles ne doivent pas être modifiées directement pour refléter un détail d'implémentation. Une modification du contrat exige une proposition, une analyse d'impact interdocumentaire, une mise à jour de version et des tests associés. Les corrections purement éditoriales sans changement de sens peuvent être intégrées sans changer la version, avec revue.
 

@@ -1,6 +1,6 @@
 # AuthBlueprint — Vision
 
-**Version documentaire :** 1.2  
+**Version documentaire :** 1.2 (document) · baseline active 3.0  
 **Statut :** cadrage consolidé — décisions de conception validées  
 **Périmètre :** vision produit et principes directeurs
 
@@ -62,21 +62,6 @@ Le produit est réussi si un développeur peut :
 4. exécuter les migrations et tests générés ;
 5. personnaliser le code sans que les générations ultérieures détruisent ses changements.
 
-## 8. Hors vision immédiate
-
-Les éléments suivants ne sont pas des engagements du MVP :
-- service d'authentification hébergé ;
-- prise en charge officielle de plusieurs bases de données ;
-- génération de toutes les fonctionnalités avancées de gestion de compte ;
-- révocation complète et gestion avancée des sessions ;
-- migration automatique et destructive d'une architecture existante.
-
-
-## 9. Historique documentaire
-
-- **1.1 :** aucune modification de la vision produit ; mise à jour de version pour alignement avec les décisions techniques et le périmètre MVP consolidés.
-
-
 ## 8. Catalogue fonctionnel du MVP
 
 Le catalogue de fonctionnalités d'authentification livré dans le MVP comprend exactement :
@@ -87,4 +72,20 @@ Le catalogue de fonctionnalités d'authentification livré dans le MVP comprend 
 4. `refresh`.
 
 `verify-otp` et `resend-otp` sont des opérations de `email-verification`, et non des fonctionnalités autonomes. `password-reset`, `two-factor-authentication` et le rate limiting sont hors du catalogue MVP. Les commandes de gestion de la CLI (`remove` et `update`) ne sont pas des fonctionnalités d'authentification et restent disponibles dans la première version de la CLI.
+
+La source canonique du catalogue est [MVP §3.1](mvp.md#31-catalogue-canonique-des-fonctionnalités).
+
+## 9. Hors vision immédiate
+
+Les éléments suivants ne sont pas des engagements du MVP :
+- service d'authentification hébergé ;
+- prise en charge officielle de plusieurs bases de données ;
+- génération de toutes les fonctionnalités avancées de gestion de compte ;
+- révocation complète et gestion avancée des sessions ;
+- migration automatique et destructive d'une architecture existante.
+
+## 10. Historique documentaire
+
+- **1.1 :** aucune modification de la vision produit ; mise à jour de version pour alignement avec les décisions techniques et le périmètre MVP consolidés.
 - **1.2 :** ajout du catalogue fonctionnel du MVP (section 8).
+- **Baseline active 3.0 :** promotion dans `docs/product/` et reclassement des sections sans changement de contenu.

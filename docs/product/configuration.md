@@ -1,6 +1,6 @@
 # AuthBlueprint — Configuration
 
-**Version documentaire :** 1.1  
+**Version documentaire :** 1.1 (document) · baseline active 3.0  
 **Statut :** conventions et valeurs par défaut consolidées
 
 ## 1. Principes
@@ -141,7 +141,7 @@ Le fichier `authblueprint.config.json` permet de personnaliser notamment :
 
 Le manifeste local conserve les identifiants logiques stables, chemins, dépendances et informations d'intégrité des fichiers générés.
 
-Le schéma exact de `authblueprint.config.json` et du manifeste reste à définir avant l'implémentation CLI.
+**Dette documentaire :** ce document définit les clés logiques, rôles et règles de validation attendus, mais le schéma JSON exact de `authblueprint.config.json` et du manifeste n'est pas encore figé. La [spécification CLI v1.0](../specifications/cli-specification-v1.0.md) (§13.6) s'appuie sur ce document pour le schéma de configuration ; l'absence de schéma détaillé reste une dette à résoudre avant l'implémentation de la CLI. Les valeurs inconnues, types invalides et propriétés non prises en charge doivent être rejetés avec un diagnostic de chemin précis ; aucune clé inconnue n'est supprimée automatiquement.
 
 ## 11. Exemple `.env.example`
 
@@ -202,3 +202,4 @@ Chaque hash doit conserver les paramètres nécessaires à sa vérification. Les
 ## 14. Historique documentaire
 
 - **1.1 :** précision SMTP (Nodemailer, port 587/STARTTLS, port 465/TLS), origine autorisée et politique CSRF web/mobile, variable `LOG_LEVEL`, paramètres Argon2id.
+- **Baseline active 3.0 :** promotion dans `docs/product/` et explicitation de la dette documentaire sur le schéma détaillé de `authblueprint.config.json` et du manifeste.

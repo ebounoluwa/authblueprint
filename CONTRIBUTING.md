@@ -43,16 +43,18 @@ Règles :
 
 ## 3. Mise à jour de la documentation
 
-Lorsqu'une spécification CLI évolue, le document concerné doit être mis à jour dans le même travail :
+Lorsqu'une documentation active évolue, le document propriétaire concerné doit être mis à jour dans le même travail :
 
 - comportement de la CLI (commandes, modes, protections, codes de sortie) : [`docs/specifications/cli-specification-v1.0.md`](docs/specifications/cli-specification-v1.0.md) ;
 - architecture interne de la CLI (couches, ports, planification, exécution) : [`docs/specifications/cli-architecture-decisions-v1.0.md`](docs/specifications/cli-architecture-decisions-v1.0.md) ;
 - contrat ProjectContext (schéma, invariants, builder, validator) : [`docs/specifications/project-context-spec-v1.0.md`](docs/specifications/project-context-spec-v1.0.md) ;
-- détecteurs ProjectContext (contrats, priorités, snapshot) : [`docs/specifications/project-context-detectors-spec-v1.0.md`](docs/specifications/project-context-detectors-spec-v1.0.md).
+- détecteurs ProjectContext (contrats, priorités, snapshot) : [`docs/specifications/project-context-detectors-spec-v1.0.md`](docs/specifications/project-context-detectors-spec-v1.0.md) ;
+- produit (vision, MVP, compatibilité, configuration) : [`docs/product/`](docs/product/) ;
+- architecture et conventions du code généré, décisions techniques : [`docs/architecture/`](docs/architecture/).
 
 Le protocole interne de mise à jour est actif dans [`docs/internal/ai-update-protocol.md`](docs/internal/ai-update-protocol.md).
 
-Les documents produit, architecture, décisions, configuration et compatibilité v1.2 sont archivés dans [`archive/docs-v1.2/`](archive/docs-v1.2/README.md) et ne doivent pas être modifiés.
+Les documents produit et architecture actifs sont dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/) ; leurs mises à jour suivent la checklist du protocole. Les anciennes versions remplacées sont archivées dans [`docs/archive/`](docs/archive/README.md) et ne doivent pas être modifiées.
 
 L'index actif se trouve dans [`docs/README.md`](docs/README.md).
 

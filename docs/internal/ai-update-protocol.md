@@ -1,6 +1,6 @@
 # AuthBlueprint — Protocole de mise à jour de la documentation
 
-**Version documentaire :** 2.0  
+**Version documentaire :** 3.0  
 **Statut :** processus interne (contributeurs et agents IA)
 
 À lire avant de documenter une nouvelle route, de modifier le contrat de l'API ou de
@@ -176,10 +176,16 @@ doublon.
 | Architecture interne de la CLI (couches, ports, planification, exécution) | [`docs/specifications/cli-architecture-decisions-v1.0.md`](../specifications/cli-architecture-decisions-v1.0.md) |
 | Contrat ProjectContext (schéma, invariants, builder, validator) | [`docs/specifications/project-context-spec-v1.0.md`](../specifications/project-context-spec-v1.0.md) |
 | Détecteurs ProjectContext (contrats, priorités, snapshot) | [`docs/specifications/project-context-detectors-spec-v1.0.md`](../specifications/project-context-detectors-spec-v1.0.md) |
+| Vision, principes, public cible                 | [`docs/product/vision.md`](../product/vision.md)        |
+| Périmètre MVP et catalogue canonique             | [`docs/product/mvp.md`](../product/mvp.md)              |
+| Matrice de compatibilité                         | [`docs/product/compatibility.md`](../product/compatibility.md) |
+| Configuration, secrets et valeurs par défaut     | [`docs/product/configuration.md`](../product/configuration.md) |
+| Architecture et conventions du code généré       | [`docs/architecture/architecture-conventions.md`](../architecture/architecture-conventions.md) |
+| Décisions techniques (ADR)                       | [`docs/architecture/technical-decisions.md`](../architecture/technical-decisions.md) |
 | Index, version, règles de maintenance               | [`docs/README.md`](../README.md)                        |
 | Statut, périmètre, feuille de route                 | [`README.md`](../../README.md)                          |
 | Historique des versions documentaires               | [`CHANGELOG.md`](../../CHANGELOG.md)                    |
-| Références historiques v1.2 (lecture seule)         | [`archive/docs-v1.2/README.md`](../../archive/docs-v1.2/README.md) |
+| Documents remplacés (lecture seule)                 | [`docs/archive/README.md`](../archive/README.md)        |
 
 Checklist :
 
@@ -191,25 +197,26 @@ Checklist :
 - [ ] Une entrée est ajoutée dans `CHANGELOG.md`.
 - [ ] Seules les fonctionnalités **implémentées** (ou les décisions **validées**) sont
       documentées.
-- [ ] Les liens internes sont valides et aucun doublon n'existe à la racine du dépôt.
-- [ ] Les documents archivés dans `archive/docs-v1.2/` ne sont pas modifiés.
+- [ ] Les liens internes sont valides et aucun doublon actif n'existe à la racine du dépôt.
+- [ ] Les documents archivés dans `docs/archive/anciennes-versions/` ne sont pas modifiés.
 - [ ] Le travail est sur une branche dédiée, avec un commit par tâche.
 
 ---
 
 ## 7. Organisation de `docs/`
 
+- `docs/product/` : vision, périmètre MVP et catalogue canonique, compatibilité, configuration.
+- `docs/architecture/` : architecture et conventions du code généré, décisions techniques (ADR).
 - `docs/specifications/` : spécifications normatives de la CLI v1.0 (comportement, architecture, ProjectContext, détecteurs).
 - `docs/reviews/` : revue finale interdocumentaire de la baseline.
 - `docs/internal/` : documentation interne et processus (ce protocole).
+- `docs/archive/` : documents remplacés, conservés en lecture seule sous `docs/archive/anciennes-versions/` (ancienne spécification CLI v0.3 et ancien rapport de revue v1.2).
 
-À la racine : `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` (historique documentaire
-puis releases logicielles).
+À la racine : `README.md`, `CONTRIBUTING.md` et `CHANGELOG.md` (historique documentaire puis releases logicielles).
 
-Les documents produit, architecture, décisions, références et rapports v1.2, ainsi que l'ancienne spécification CLI v0.3, sont conservés dans [`archive/docs-v1.2/`](../../archive/docs-v1.2/README.md) et ne doivent pas être modifiés.
+Les six documents de cadrage v1.2 ont été promus dans `docs/product/` et `docs/architecture/` lors de la baseline 3.0 ; ils ne sont pas dupliqués dans l'archive. Seuls les documents réellement remplacés sont conservés dans [`docs/archive/`](../archive/README.md) et ne doivent pas être modifiés.
 
-Règle : la documentation de ce dossier est la source de vérité ; aucun doublon ne doit
-exister à la racine du dépôt en dehors de ces trois fichiers.
+Règle : la documentation de ce dossier est la source de vérité ; aucun doublon actif ne doit exister à la racine du dépôt en dehors de ces trois fichiers.
 
 ---
 
@@ -261,4 +268,4 @@ tâche n'est pas nécessaire : les commits mergés survivent à la suppression d
 
 ---
 
-**Dernière mise à jour** : 16 décembre 2026
+**Dernière mise à jour** : 18 décembre 2026

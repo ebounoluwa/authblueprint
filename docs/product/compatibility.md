@@ -1,7 +1,9 @@
 # AuthBlueprint — Compatibilité
 
-**Version documentaire :** 1.2  
+**Version documentaire :** 1.2 (document) · baseline active 3.0  
 **Statut :** matrice de compatibilité MVP
+
+> **Portée.** Cette matrice est la source de vérité pour les versions et combinaisons supportées. Les contrats de détection qui l'appliquent sont définis dans la [spécification des détecteurs ProjectContext v1.0](../specifications/project-context-detectors-spec-v1.0.md) ; en cas d'ambiguïté, la CLI ne choisit pas arbitrairement et demande une clarification.
 
 ## 1. Runtime
 
@@ -93,18 +95,18 @@ Aucun support officiel MVP n'est annoncé pour :
 - runtimes Node.js antérieurs à 22 LTS.
 
 
-## 10. Tests
+## 10. Périmètre fonctionnel couvert
+
+La matrice de compatibilité de ce document s'applique au catalogue MVP suivant : `registration`, `email-verification` (opérations `verify-otp` et `resend-otp`), `login` et `refresh`. Le catalogue canonique est défini dans [MVP §3.1](mvp.md#31-catalogue-canonique-des-fonctionnalités).
+
+`password-reset`, `two-factor-authentication` et le rate limiting ne font pas partie du MVP et ne sont donc pas couverts comme fonctionnalités disponibles. `remove` et `update` sont des commandes CLI de gestion des composants générés, non des features d'authentification.
+
+## 11. Tests
 
 Jest est le framework de test par défaut du générateur. La configuration doit être adaptée au langage et au système de modules du projet cible ; les tests sont générés avec chaque fonctionnalité.
 
-## 11. Historique documentaire
+## 12. Historique documentaire
 
 - **1.1 :** ajout de Jest et précision de l'adaptation des tests aux variantes de langage et de modules.
-
-
-## 6. Périmètre fonctionnel couvert
-
-La matrice de compatibilité de ce document s'applique au catalogue MVP suivant : `registration`, `email-verification` (opérations `verify-otp` et `resend-otp`), `login` et `refresh`.
-
-`password-reset`, `two-factor-authentication` et le rate limiting ne font pas partie du MVP et ne sont donc pas couverts comme fonctionnalités disponibles. `remove` et `update` sont des commandes CLI de gestion des composants générés, non des features d'authentification.
-- **1.2 :** ajout du périmètre fonctionnel couvert par la matrice de compatibilité (section 6).
+- **1.2 :** ajout du périmètre fonctionnel couvert par la matrice de compatibilité (section 10 après reclassement).
+- **Baseline active 3.0 :** promotion dans `docs/product/`, alignement du renvoi vers la spécification des détecteurs et correction de l'ordre des sections.
