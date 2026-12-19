@@ -1,5 +1,28 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.6 — 2026-12-19
+
+Publication de la structure d'implémentation de la CLI (B6) comme proposition d'organisation soumise à revue, sans modification des contrats antérieurs.
+
+### Modifications principales
+- Publication du document `cli-implementation-structure.md` (B6) : arborescence cible couvrant l'entrée npm, `src/{presentation,application,domain,infrastructure,bootstrap}`, les ressources internes `templates/`, les tests unitaires/intégration/e2e, les fixtures de projets et les fichiers de configuration CLI (`package.json`, `jsconfig.json`, `jest.config.js`).
+- Définition des responsabilités par module et couche : Presentation (commandes, registre, parsing/validation, adaptation, menu interactif, prompts, sorties/prévisualisation/erreurs), Application (cas d'utilisation, services, ports, orchestration `ProjectAnalyzer`, `ChangePlanner`, `ChangeExecutor`, intégration templates, résultats/erreurs), Domain (entités, objets-valeurs, règles pures, erreurs, types partagés sans accès externe), Infrastructure (adaptateurs B3 aux emplacements fixés, détecteurs/ProjectContext, manifeste, configuration sans port dédié, logging, composants templates) et Bootstrap (distinction entrée npm/bootstrap/Presentation, conteneur, cycle de vie du processus, projection centralisée des erreurs et codes de sortie).
+- Matrice des imports autorisés/interdits entre couches, règles intra-couches, exports CommonJS explicites et interdiction des dépendances circulaires.
+- Description des flux de collaboration au niveau modules (lancement, commande, analyse, planification, prévisualisation/autorisation, rendu des templates, staging/exécution transactionnelle renvoyant à B4, projection du résultat).
+- Organisation des tests et correspondance avec les sources (unitaires, adaptateurs, intégration, e2e, fixtures et fakes partagés), sans ajouter de tests logiciels ni réécrire la stratégie D15/B3/B4/B5.
+- Conventions de modularité et section des points ouverts : localisation bornée des quatre décisions B5 restant À VALIDER (moteur de rendu, composition des fichiers partagés, stratégie de cache, indentation/formatage post-rendu) et propositions d'organisation B6 explicitement soumises à validation.
+- Mise à jour de l'index `docs/README.md` (version 3.6, ajout de B6, hiérarchie et politique de version), de la feuille de route (baseline 3.6, inventaire B5/B6, OPEN-09, clarification de l'articulation B6/P2/E1 sans déplacement d'E1) et du `README.md` racine (version 3.6 et état de la feuille de route).
+- B6 est publié au statut **PROPOSITION** : les contrats D1 à D15, B1, B3, B4 et B5 ne sont pas modifiés et ne sont pas déclarés validés par cette publication.
+
+### Documents
+- Ajout de `docs/specifications/cli-implementation-structure.md`.
+- Mise à jour de `docs/README.md`, `docs/internal/documentation-roadmap-v1.2.md`, `README.md` et `CHANGELOG.md`.
+
+### Phase documentaire
+- Phase P1 (D1 à D5, B3 et B4) terminée.
+- Phase P2 : B5 publié avec quatre décisions À VALIDER ; B6 publié comme proposition à valider ; E1 (architecture du code généré) et F4 (modèle de données/Prisma) restent à produire.
+- Phases P3 (E2 à E6, spécifications des features MVP), P4 (F1 à F6) et P5-P6 (G1 à G5) restent à documenter.
+
 ## Version 3.5 — 2026-12-18
 
 Publication du premier livrable de la phase P2 : contrat normatif du système de templates (B5).

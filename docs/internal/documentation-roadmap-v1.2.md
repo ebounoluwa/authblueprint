@@ -1,10 +1,10 @@
 # AuthBlueprint — Plan directeur documentaire
 
-**Document :** `docs/internal/documentation-roadmap-v1.2.md`  
-**Version :** 1.2  
-**Statut :** feuille de route de travail — approuvée comme méthode de constitution du dossier documentaire  
-**Baseline documentaire du dépôt :** 3.4  
-**Dernière mise à jour :** 18 décembre 2026  
+**Document :** `docs/internal/documentation-roadmap-v1.2.md`
+**Version :** 1.2
+**Statut :** feuille de route de travail — approuvée comme méthode de constitution du dossier documentaire
+**Baseline documentaire du dépôt :** 3.6
+**Dernière mise à jour :** 19 décembre 2026
 **Périmètre :** documentation nécessaire pour préparer l'implémentation du MVP AuthBlueprint par une IA de codage travaillant dans le dépôt GitHub du projet.
 
 ---
@@ -31,11 +31,11 @@ Cette feuille de route est maintenue comme Source du projet ChatGPT et versionn�
 
 ## 3. Référentiel documentaire existant
 
-Le référentiel actif a été aligné sur l'état réel du dépôt à la baseline documentaire 3.4. Le référentiel produit n'est pas un fichier unique : il est réparti entre `docs/product/` et `docs/architecture/`, complété par les quatre spécifications CLI/ProjectContext, les contrats P1 de configuration, de manifeste, de cycle de vie, des ports/adaptateurs et de transaction, la revue finale et le protocole interne.
+Le référentiel actif a été aligné sur l'état réel du dépôt à la baseline documentaire 3.6. Le référentiel produit n'est pas un fichier unique : il est réparti entre `docs/product/` et `docs/architecture/`, complété par les quatre spécifications CLI/ProjectContext, les contrats P1 de configuration, de manifeste, de cycle de vie, des ports/adaptateurs et de transaction, le contrat de templates B5, la proposition d'organisation B6, la revue finale et le protocole interne.
 
 | Document existant | Version | Rôle | État documentaire |
 |---|---:|---|---|
-| `docs/README.md` | 3.4 | Index actif, hiérarchie des références et politique de version | Disponible ; index de référence |
+| `docs/README.md` | 3.6 | Index actif, hiérarchie des références et politique de version | Disponible ; index de référence |
 | `docs/product/vision.md` | 1.2 (baseline 3.1) | Vision, principes, public cible et frontière runtime | Disponible ; référence produit |
 | `docs/product/mvp.md` | 1.2 (baseline 3.1) | Périmètre MVP, catalogue canonique, flux OTP, JWT, modèles et routes | Disponible ; référence produit |
 | `docs/product/compatibility.md` | 1.2 (baseline 3.1) | Matrice des versions, gestionnaires de paquets, langages et modules | Disponible ; référence compatibilité |
@@ -51,16 +51,18 @@ Le référentiel actif a été aligné sur l'état réel du dépôt à la baseli
 | `docs/specifications/configuration-and-manifest-lifecycle.md` | 1.0 (baseline 3.3) | États du couple, préconditions par commande, cohérence croisée, mise à jour, corruption et récupération | Disponible ; référence normative cycle de vie |
 | `docs/specifications/cli-internal-contracts-spec-v1.0.md` | 1.0 (baseline 3.4) | Signatures JSDoc, contrats des sept ports internes, erreurs, entrées/sorties et invariants | Disponible ; référence normative ports/adaptateurs |
 | `docs/specifications/change-plan-and-transaction-spec-v1.0.md` | 1.0 (baseline 3.4) | Schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites de restauration et reprise | Disponible ; référence normative moteur |
+| `docs/specifications/template-system-spec-v1.0.md` | 1.0 (baseline 3.5) | Catalogue, identification, contexte de rendu, déterminisme, sécurité, normalisation et intégration transactionnelle des templates | Disponible ; socle normatif validé, quatre décisions À VALIDER (§15) |
+| `docs/specifications/cli-implementation-structure.md` | 1.0 (baseline 3.6) | Arborescence cible, modules, responsabilités, points d'entrée, règles d'import, flux et organisation des tests de la CLI | Disponible ; proposition d'organisation soumise à revue, à valider |
 | `docs/reviews/FINAL-CROSS-DOCUMENT-REVIEW.md` | 1.0 | Revue finale interdocumentaire de la baseline CLI | Disponible ; rapport de revue |
 | `docs/internal/ai-update-protocol.md` | 3.4 | Workflow Git, intégration, version documentaire, commits et checklist | Disponible ; processus interne actif |
-| `docs/internal/documentation-roadmap-v1.2.md` | 1.2 (baseline 3.4) | Feuille de route directrice documentaire et état d'avancement | Disponible ; document de pilotage |
+| `docs/internal/documentation-roadmap-v1.2.md` | 1.2 (baseline 3.6) | Feuille de route directrice documentaire et état d'avancement | Disponible ; document de pilotage |
 | `docs/archive/README.md` | — | Archive en lecture seule des documents remplacés | Historique non normatif |
 
 ### 3.1 État global
 
 Ces documents définissent déjà une base importante : vision produit, limites du MVP, compatibilité technique, comportement CLI, architecture en couches, analyse du projet, `ProjectContext`, détecteurs, planification et exécution transactionnelle.
 
-Ils ne décrivent toutefois pas encore tous les contrats nécessaires à une implémentation complète et autonome. En particulier, certains artefacts sont référencés par les spécifications sans disposer encore d'un schéma normatif exhaustif, et les quatre fonctionnalités d'authentification du MVP nécessitent des spécifications de comportement et de génération plus détaillées.
+Ils ne décrivent toutefois pas encore tous les contrats nécessaires à une implémentation complète et autonome. En particulier, la proposition B6 organise le code de la CLI sans fermer les quatre décisions encore ouvertes de B5, l'architecture du code généré (E1) et le modèle de données partagé (F4) restent à formaliser, et les quatre fonctionnalités d'authentification du MVP nécessitent des spécifications de comportement et de génération plus détaillées.
 
 ## 4. Dossier documentaire cible
 
@@ -82,8 +84,8 @@ Le dossier final est organisé en sept domaines. Les noms de fichiers proposés 
 | B2 | `cli-architecture-decisions-v1.0.md` | Conserver ; compléter seulement si revue d'écart le justifie | Couches, bootstrap, ports, planificateur, exécuteur, templates, gestionnaires de paquets, tests | Existant |
 | B3 | `cli-internal-contracts-spec-v1.0.md` | Créé et validé | Signatures JSDoc, contrats des ports/adaptateurs, erreurs, entrées/sorties et invariants | Résolue |
 | B4 | `change-plan-and-transaction-spec-v1.0.md` | Créé et validé | Schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites et reprise | Résolue |
-| B5 | `template-system-spec-v1.0.md` | Créer | Catalogue des templates, identifiants et versions, variables, rendu déterministe, validation, staging et compatibilité | Haute |
-| B6 | `cli-implementation-structure.md` | Créer après fermeture des contrats | Arborescence cible, modules, responsabilités, points d'entrée et règles d'import | Haute |
+| B5 | `template-system-spec-v1.0.md` | Créé et publié (socle normatif validé ; quatre décisions restent À VALIDER) | Catalogue des templates, identifiants et versions, variables, rendu déterministe, validation, staging et compatibilité | Haute ; quatre décisions À VALIDER |
+| B6 | `cli-implementation-structure.md` | Créé — proposition d'organisation à valider | Arborescence cible, modules, responsabilités, points d'entrée npm/bootstrap/Presentation, règles d'import, flux de collaboration, tests et modularité ; hérite des contrats sans les modifier | Haute — revue requise |
 
 ### Domaine C — ProjectContext et détection
 
@@ -149,6 +151,7 @@ Les éléments suivants ont été identifiés lors de la revue des Sources. Ils 
 | OPEN-06 | Contrats précis des ports et adaptateurs | Les responsabilités, les signatures, erreurs et retours des sept ports internes sont maintenant exhaustifs dans B3 | B3 | Fermé — B3 validé |
 | OPEN-07 | Contraintes, migrations et transactions Prisma/PostgreSQL | Les modèles initiaux et les versions sont déjà définis ; restent à fermer les contraintes exactes, l'unicité OTP, les migrations et les transactions | F4, E2–E5 | Partiellement couvert — contrats détaillés à concevoir |
 | OPEN-08 | Contrats techniques détaillés des tokens et sessions | Les formats, durées, contrôles de session et l'absence de rotation en v1.0 sont validés ; restent à formaliser les contrats d'émission, de validation et de renouvellement de l'access token | E4, E5, F1 | Partiellement couvert — contrats détaillés à formaliser |
+| OPEN-09 | Choix du moteur de rendu, mécanisme de composition des fichiers partagés, stratégie de cache des templates et gestion de l'indentation/formatage post-rendu | Le socle normatif B5 est validé, mais ces quatre décisions conditionnent l'implémentation complète du système de templates ; B6 en borne les emplacements sans les trancher | B5 (§15), complément éventuel `file-composition-spec-v1.0.md` | Ouvert — quatre décisions À VALIDER |
 
 Les choix proposés pendant la conception devront être présentés avec leurs alternatives, conséquences et impacts. Ils ne seront ajoutés au registre des décisions validées qu'après accord explicite.
 
@@ -160,11 +163,20 @@ L'ordre ci-dessous tient compte des dépendances documentaires. Il ne s'agit pas
 |---|---|---|
 | P0 | Maintenir la présente feuille de route et confirmer le référentiel existant | Inventaire documentaire de référence |
 | P1 | Fermer les contrats transverses : configuration, manifeste, `ChangePlan`, transaction et ports | Contrats structurants sans ambiguïté majeure |
-| P2 | Définir l'architecture du code généré et le modèle de données partagé | Architecture cible cohérente avec les décisions produit |
+| P2 | Organiser l'implémentation de la CLI (système de templates B5, structure d'implémentation B6) et définir l'architecture du code généré et le modèle de données partagé (E1, F4) | Organisation de la CLI sans ambiguïté critique et architecture cible du code généré cohérente avec les décisions produit |
 | P3 | Spécifier les quatre features MVP, leurs dépendances et leurs critères d'acceptation | Spécifications fonctionnelles et techniques complètes |
 | P4 | Fermer sécurité, OTP/concurrence, e-mail, secrets et stratégie de tests | Exigences transverses vérifiables |
 | P5 | Réaliser la revue de cohérence croisée et corriger les documents existants | Dossier documentaire sans contradictions connues non arbitrées |
 | P6 | Préparer les consignes IA, le plan d'implémentation et les tâches atomiques | Dossier de transfert prêt pour l'agent de codage |
+
+### 6.1 Articulation B5 / B6 / P2 / E1
+
+La phase P2 regroupe deux catégories de livrables qui ne doivent pas être confondues :
+
+1. **Organisation de la CLI** : le système de templates B5 (`template-system-spec-v1.0.md`) et la structure d'implémentation B6 (`cli-implementation-structure.md`). B5 définit le contrat du système de templates ; B6 définit l'organisation du code interne de la CLI et hérite des contrats existants sans les modifier. B6 ne ferme aucune des quatre décisions ouvertes de B5 (OPEN-09).
+2. **Architecture du code généré et modèle de données partagé** : E1 (`generated-auth-architecture-spec-v1.0.md`), complété par F4 (`database-and-prisma-generation-spec.md`). E1 reste un document du domaine E, complémentaire de [`architecture-conventions.md`](../architecture/architecture-conventions.md), et conserve son contenu cible (architecture du code généré, intégration au projet cible, déclinaisons propres aux features).
+
+La formulation antérieure de la ligne P2 (« architecture du code généré et modèle de données partagé ») ne mentionnait pas B5/B6, alors que la section 4 rattache B5/B6 au domaine B et que la phase P2 suit P1 dans l'ordre de travail. La présente clarification aligne la ligne P2 sur les deux catégories ci-dessus sans déplacer E1 hors du domaine E, sans fusionner B6 et E1 et sans modifier les décisions produit. Le rattachement détaillé d'E1 à la phase P2 (ou à une étape de planification distincte) reste à confirmer lors de la préparation de P3 ; B6 ne satisfait pas les critères de l'architecture du code généré et ne doit pas être utilisé comme substitut d'E1.
 
 ## 7. Critères de préparation à l'implémentation
 
@@ -215,9 +227,9 @@ Cette section décrit l'état historique du projet lors de l'intégration de la 
 - Les spécifications détaillées des fonctionnalités MVP devaient venir ensuite, en coordination avec les contrats transverses.
 - Le développement du code et le transfert à l'IA de codage restaient volontairement différés jusqu'à l'atteinte des critères de la section 7.
 
-**Note :** L'état actuel du projet est décrit en section 10 (baseline 3.4).
+**Note :** L'état du projet à la baseline 3.4 est conservé en section 10 (historique) ; l'état courant à la baseline 3.6 est décrit en section 11.
 
-## 10. État d'avancement — baseline 3.4
+## 10. État d'avancement — baseline 3.4 (historique)
 
 À la publication de la baseline documentaire 3.4 :
 
@@ -228,6 +240,16 @@ Cette section décrit l'état historique du projet lors de l'intégration de la 
 - **B4 est validé** : [`change-plan-and-transaction-spec-v1.0.md`](../specifications/change-plan-and-transaction-spec-v1.0.md) définit le schéma complet du `ChangePlan`, journal de transaction, staging, revalidation, commit, rollback, limites de restauration et reprise.
 - **P1 est terminé** : tous les contrats transverses prioritaires (D1, D2, D3, B3, B4) sont finalisés et publiés.
 - Les phases P2 à P6 restent à réaliser avant le statut **READY FOR AI IMPLEMENTATION**.
+
+## 11. État d'avancement — baseline 3.6
+
+À la publication de la baseline documentaire 3.6 :
+
+- **B5 est publié** : [`template-system-spec-v1.0.md`](../specifications/template-system-spec-v1.0.md) constitue le socle normatif du système de templates ; quatre décisions restent À VALIDER (OPEN-09 : moteur de rendu, composition des fichiers partagés, stratégie de cache, indentation/formatage post-rendu).
+- **B6 est publié comme proposition** : [`cli-implementation-structure.md`](../specifications/cli-implementation-structure.md) définit l'organisation du code de la CLI (arborescence, modules, responsabilités, points d'entrée, règles d'import, flux, tests et modularité). Il hérite des contrats D1 à D15, B1, B3, B4 et B5 sans les modifier et reste soumis à revue avant validation.
+- **P1 reste terminé** : D1, D2, D3, B3 et B4 sont validés et publiés.
+- **La clarification P2 est consignée** en §6.1 : B5/B6 relèvent de l'organisation de la CLI ; E1 (architecture du code généré) et F4 (modèle de données/Prisma) restent à produire et ne sont ni déplacés ni remplacés par B6.
+- Les phases P2 (volet architecture du code généré et modèle de données), P3, P4, P5 et P6 restent à compléter avant le statut **READY FOR AI IMPLEMENTATION**.
 
 ---
 

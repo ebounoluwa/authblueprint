@@ -4,7 +4,7 @@
 
 [![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 [![Statut](https://img.shields.io/badge/statut-cadrage-orange)](#-statut)
-[![Documentation](https://img.shields.io/badge/documentation-v3.4-informational)](docs/README.md)
+[![Documentation](https://img.shields.io/badge/documentation-v3.6-informational)](docs/README.md)
 
 AuthBlueprint est une **CLI et un générateur de code source** distribué via npm. Il intègre progressivement une authentification dans les applications Node.js en produisant du code lisible, maintenable et **détenu par le projet cible**.
 
@@ -14,7 +14,7 @@ Ce n'est pas un service d'authentification hébergé : aucune dépendance runtim
 
 ## 📌 Statut
 
-> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la baseline normative d'implémentation. Les documents produit, architecture, décisions et références sont actifs dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/). Les contrats normatifs de configuration, du manifeste local et de leur cycle de vie sont publiés dans [`docs/specifications/`](docs/specifications/). La [feuille de route documentaire](docs/internal/documentation-roadmap-v1.2.md) organise les travaux et décisions restants. Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les anciennes versions remplacées sont conservées dans [`docs/archive/`](docs/archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
+> **Cadrage.** Les spécifications CLI **v1.0** sont finalisées et constituent la baseline normative d'implémentation. Les documents produit, architecture, décisions et références sont actifs dans [`docs/product/`](docs/product/) et [`docs/architecture/`](docs/architecture/). Les contrats normatifs de configuration, du manifeste local, de leur cycle de vie, des ports/adaptateurs et de la transaction sont publiés dans [`docs/specifications/`](docs/specifications/). Le contrat du système de templates (B5) est publié avec quatre décisions à valider ; la structure d'implémentation de la CLI (B6) est publiée comme proposition à valider. La [feuille de route documentaire](docs/internal/documentation-roadmap-v1.2.md) organise les travaux et décisions restants. Le protocole interne de mise à jour reste actif dans [`docs/internal/`](docs/internal/ai-update-protocol.md). Les anciennes versions remplacées sont conservées dans [`docs/archive/`](docs/archive/README.md). L'implémentation de la CLI n'a pas encore commencé : aucune commande d'installation n'est disponible à ce jour.
 
 ---
 
@@ -95,6 +95,13 @@ Index actif : [`docs/README.md`](docs/README.md).
 | [Contrats internes des ports et adaptateurs](docs/specifications/cli-internal-contracts-spec-v1.0.md) | Signatures JSDoc, contrats des sept ports, erreurs, entrées/sorties et invariants |
 | [Plan de changement et transaction](docs/specifications/change-plan-and-transaction-spec-v1.0.md) | Schéma du `ChangePlan`, journal, staging, revalidation, commit, rollback, limites et reprise |
 
+**Contrats P2 (organisation CLI)**
+
+| Document | Contenu |
+|---|---|
+| [Système de templates](docs/specifications/template-system-spec-v1.0.md) | Catalogue, contexte de rendu, déterminisme, sécurité, staging transactionnel — quatre décisions à valider |
+| [Structure d'implémentation de la CLI](docs/specifications/cli-implementation-structure.md) | Arborescence cible, modules, responsabilités, points d'entrée, règles d'import, tests — proposition à valider |
+
 **Documents produit et architecture actifs**
 
 | Document | Contenu |
@@ -128,7 +135,9 @@ Index actif : [`docs/README.md`](docs/README.md).
 | Schémas de configuration et du manifeste local (v3.2) | ✅ Terminé |
 | Cycle de vie configuration/manifeste (v3.3) | ✅ Terminé |
 | Contrats transverses P1 : ports, adaptateurs et transaction (v3.4) | ✅ Terminé |
-| Architecture du code généré et modèle de données (P2) | ⏳ À rédiger |
+| Système de templates (B5, P2) | ✅ Publié — 4 décisions À VALIDER |
+| Structure d'implémentation de la CLI (B6, P2) | 📝 Proposition à valider |
+| Architecture du code généré et modèle de données (E1/F4, P2) | ⏳ À rédiger |
 | Spécifications détaillées des 4 features MVP (P3) | ⏳ À rédiger |
 | Sécurité, intégrations et stratégie de tests (P4) | ⏳ À rédiger |
 | Revue de cohérence croisée et corrections (P5) | ⏳ À réaliser |
@@ -160,6 +169,6 @@ Distribué sous licence [MIT](LICENSE).
 
 **AuthBlueprint** — *Your stack. Your architecture. Your authentication.*
 
-Dernière mise à jour : 18 décembre 2026 · Version documentaire : 3.4
+Dernière mise à jour : 19 décembre 2026 · Version documentaire : 3.6
 
 </div>
