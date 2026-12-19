@@ -2,19 +2,23 @@
 
 ## Version 3.5 — 2026-12-18
 
-Publication du contrat normatif du système de templates (B5) : catalogue de templates, identification et versionnement, variables de rendu, mécanisme de rendu, variantes de génération JavaScript/TypeScript et CommonJS/ESM, résolution des chemins, déterminisme, intégrité, validation, sécurité et intégration transactionnelle avec le staging B4.
+Publication du premier livrable de la phase P2 : contrat normatif du système de templates (B5).
 
 ### Modifications principales
 - Publication du spec `template-system-spec-v1.0.md` (B5) : identification stable des templates, versionnement SemVer, contexte de rendu validé, support des variantes de langage et d'architecture, règles de déterminisme, prévention des injections et path traversal, staging transactionnel et codes d'erreur `TEMPLATE_*`.
 - Définition des responsabilités du système de templates : génération déterministe des contenus, adaptation aux variantes, fourniture des métadonnées au plan, interdiction d'écriture directe et d'accès aux secrets.
-- Précision de la décision D12 sur les templates, le catalogue, le rendu et les fichiers générés.
-- Choix du moteur de rendu **À VALIDER** : Handlebars recommandé pour logicless, sécurité par défaut et déterminisme strict.
-- Mise à jour de l'index `docs/README.md`, du protocole interne, du `README.md` racine et de `CONTRIBUTING.md`.
-- Phase P1 (D1 à D5, B3 et B4) et P2 (B5) complétées ; P3 (E1 à E3), P4 (F1 à F3) et P5 (G1) restent à documenter.
+- Syntaxe Handlebars pour templates : helpers déterministes obligatoires (eq, ne, and, or, not, pathJoin, escapeJsString), interdiction d'expressions JavaScript dans les conditions, échappement adapté à la génération de code source.
+- Déterminisme strict : contexte de rendu sans valeurs volatiles affectant le contenu généré ; normalisation post-rendu ; empreintes SHA-256 calculées sur les octets exacts transmis au staging.
+- Trois décisions **À VALIDER** : choix du moteur de rendu (Handlebars recommandé), mécanisme de composition pour fichiers partagés, stratégie de cache et formatage post-rendu.
+- Corrections post-publication : réconciliation des sections déterminisme (6.7, 7.6, 10.1, 10.3), unification des règles de normalisation (7.5, 8.5, 10.2), mécanisme de composition marqué À VALIDER (4.6, 4.7), harmonisation du versionnement (5.5), correction des statuts de décisions (15, 16).
 
 ### Documents
 - Ajout de `docs/specifications/template-system-spec-v1.0.md`.
-- Feuille de route et index alignés sur la version documentaire 3.5.
+
+### Phase documentaire
+- Phase P1 (D1 à D5, B3 et B4) terminée.
+- Phase P2 (B5, B6) : B5 publié ; B6 (`cli-implementation-structure.md`) reste à créer.
+- Phases P3 (E1 à E6), P4 (F1 à F6) et P5-P6 (G1 à G5) restent à documenter.
 
 ## Corrections éditoriales post-3.4 — 2026-12-18
 
