@@ -574,7 +574,7 @@ import { Request, Response } from 'express';
 {{/eq}}
 ```
 
-**Note de sécurité :** l'exemple `const version = '{{escapeJsString config.api.version}}';` illustre l'interpolation obligatoire via `escapeJsString` pour les chaînes littérales. L'exemple de dépendances distingue le nom réel du package npm (`this.packageName`), interpolé avec `escapeJsString` dans la chaîne littérale passée à `require()`, de l'identifiant local JavaScript (`this.localId`), validé comme identifiant par le contexte. Cette distinction est nécessaire car un nom de package npm (par exemple, `lodash-es` ou `@scope/package`) n'est pas nécessairement un identifiant JavaScript valide.
+**Note de sécurité :** l'exemple `const version = '{{escapeJsString config.api.version}}';` illustre l'interpolation obligatoire via `escapeJsString` pour les chaînes littérales. L'exemple de dépendances distingue le nom réel du package npm (`this.packageName`), interpolé avec `escapeJsString` dans la chaîne littérale passée à `require()`, de l'identifiant local JavaScript (`this.localId`), validé comme identifiant par le contexte. Cette distinction est nécessaire car un nom de package npm (par exemple, `lodash-es` ou `@scope/package`) n'est pas nécessairement un identifiant JavaScript valide. Le `localId` est obtenu par transformation déterministe du `packageName` (voir §7.4 pour la règle complète) et garanti unique dans l'ensemble des dépendances.
 
 Règles :
 
@@ -759,7 +759,19 @@ const {{this.localId}} = require('{{escapeJsString this.packageName}}');
 
 **Note de sécurité :** les valeurs proviennent du contexte validé où `dependencies.packages` est un tableau de structures contrôlées. Le validateur garantit que :
 - `packageName` est le nom réel du package npm (par exemple, `lodash-es`, `@types/node`) ;
-- `localId` est un identifiant JavaScript valide (`^[a-zA-Z_$][a-zA-Z0-9_$]*$`), obtenu par transformation déterministe du `packageName` (par exemple, `lodash-es` → `lodashEs`, `@types/node` → `typesNode`) pour éviter les collisions et respecter la syntaxe JavaScript.
+- `localId` est un identifiant JavaScript valide (`^[a-zA-Z_$][a-zA-Z0-9_$]*$`), obtenu par transformation déterministe du `packageName` et garanti unique dans l'ensemble des dépendances.
+
+**Règle de transformation `packageName` → `localId` :**
+
+1. **Normalisation :** supprimer le préfixe `@scope/` si présent ; conserver uniquement le nom du package.
+2. **Conversion en camelCase :** remplacer les caractères non alphanumériques (`-`, `/`, `.`, `@`) par des transitions vers majuscule (par exemple, `lodash-es` → `lodashEs`, `@types/node` → `typesNode`, `@babel/core` → `babelCore`).
+3. **Validation du format :** vérifier que le résultat respecte `^[a-zA-Z_$][a-zA-Z0-9_$]*$` ; si le premier caractère n'est pas valide (par exemple, commence par un chiffre), préfixer par `_`.
+4. **Exclusion des mots réservés :** si le résultat est un mot réservé JavaScript/TypeScript (`const`, `function`, `import`, etc.), préfixer par `_` (par exemple, `import` → `_import`).
+5. **Gestion des collisions :** si le `localId` obtenu existe déjà dans l'ensemble des dépendances traitées, ajouter un suffixe numérique incrémental (`_2`, `_3`, etc.) jusqu'à obtenir un identifiant unique.
+
+**Garantie d'unicité :** le validateur de contexte construit l'ensemble des `localId` en une seule passe déterministe sur le tableau `dependencies.packages` trié par `packageName`. Chaque `localId` est garanti unique dans cet ensemble. Toute collision est résolue automatiquement et de façon déterministe par suffixe numérique.
+
+**Comportement en cas de collision :** aucune erreur bloquante n'est levée ; la résolution par suffixe garantit qu'un `localId` unique est toujours produit pour chaque package.
 
 **Fragments (partials) :**
 
