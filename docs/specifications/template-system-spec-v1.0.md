@@ -1,12 +1,12 @@
 # AuthBlueprint — Système de templates
 
 **Version :** 1.0  
-**Statut :** FINAL — contrat normatif validé  
+**Statut :** FINAL pour le socle normatif validé — quatre décisions restent À VALIDER (§15)  
 **Périmètre :** catalogue de templates, identification, versionnement, variables de rendu, mécanisme de rendu, variantes de génération, fichiers générés, déterminisme, intégrité, validation, sécurité, staging et intégration transactionnelle  
 **Document propriétaire :** système de templates AuthBlueprint  
 **Baseline documentaire :** 3.5
 
-> Ce document précise la décision D12 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles d'intégration avec `ChangePlanner` et `ChangeExecutor` définies dans `change-plan-and-transaction-spec-v1.0.md` (B4), les contrats du manifeste [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) (D2) et de la configuration [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md) (D1), ainsi que les conventions de code généré décrites dans [`architecture-conventions.md`](../architecture/architecture-conventions.md). Les décisions de la section 16 sont validées pour la baseline documentaire 3.5.
+> Ce document précise la décision D12 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles d'intégration avec `ChangePlanner` et `ChangeExecutor` définies dans `change-plan-and-transaction-spec-v1.0.md` (B4), les contrats du manifeste [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) (D2) et de la configuration [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md) (D1), ainsi que les conventions de code généré décrites dans [`architecture-conventions.md`](../architecture/architecture-conventions.md). Les règles normatives listées en section 16 sont validées pour la baseline documentaire 3.5 ; les quatre décisions de la section 15 restent À VALIDER.
 
 ---
 
@@ -157,11 +157,10 @@ La version d'un template suit les règles :
 
 Règles de compatibilité :
 
-- un template version `1.0.0` peut être utilisé par la CLI v1.0.x ;
-- un template version `1.1.0` reste compatible avec la CLI v1.0.x si les nouvelles variables sont optionnelles ;
-- un template version `2.0.0` exige une CLI v2.x ou ultérieure et un schéma de manifeste compatible.
-
-Le catalogue de la CLI v1.0 contient exclusivement des templates version `1.0.0` pour garantir la cohérence de la baseline.
+- la compatibilité d'un template avec la CLI et avec le schéma de manifeste est **déclarée normativement** par `compatibleWith` (§4.4, §5.2) ; elle n'est jamais déduite de l'alignement des numéros de version majeure du template, de la CLI ou du manifeste ;
+- un template est utilisable si la version courante de la CLI satisfait `compatibleWith.cli`, si la version courante du schéma de manifeste satisfait `compatibleWith.manifest` et si ce schéma peut représenter toutes les métadonnées exigées par le template (§5.3) ;
+- la version SemVer du template décrit l'évolution de son propre contrat ; elle ne constitue pas, à elle seule, une contrainte de compatibilité avec la CLI ou le manifeste ;
+- à titre de baseline documentaire, le catalogue de la CLI v1.0 contient exclusivement des templates `1.0.0` déclarant `compatibleWith: { cli: "^1.0.0", manifest: "1.0" }`. Ces valeurs sont un exemple de baseline, pas une règle universelle liant une version majeure de template à une version majeure de CLI ou de manifeste.
 
 ### 4.4 Métadonnées obligatoires
 
@@ -175,7 +174,7 @@ Chaque template du catalogue expose au minimum :
 | `targetPath` | function | Fonction qui calcule le chemin relatif cible selon le contexte |
 | `requiredVariables` | string[] | Variables obligatoires attendues dans le contexte de rendu |
 | `optionalVariables` | string[] | Variables facultatives avec valeurs par défaut |
-| `compatibleWith` | object | Plages de compatibilité `{ cli, manifest }` |
+| `compatibleWith` | object | Plages normatives de compatibilité `{ cli, manifest }` ; source de vérité pour la compatibilité (§5.2) |
 
 ### 4.5 Métadonnées facultatives
 
@@ -250,32 +249,40 @@ Chaque template suit SemVer 2.0.0 :
 - **MINOR :** ajout compatible (nouvelle variable optionnelle, amélioration du contenu sans rupture, ajout de support de variante).
 - **PATCH :** correction (bug, typo, amélioration de déterminisme, clarification de code sans changement de comportement observable).
 
-Les templates d'une même fonctionnalité partagent généralement la même version majeure pour garantir leur cohérence.
+Les templates d'une même fonctionnalité partagent généralement la même version majeure pour garantir leur cohérence. Cette cohérence de version ne détermine pas la compatibilité avec la CLI ou le manifeste, qui est déclarée par `compatibleWith` (§5.2).
 
-### 5.2 Compatibilité entre versions de templates et version du générateur
+### 5.2 Compatibilité déclarée par `compatibleWith`
 
-Le catalogue de la CLI v1.0 contient exclusivement des templates version `1.0.0`.
-
-Règles de compatibilité :
-
-- un template `1.0.0` est compatible avec la CLI `1.0.x` et le manifeste `schemaVersion: "1.0"` ;
-- un template `1.1.0` reste compatible avec la CLI `1.0.x` si les nouvelles variables sont optionnelles et si le manifeste `1.0` peut représenter les métadonnées ;
-- un template `2.0.0` exige une CLI `2.x` et un schéma de manifeste `2.0` ou ultérieur.
+La compatibilité réelle d'un template est déterminée par les plages déclarées dans son champ obligatoire `compatibleWith` et vérifiées par le planificateur. Elle n'est pas déduite de l'alignement des numéros de version majeure entre le template, la CLI et le schéma de manifeste.
 
 Le champ `compatibleWith` d'un template déclare :
 
 ```js
 {
   compatibleWith: {
-    cli: "^1.0.0",
-    manifest: "1.0"
+    cli: "^1.0.0",     // plage SemVer des versions de CLI compatibles
+    manifest: "1.0"    // version exacte ou plage de versions de schéma de manifeste
   }
 }
 ```
 
+Règles :
+
+- `compatibleWith.cli` est une plage SemVer 2.0.0 valide ; la version courante de la CLI doit la satisfaire ;
+- `compatibleWith.manifest` est une version exacte (`"1.0"`) ou une plage de versions de schéma (`">=1.0 <2.0"`), les versions de schéma étant exprimées sous la forme `MAJOR.MINOR` définie par D2 ; la version `schemaVersion` courante doit satisfaire cette plage ;
+- la compatibilité avec le manifeste exige en outre que le schéma concerné puisse représenter toutes les métadonnées exigées par le template (§5.3) ; une plage déclarée ne peut pas contourner une capacité absente du schéma ;
+- si l'une des deux plages n'est pas satisfaite, le template est refusé avec `TEMPLATE_VERSION_INCOMPATIBLE` ou `TEMPLATE_MANIFEST_INCOMPATIBLE` selon le cas (§5.4) ;
+- la version SemVer du template ne détermine pas à elle seule la compatibilité : un template `1.1.0` peut rester compatible avec un schéma `1.0` si ses métadonnées sont représentables et si `compatibleWith.manifest` inclut `1.0` ; un template `2.0.0` n'exige une CLI `2.x` ou un manifeste `2.0` que si son `compatibleWith` le déclare ;
+- à titre de baseline, le catalogue de la CLI v1.0 contient exclusivement des templates `1.0.0` avec `compatibleWith: { cli: "^1.0.0", manifest: "1.0" }`. Ces valeurs illustrent la baseline et ne constituent pas une contrainte universelle pour les versions futures.
+
 ### 5.3 Compatibilité avec les versions de schéma du manifeste
 
-Le manifeste `schemaVersion: "1.0"` supporte les templates `1.0.x`.
+La compatibilité avec un schéma de manifeste n'est pas déduite de la version du template. Elle est vérifiée en deux temps :
+
+1. la version `schemaVersion` du manifeste doit satisfaire `compatibleWith.manifest` ;
+2. le schéma concerné doit pouvoir représenter toutes les métadonnées exigées par le template.
+
+Un template `1.1.0` peut donc rester compatible avec `schemaVersion: "1.0"` si ses métadonnées sont représentables et si `compatibleWith.manifest` inclut `1.0`. Inversement, un template `1.0.0` qui exigerait une métadonnée absente du schéma `1.0` serait incompatible, quel que soit son numéro de version. Dans la baseline, les templates `1.0.0` déclarent `manifest: "1.0"` et le schéma `1.0` peut représenter leurs métadonnées ; il s'agit d'un exemple de baseline, pas d'une contrainte universelle.
 
 Les métadonnées nécessaires au manifeste sont :
 
@@ -287,15 +294,16 @@ Les métadonnées nécessaires au manifeste sont :
 - `generatedSha256` : empreinte SHA-256 du contenu rendu ;
 - `featureIds[]` : fonctionnalités qui requièrent ce fichier.
 
-Toute évolution de template incompatible avec le manifeste `1.0` exige une nouvelle version de `schemaVersion`.
+Toute évolution qui exige des métadonnées non représentables dans le schéma courant exige une nouvelle version de `schemaVersion` et une mise à jour de `compatibleWith.manifest`.
 
 ### 5.4 Détection des templates absents, obsolètes ou incompatibles
 
 | Cas | Détection | Conséquence |
 |---|---|---|
 | Template absent du catalogue | Résolution échoue | Erreur `TEMPLATE_NOT_FOUND` ; code de sortie `6` |
-| Template obsolète (version majeure incompatible) | Comparaison `compatibleWith.cli` | Erreur `TEMPLATE_VERSION_INCOMPATIBLE` ; code de sortie `6` |
-| Template incompatible avec le manifeste | Comparaison `compatibleWith.manifest` | Erreur `TEMPLATE_MANIFEST_INCOMPATIBLE` ; code de sortie `6` |
+| Template incompatible avec la CLI (hors plage `compatibleWith.cli`) | Vérification de `compatibleWith.cli` | Erreur `TEMPLATE_VERSION_INCOMPATIBLE` ; code de sortie `6` |
+| Template incompatible avec le manifeste (hors plage `compatibleWith.manifest`) | Vérification de `compatibleWith.manifest` | Erreur `TEMPLATE_MANIFEST_INCOMPATIBLE` ; code de sortie `6` |
+| Template exigeant des métadonnées non représentables par le schéma | Vérification des capacités du schéma D2 | Erreur `TEMPLATE_MANIFEST_INCOMPATIBLE` ; code de sortie `6` |
 | Dépendance de template manquante | Résolution des dépendances | Erreur `TEMPLATE_MISSING_DEPENDENCY` ; code de sortie `6` |
 
 ### 5.5 Comportement lors d'une mise à jour
@@ -496,7 +504,7 @@ Les templates peuvent référencer les **noms** de variables d'environnement (pa
 
 ## 7. Mécanisme de rendu
 
-### 7.1 Moteur de rendu retenu
+### 7.1 Moteur de rendu proposé
 
 **Décision À VALIDER** : le moteur de rendu proposé est **Handlebars** (ou alternative équivalente : Nunjucks, Mustache, EJS).
 
@@ -542,7 +550,7 @@ Nunjucks est une alternative viable si des filtres avancés sont nécessaires, �
 
 ### 7.2 Syntaxe et règles d'interpolation (Handlebars)
 
-**Note préliminaire :** Cette section décrit la syntaxe Handlebars en supposant que ce moteur soit validé comme décision finale. Si un autre moteur est retenu, cette section devra être réécrite.
+**Note préliminaire :** Cette section décrit la syntaxe Handlebars en supposant que ce moteur soit validé comme décision finale. Si un autre moteur est retenu, la syntaxe devra être adaptée. Les règles de sécurité contextuelle et d'encodage de cette section restent normatives quel que soit le moteur retenu.
 
 Syntaxe de base Handlebars :
 
@@ -563,8 +571,8 @@ const version = 'v1';
 const {{this.localId}} = require('{{escapeJsString this.packageName}}');
 {{/each}}
 
-{{! Helper personnalisé pour construction de chemin}}
-{{pathJoin architecture.paths.controllers feature.name}}
+{{! Helper personnalisé pour construction de chemin, encodé pour une chaîne JS}}
+const controllerPath = '{{escapeJsString (pathJoin architecture.paths.controllers feature.name)}}';
 
 {{! Helper personnalisé pour comparaison}}
 {{#eq project.language 'typescript'}}
@@ -575,6 +583,8 @@ import { Request, Response } from 'express';
 ```
 
 **Note de sécurité :** l'exemple `const version = '{{escapeJsString config.api.version}}';` illustre l'interpolation obligatoire via `escapeJsString` pour les chaînes littérales. L'exemple de dépendances distingue le nom réel du package npm (`this.packageName`), interpolé avec `escapeJsString` dans la chaîne littérale passée à `require()`, de l'identifiant local JavaScript (`this.localId`), validé comme identifiant par le contexte. Cette distinction est nécessaire car un nom de package npm (par exemple, `lodash-es` ou `@scope/package`) n'est pas nécessairement un identifiant JavaScript valide. Le `localId` est obtenu par transformation déterministe du `packageName` (voir §7.4 pour la règle complète) et garanti unique dans l'ensemble des dépendances.
+
+La validation d'un chemin par le planificateur (§9.3) ne dispense **jamais** de `escapeJsString` : un chemin relatif normalisé peut contenir une apostrophe (`'`), un guillemet (`"`) ou un antislash, caractères qui termineraient ou altéreraient une chaîne littérale JavaScript/TypeScript. La validation physique du chemin et son encodage dans le code source sont deux étapes distinctes (§7.3).
 
 Règles :
 
@@ -593,19 +603,25 @@ L'interpolation d'une variable dans un template peut se produire dans différent
 
 | Contexte | Exemple | Validation requise | Échappement/Helper |
 |---|---|---|---|
-| **Identifiant** (variable, fonction, classe) | `const {{featureName}} = ...` | Format `^[a-zA-Z_$][a-zA-Z0-9_$]*$` ; pas de mot réservé JS/TS | Aucun (validation seule) |
-| **Chemin de fichier** | `import { ... } from '{{modulePath}}'` | Validation par planificateur (§9.3) ; format relatif normalisé | Aucun (validation en amont) |
-| **Chaîne littérale JS/TS** | `const msg = '{{description}}'` | Pas de `'`, `"`, `\`, `\n`, `\r`, `\t` non échappés | Helper `escapeJsString` obligatoire |
+| **Identifiant** (variable, fonction, classe) | `const {{featureName}} = ...` | Format `^[a-zA-Z_$][a-zA-Z0-9_$]*$` ; rejet déterministe des mots réservés JS/TS selon la liste de §7.4 étape 6 | Aucun (validation seule ; aucun renommage implicite) |
+| **Chemin de fichier dans une chaîne littérale** | `import { ... } from '{{escapeJsString modulePath}}'` | Validation physique du chemin par le planificateur (§9.3) **puis** encodage pour le contexte syntaxique | `escapeJsString` obligatoire dans `'...'` ou `"..."` |
+| **Chaîne littérale JS/TS** | `const msg = '{{escapeJsString description}}'` | Type `string` validé ; aucune hypothèse sur les caractères | Helper `escapeJsString` obligatoire |
 | **Valeur numérique** | `const timeout = {{config.timeout}}` | Type `number` validé par contexte (§6.5) | Aucun (validation de type) |
 | **Valeur booléenne** | `const enabled = {{config.enabled}}` | Type `boolean` validé par contexte (§6.5) | Aucun (validation de type) |
 | **Tableau ou objet JSON** | `const opts = {{json config.options}}` | Structure validée par contexte ; sérialisation JSON déterministe | Helper `json` si nécessaire |
 
+**Validation physique d'un chemin et encodage dans le code source :**
+
+Un chemin relatif normalisé est un chemin physique valide ; il n'est pas pour autant sûr dans une chaîne littérale. Les caractères autorisés par le système de fichiers — notamment l'apostrophe (`'`) et, selon les plateformes, le guillemet (`"`) — peuvent terminer la chaîne ou introduire des échappements. La validation du planificateur (§9.3) ne protège que contre le path traversal, les chemins absolus et les fichiers réservés ; elle ne constitue **pas** une protection contre l'injection dans une chaîne JavaScript/TypeScript.
+
+Par conséquent, tout chemin interpolé dans une chaîne littérale — argument de `require()` en CommonJS, spécificateur de `import`, `export ... from` ou `import()` en ESM — **doit** passer par `escapeJsString`. Cette règle s'applique après la validation physique du chemin et ne la remplace pas.
+
 **Responsabilités par acteur :**
 
 - **Validateur de contexte (§6.5)** : valide les types, formats et contraintes des variables **avant** le rendu ; refuse toute variable ne respectant pas son schéma déclaré.
-- **Helpers d'échappement** : transforment les valeurs validées pour garantir leur insertion sûre dans le contexte cible (par exemple, `escapeJsString` pour chaînes littérales).
+- **Helpers d'échappement** : transforment les valeurs validées pour garantir leur insertion sûre dans le contexte cible (par exemple, `escapeJsString` pour chaînes littérales et chemins interpolés dans une chaîne).
 - **Moteur de rendu** : applique les helpers invoqués ; **ne réalise aucune validation de sécurité** ; dépend entièrement du contexte validé et des helpers fournis.
-- **Planificateur (§9.3)** : valide et normalise les chemins de fichiers **avant** de les fournir au contexte ; refuse tout chemin absolu, traversal ou hors racine.
+- **Planificateur (§9.3)** : valide et normalise les chemins de fichiers **avant** de les fournir au contexte ; refuse tout chemin absolu, traversal ou hors racine. Cette validation physique ne dispense jamais de l'encodage contextuel (`escapeJsString`) lorsque le chemin est inséré dans une chaîne littérale.
 
 **Principe fondamental :**
 
@@ -665,18 +681,21 @@ La désactivation de l'échappement HTML ne signifie **jamais** que les valeurs 
    const message = '{{escapeJsString feature.description}}';
    ```
 
-4. **Pas d'échappement pour identifiants validés :** les identifiants (noms de variables, fonctions, classes) sont validés par le contexte (format `^[a-zA-Z_$][a-zA-Z0-9_$]*$`, pas de mot réservé) et interpolés directement.
+4. **Pas d'échappement pour identifiants validés :** les identifiants (noms de variables, fonctions, classes) sont validés par le contexte : format `^[a-zA-Z_$][a-zA-Z0-9_$]*$` et absence de mot réservé JavaScript/TypeScript au sens de la liste exhaustive de §7.4 étape 6 (comparaison exacte, sensible à la casse). Un identifiant qui ne satisfait pas ces règles est refusé avec `TEMPLATE_VARIABLE_CONSTRAINT_VIOLATED` ; le validateur ne le renomme pas implicitement. Les identifiants dérivés (`localId`) suivent la transformation déterministe de §7.4, qui préfixe les mots réservés par `_`.
 
    ```handlebars
    {{! Identifiant validé en amont — interpolation directe sûre }}
    const {{featureName}}Service = ...
    ```
 
-5. **Pas d'échappement pour chemins validés :** les chemins de fichiers sont normalisés et validés par le planificateur (§9.3) avant d'être fournis au contexte ; ils peuvent être interpolés directement.
+5. **Chemins : validation physique et encodage contextuel distincts :** les chemins de fichiers sont normalisés et validés par le planificateur (§9.3) avant d'être fournis au contexte. Cette validation garantit qu'un chemin reste sous la racine et ne cible pas de fichier réservé ; elle **ne garantit pas** qu'il est sûr dans une chaîne littérale. Tout chemin interpolé dans une chaîne JavaScript/TypeScript — argument de `require()` en CommonJS, spécificateur de `import`, `export ... from` ou `import()` en ESM — **doit** utiliser `escapeJsString`.
 
    ```handlebars
-   {{! Chemin validé par le planificateur — interpolation directe sûre }}
-   import { Controller } from '{{modulePath}}';
+   {{! CommonJS — chemin encodé pour la chaîne littérale }}
+   const controller = require('{{escapeJsString modulePath}}');
+
+   {{! ESM — chemin encodé pour la chaîne littérale }}
+   import { Controller } from '{{escapeJsString modulePath}}';
    ```
 
 6. **Pas d'échappement pour valeurs typées :** les valeurs numériques et booléennes sont validées par le contexte (§6.5) et interpolées directement.
@@ -705,15 +724,18 @@ La désactivation de l'échappement HTML ne signifie **jamais** que les valeurs 
   - `\b` (backspace) → `\b`
   - `\f` (form feed) → `\f`
   - Caractères de contrôle Unicode (U+0000 à U+001F, U+007F à U+009F) → `\uXXXX`
+  - Séparateurs de ligne Unicode U+2028 et U+2029 → `\u2028` et `\u2029`
 
 **Garanties :**
 
 - Le résultat ne contient jamais de guillemet simple ou double non échappé.
 - Le résultat ne contient jamais d'antislash non échappé.
-- Le résultat ne contient jamais de retour à la ligne ou caractère de contrôle non échappé.
+- Le résultat ne contient jamais de retour à la ligne, de séparateur de ligne Unicode ou de caractère de contrôle non échappé.
 - Le résultat peut être inséré dans `'...'` ou `"..."` sans altérer la structure syntaxique.
 
-**Limitation :** `escapeJsString` ne protège **pas** contre les injections dans d'autres contextes (expressions régulières, noms de propriétés dynamiques, `eval`, `Function()`). Ces contextes doivent être évités ou protégés par d'autres moyens.
+**Contexte d'utilisation :** `escapeJsString` produit une valeur destinée à être placée **entre** des délimiteurs `'...'` ou `"..."` déjà présents dans le template. Il ne produit pas les délimiteurs et ne doit pas être utilisé pour construire un template literal (backticks), contexte non supporté pour l'interpolation de valeurs non contrôlées.
+
+**Limitation :** `escapeJsString` ne protège **pas** contre les injections dans d'autres contextes (expressions régulières, noms de propriétés dynamiques, template literals, `eval`, `Function()`). Ces contextes doivent être évités ou protégés par d'autres moyens.
 
 **Pas de double échappement :** si une valeur a déjà été échappée en amont, elle ne doit **pas** être passée à `escapeJsString`, sous peine de double échappement ambigu. Le contexte validé ne doit fournir que des valeurs brutes.
 
@@ -721,14 +743,14 @@ La désactivation de l'échappement HTML ne signifie **jamais** que les valeurs 
 
 - les valeurs interpolées proviennent exclusivement du contexte validé ;
 - aucune interpolation de chaîne non contrôlée provenant d'une entrée utilisateur arbitraire ;
-- les chemins de fichiers sont normalisés et validés avant interpolation ;
-- les noms de variables, fonctions et identifiants respectent les conventions JavaScript/TypeScript et sont validés par le contexte ;
+- les chemins de fichiers sont normalisés et validés avant interpolation, puis encodés avec `escapeJsString` lorsqu'ils apparaissent dans une chaîne littérale ;
+- les noms de variables, fonctions et identifiants respectent les conventions JavaScript/TypeScript et sont validés par le contexte, y compris le rejet des mots réservés selon §7.4 étape 6 ;
 - les helpers personnalisés ne permettent jamais l'injection de code arbitraire.
 
 **Prévention des injections par type :**
 
-- **Injection de code JavaScript :** les variables sont validées avant rendu ; aucune `eval`, `Function()` ou équivalent n'est autorisé dans les helpers ; les chaînes littérales utilisent `escapeJsString` obligatoirement.
-- **Path traversal :** les chemins sont normalisés et validés par le planificateur avant d'être fournis au contexte (§9.3).
+- **Injection de code JavaScript :** les variables sont validées avant rendu ; aucune `eval`, `Function()` ou équivalent n'est autorisé dans les helpers ; les chaînes littérales, y compris les chemins de fichiers interpolés, utilisent `escapeJsString` obligatoirement.
+- **Path traversal :** les chemins sont normalisés et validés par le planificateur avant d'être fournis au contexte (§9.3). Cette validation physique est distincte de l'encodage `escapeJsString` dans une chaîne littérale (§7.2, §9.3).
 - **SQL injection :** non applicable (les templates ne génèrent pas de requêtes SQL directes ; Prisma et les query builders sont utilisés).
 - **Command injection :** les templates ne génèrent pas de commandes shell ; `ProcessRunner` et `PackageManager` utilisent des APIs sans shell.
 - **Template injection :** les templates sont des ressources internes du générateur (§11.4), jamais fournis par l'utilisateur ni téléchargés depuis un registre externe.
@@ -795,7 +817,8 @@ L'algorithme suivant est appliqué de façon déterministe pour transformer chaq
 6. **Exclusion des mots réservés JavaScript/TypeScript :**
    - Liste exhaustive des mots réservés (ECMAScript 2023 + TypeScript 5.x) :
      `abstract`, `arguments`, `await`, `boolean`, `break`, `byte`, `case`, `catch`, `char`, `class`, `const`, `continue`, `debugger`, `default`, `delete`, `do`, `double`, `else`, `enum`, `eval`, `export`, `extends`, `false`, `final`, `finally`, `float`, `for`, `function`, `goto`, `if`, `implements`, `import`, `in`, `instanceof`, `int`, `interface`, `let`, `long`, `native`, `new`, `null`, `package`, `private`, `protected`, `public`, `return`, `short`, `static`, `super`, `switch`, `synchronized`, `this`, `throw`, `throws`, `transient`, `true`, `try`, `typeof`, `var`, `void`, `volatile`, `while`, `with`, `yield`, `as`, `any`, `async`, `constructor`, `declare`, `get`, `is`, `keyof`, `module`, `namespace`, `never`, `readonly`, `require`, `number`, `object`, `set`, `string`, `symbol`, `type`, `undefined`, `unique`, `unknown`, `from`, `of`, `target`.
-   - Si le résultat (en minuscules) correspond exactement à un mot de cette liste : préfixer par `_`.
+   - Cette liste est la **référence normative unique** pour la détection des mots réservés dans le présent document, y compris pour la validation des identifiants génériques (§7.2, §7.3).
+   - Si le résultat correspond exactement (comparaison sensible à la casse) à une entrée de cette liste : préfixer par `_`.
    - Exemple : `import` → `_import`, `const` → `_const`, `type` → `_type`.
 
 7. **Résolution des collisions :**
@@ -849,14 +872,28 @@ Les composants partagés entre fonctionnalités (par exemple, `auth.routes`, `er
 
 ### 7.5 Encodage et normalisation des contenus
 
-- **Encodage :** UTF-8 sans BOM.
-- **Normalisation :** appliquée **après le rendu** pour garantir la cohérence avec les conventions du projet.
-- **Fins de ligne :** LF (`\n`) par défaut. Les templates ne génèrent pas de CRLF (`\r\n`) explicites.
-- **Indentation :** espaces ou tabulations selon la convention détectée dans `ProjectContext.conventions.indentation` (par défaut : 2 espaces).
-- **Trailing newline :** présent par défaut (la plupart des linters l'exigent).
-- **Espaces en fin de ligne :** supprimés par défaut.
+**Encodage :** les templates sources et les contenus générés sont encodés en UTF-8 sans BOM. Un BOM dans un template source est une erreur de template (`TEMPLATE_SYNTAX_ERROR`) ; il n'est jamais transmis au staging.
 
-La normalisation garantit que l'empreinte SHA-256 est calculée sur le contenu exact qui sera écrit dans le staging (voir §10.2).
+**Principe :** en attendant la validation de la décision ouverte §15.4 sur l'indentation et le formatage post-rendu, la normalisation post-rendu de la v1.0 est volontairement limitée à des transformations **lexicalement sûres et déterministes**. Elle ne parse pas le code généré et ne réécrit ni la syntaxe ni la sémantique. Les conventions stylistiques détectées (guillemets, virgules finales, indentation) sont fournies aux templates comme entrées de contexte, mais ne sont pas appliquées par une réécriture générique.
+
+**Transformations appliquées (dans cet ordre) :**
+
+1. **Fins de ligne :** toutes les séquences CRLF (`\r\n`) et CR (`\r`) sont converties en LF (`\n`). La sortie de la v1.0 est toujours en LF ; aucun CRLF n'est émis, même si la convention détectée par `ProjectContext` est CRLF. La priorité est : LF canonique > convention détectée.
+2. **Espaces de fin de ligne :** les espaces (`U+0020`) et tabulations (`U+0009`) en fin de ligne sont supprimés. Les templates ne doivent pas dépendre d'espaces de fin de ligne significatifs ; une telle dépendance est un défaut de template. Si un template doit produire une chaîne contenant des espaces de fin de ligne significatifs, il doit les encoder explicitement (`\x20`, `\t`, `\n`, `\r\n`) plutôt que de les placer littéralement en fin de ligne.
+3. **Trailing newline :** le contenu se termine par exactement un LF. Si le contenu ne se termine pas par LF, un LF est ajouté ; les LF excédentaires en fin de fichier sont ramenés à un seul.
+
+**Transformations explicitement exclues de la v1.0 :**
+
+- **Indentation :** l'indentation est produite par les templates et **conservée telle quelle** ; le normaliseur ne réindente pas le contenu. Un template peut adapter son indentation pendant le rendu à partir de `ProjectContext.conventions.indentation`, de façon déterministe, mais aucune transformation post-rendu ne modifie l'indentation.
+- **Guillemets :** aucune unification générique de `'` vers `"` ou inversement. Les templates doivent produire le style attendu ; une réécriture globale pourrait modifier des chaînes, des clés ou des expressions et n'est pas autorisée.
+- **Virgules finales :** aucun ajout ou suppression générique. Les templates doivent produire la forme attendue ; une réécriture pourrait modifier la sémantique (par exemple, dans les littéraux de tableau ou d'objet) et n'est pas autorisée.
+- **Formatage syntaxique externe :** Prettier, ESLint `--fix` et tout autre formateur ne font pas partie du contrat v1.0. Leur invocation éventuelle relève de la décision ouverte §15.4.
+
+**Conséquences :**
+
+- La normalisation garantit un encodage et des fins de ligne déterministes, ainsi que l'absence d'espaces de fin de ligne et un trailing newline unique.
+- Elle **ne garantit pas** la conformité stylistique complète du code généré (guillemets, virgules finales, indentation). Cette conformité relève de la rédaction des templates et des tests de variantes (§14.5).
+- L'empreinte SHA-256 est calculée sur les octets UTF-8 exacts du contenu **après** ces transformations, c'est-à-dire sur les octets exactement transmis au staging (§10.2, §10.4).
 
 ### 7.6 Déterminisme du rendu
 
@@ -974,15 +1011,15 @@ Les templates utilisent `architecture.paths.controllers`, `architecture.paths.se
 
 ### 8.5 Configuration et conventions du projet cible
 
-Les templates respectent les conventions détectées :
+Les conventions détectées sont fournies par `ProjectContext.conventions` et servent d'**entrées** aux templates :
 
 - indentation (espaces ou tabulations, taille) ;
 - quote style (`'` ou `"`) ;
 - trailing comma (activé ou désactivé) ;
 - trailing newline (présent ou absent) ;
-- line endings (LF par défaut, CRLF si détecté et explicitement configuré).
+- line endings (LF ou CRLF détectés).
 
-Ces conventions sont fournies par `ProjectContext.conventions` et appliquées lors de la **normalisation post-rendu** (§7.5, §10.2).
+La v1.0 applique uniquement les transformations post-rendu limitées de §7.5 et §10.2 : fins de ligne LF, suppression des espaces de fin de ligne et trailing newline unique. L'indentation, le style de guillemets et les virgules finales ne sont **pas** réécrits par le normaliseur ; les templates doivent produire les conventions attendues lors du rendu. Les conventions détectées de fins de ligne CRLF ou d'absence de trailing newline ne sont pas appliquées en v1.0 ; elles restent des entrées informatives et leur prise en charge éventuelle relève de la décision ouverte §15.4. Aucun formateur externe n'est invoqué.
 
 ### 8.6 Cohérence avec `architecture-conventions.md` et `compatibility.md`
 
@@ -1044,6 +1081,8 @@ Le chemin retourné est :
 - **unique** parmi les fichiers générés par l'opération courante ;
 - **validé** avant d'être inscrit dans le plan.
 
+La normalisation du chemin physique est indépendante de son encodage dans le code source : un chemin valide peut contenir une apostrophe et doit être encodé avec `escapeJsString` lorsqu'il est inséré dans une chaîne littérale (§7.2, §7.3).
+
 ### 9.3 Règles de construction et validation des chemins
 
 Règles de construction :
@@ -1060,6 +1099,8 @@ Règles de validation (effectuées par le planificateur) :
 - le chemin ne cible pas les fichiers réservés : `authblueprint.manifest.json`, `authblueprint.config.json`, `.env`, `.env.*`, `package.json`, lockfiles ;
 - le chemin n'entre pas en collision avec un autre fichier généré par la même opération ;
 - le chemin ne traverse pas de lien symbolique.
+
+La validation physique du chemin ne restreint pas les caractères au-delà de ce qui est nécessaire au système de fichiers : notamment, une apostrophe (`'`) peut être valide dans un nom de fichier POSIX. Elle ne doit donc jamais être considérée comme une protection contre l'injection dans une chaîne littérale. Tout chemin interpolé dans une chaîne JavaScript/TypeScript doit passer par `escapeJsString`, en CommonJS comme en ESM (§7.2, §7.3).
 
 Une validation échouée lève `TEMPLATE_PATH_INVALID` ou `TEMPLATE_PATH_COLLISION`.
 
@@ -1170,7 +1211,7 @@ Garanties :
 
 - **Ordre stable des opérations :** les templates sont rendus dans un ordre déterministe (trié par identifiant logique).
 - **Absence de dépendance à l'ordre d'exécution asynchrone :** le rendu est synchrone ou les promesses sont résolues dans un ordre stable.
-- **Normalisation des contenus :** fins de ligne, indentation, trailing newline, espaces en fin de ligne appliqués de façon cohérente (§10.2).
+- **Normalisation des contenus :** transformations lexicalement sûres et limitées de §10.2 (fins de ligne LF, suppression des espaces de fin de ligne, trailing newline unique) ; aucune réécriture de l'indentation, des guillemets, des virgules finales ou de la syntaxe.
 - **Pas de métadonnées non déterministes dans le contenu généré :** aucun timestamp, UUID ou valeur aléatoire n'est interpolé dans les fichiers générés (§10.3).
 - **Helpers déterministes :** les helpers personnalisés sont purs, sans effet de bord, sans accès à l'horloge ou au hasard (§7.2).
 - **Contexte déterministe :** le contexte de rendu ne contient aucune valeur volatile affectant le contenu généré ; l'horodatage `environment.generatedAt` est réservé aux métadonnées de transaction (§6.7, §7.6).
@@ -1179,24 +1220,27 @@ Ces garanties permettent le calcul fiable des empreintes SHA-256 et la détectio
 
 ### 10.2 Normalisation des contenus
 
-Après le rendu Handlebars, chaque contenu passe par une phase de normalisation :
+Après le rendu, chaque contenu passe par la normalisation limitée définie en §7.5, en attendant la validation de la décision ouverte §15.4 sur l'indentation et le formatage post-rendu. L'ordre est normatif :
 
-1. **Fins de ligne :** conversion en LF (`\n`) sauf si CRLF est explicitement configuré.
-2. **Indentation :** application de l'indentation détectée (espaces ou tabulations, taille).
-3. **Trailing newline :** ajout d'un retour à la ligne final si absent et requis par convention.
-4. **Espaces en fin de ligne :** suppression.
-5. **Quote style :** unification selon la convention détectée (`'` ou `"`).
-6. **Trailing commas :** application de la règle détectée.
+1. **Rendu** → contenu brut, encodé en UTF-8 sans BOM.
+2. **Fins de ligne :** conversion de toute séquence CRLF ou CR en LF.
+3. **Espaces de fin de ligne :** suppression des espaces et tabulations en fin de ligne.
+4. **Trailing newline :** réduction à exactement un LF final (ajout si absent, suppression des LF excédentaires).
+5. **Contenu normalisé** → octets UTF-8 exacts.
+6. **Calcul SHA-256** sur ces octets exacts.
+7. **Écriture dans le staging** de ces mêmes octets, sans transformation supplémentaire.
 
-Cette normalisation garantit que le contenu généré respecte les conventions du projet et reste déterministe.
+Règles :
 
-**Ordre d'application :**
+- la sortie est toujours en LF en v1.0 ; CRLF n'est jamais émis ;
+- l'indentation produite par les templates est conservée ; le normaliseur ne réindente pas ;
+- les guillemets et les virgules finales ne sont pas réécrits ;
+- aucun formateur syntaxique externe (Prettier, ESLint `--fix`) n'intervient dans ce pipeline ;
+- aucune transformation n'est appliquée entre le calcul de l'empreinte et l'écriture dans le staging.
 
-1. Rendu Handlebars → contenu brut
-2. Normalisation → contenu normalisé
-3. Calcul SHA-256 → empreinte exacte des octets UTF-8 qui seront écrits dans le staging
+La normalisation garantit un résultat déterministe au niveau des octets et l'absence d'espaces de fin de ligne, mais **ne garantit pas** la conformité stylistique complète (indentation, guillemets, virgules finales). Cette conformité relève des templates et des tests de variantes.
 
-L'empreinte SHA-256 est calculée sur les **octets exacts transmis au staging**, après normalisation complète (voir §10.4).
+L'empreinte SHA-256 est calculée sur les **octets UTF-8 exacts transmis au staging**, après normalisation complète (voir §10.4).
 
 ### 10.3 Gestion des métadonnées non déterministes
 
@@ -1226,7 +1270,7 @@ Chaque contenu rendu est suivi par son **empreinte SHA-256**.
 
 Calcul :
 
-- l'empreinte est calculée sur les octets UTF-8 exacts du contenu **après normalisation** (§10.2) ;
+- l'empreinte est calculée sur les octets UTF-8 exacts du contenu **après normalisation** (§7.5, §10.2), sans transformation ultérieure ;
 - elle est calculée avant écriture dans le staging ;
 - elle correspond exactement aux octets qui seront transmis au staging (`.authblueprint/transactions/<transactionId>/staged/`) ;
 - elle est vérifiée après écriture (l'empreinte du fichier écrit doit correspondre) ;
@@ -1276,7 +1320,7 @@ Avant toute utilisation, le catalogue est validé :
 - chaque `kind` vaut `source`, `test` ou `config` ;
 - chaque `targetPath` est une fonction retournant un chemin valide ;
 - chaque `requiredVariables` et `optionalVariables` est un tableau de chaînes non vides ;
-- chaque `compatibleWith` déclare des plages valides.
+- chaque `compatibleWith` contient des plages `cli` et `manifest` valides et non vides, sources normatives de la compatibilité (§5.2).
 
 Une validation échouée lève `TEMPLATE_CATALOG_INVALID` et empêche le démarrage de la CLI.
 
@@ -1299,7 +1343,8 @@ Le planificateur valide chaque `targetPath` calculé :
 - le chemin est relatif, normalisé et sous la racine du projet ;
 - le chemin ne traverse pas de lien symbolique ;
 - le chemin ne cible pas les répertoires ou fichiers réservés ;
-- le chemin ne présente pas de collision avec un autre fichier de l'opération.
+- le chemin ne présente pas de collision avec un autre fichier de l'opération ;
+- la validation physique du chemin ne dispense pas de l'encodage `escapeJsString` lors de son interpolation dans une chaîne littérale (§7.2, §7.3).
 
 Une validation échouée lève `TEMPLATE_PATH_INVALID` ou `TEMPLATE_PATH_COLLISION`.
 
@@ -1338,6 +1383,7 @@ const secret = '{{config.secrets.JWT_ACCESS_SECRET}}'; // Interdit
 **Injection de code :**
 
 - les variables sont validées avant rendu ;
+- les chaînes littérales, y compris les chemins de fichiers interpolés en CommonJS comme en ESM, utilisent `escapeJsString` ;
 - les helpers ne permettent pas l'évaluation de code arbitraire ;
 - aucun `eval`, `Function()`, `new Function()` ou équivalent dans les helpers.
 
@@ -1678,6 +1724,8 @@ Tests requis :
 - les templates ne peuvent pas lire `.env` ou `process.env` directement ;
 - les helpers ne permettent pas l'exécution de code arbitraire ;
 - les chemins ne permettent pas de path traversal hors de la racine ;
+- un chemin contenant une apostrophe, un guillemet ou un antislash est correctement échappé par `escapeJsString` dans `require()` (CommonJS) et dans les spécificateurs `import`/`export ... from`/`import()` (ESM) ;
+- un identifiant générique correspondant à un mot réservé de §7.4 étape 6 est rejeté ; un `localId` dérivé correspondant à un mot réservé est préfixé par `_` ;
 - les liens symboliques ne sont jamais suivis pour les mutations.
 
 ### 14.8 Tests d'intégration avec ChangePlanner et staging
@@ -1703,9 +1751,11 @@ Tests requis :
 
 Tests requis :
 
-- un template version `1.0.0` est accepté par la CLI `1.0.x` ;
-- un template version `2.0.0` est refusé par la CLI `1.0.x` avec `TEMPLATE_VERSION_INCOMPATIBLE` ;
-- un template incompatible avec le manifeste `1.0` est refusé avec `TEMPLATE_MANIFEST_INCOMPATIBLE` ;
+- un template dont `compatibleWith.cli` inclut la version courante de la CLI est accepté ;
+- un template dont `compatibleWith.cli` exclut la version courante est refusé avec `TEMPLATE_VERSION_INCOMPATIBLE` (par exemple, un template `2.0.0` déclarant `cli: "^2.0.0"` face à la CLI `1.0.x`) ;
+- un template dont `compatibleWith.manifest` exclut le `schemaVersion` courant est refusé avec `TEMPLATE_MANIFEST_INCOMPATIBLE` ;
+- un template exigeant des métadonnées non représentables par le schéma courant est refusé avec `TEMPLATE_MANIFEST_INCOMPATIBLE`, même si sa plage `compatibleWith.manifest` est satisfaite ;
+- un template `1.1.0` déclarant `manifest: "1.0"` est accepté avec `schemaVersion: "1.0"` si ses métadonnées sont représentables ;
 - `update` détecte les mises à jour disponibles (PATCH, MINOR, MAJOR) ;
 - les fichiers modifiés manuellement ne sont jamais remplacés automatiquement.
 
@@ -1799,23 +1849,23 @@ Résultat attendu :
 
 ### 15.4 Gestion de l'indentation et du formatage
 
-**Problème :** faut-il formater les contenus générés avec Prettier ou ESLint `--fix` ?
+**Problème :** faut-il appliquer un formatage syntaxique post-rendu (Prettier, ESLint `--fix`) ou une réécriture stylistique (indentation, guillemets, virgules finales) ?
 
 **Alternatives :**
-- **Pas de formatage :** les templates génèrent directement le contenu final (risque d'incohérence).
-- **Formatage post-rendu :** invocation de Prettier ou ESLint si disponibles (dépendance externe, complexité).
-- **Normalisation interne :** application des règles de base (indentation, fins de ligne) sans dépendance externe (compromis).
+- **Normalisation interne limitée (recommandée) :** seules les transformations lexicalement sûres de §7.5 et §10.2 (LF, espaces de fin de ligne, trailing newline unique) ; les templates produisent l'indentation, les guillemets et les virgules finales.
+- **Réécriture stylistique interne :** réindentation et unification des guillemets et virgules par le générateur ; risque de modifier la sémantique sans parseur complet, garanties insuffisantes en v1.0.
+- **Formateur externe :** invocation de Prettier ou ESLint `--fix` ; dépendance externe, résultat dépendant de la configuration et de la version de l'outil, hors contrat v1.0.
 
-**Recommandation :** normalisation interne pour v1.0 (§7.5, §10.2) ; formatage post-rendu optionnel pour v1.1 si demandé.
+**Recommandation :** normalisation interne limitée pour v1.0 (§7.5, §10.2) ; toute réécriture stylistique ou invocation d'un formateur externe reste hors du contrat v1.0 et devra faire l'objet d'une décision ultérieure explicite.
 
 **Statut : À VALIDER**
 
-## 16. Décisions validées
+## 16. Règles normatives validées et statut du document
 
-Les décisions suivantes sont considérées comme **validées** et constituent le socle normatif de ce document :
+Les règles suivantes sont considérées comme **validées** et constituent le socle normatif de ce document :
 
 1. Identification stable des templates par `id` ASCII, versionnement SemVer 2.0.0.
-2. Catalogue figé par version CLI, templates `1.0.0` pour CLI `1.0.x`.
+2. Catalogue figé par version CLI ; compatibilité déclarée et vérifiée par `compatibleWith` (`cli`, `manifest`), sans déduction à partir des numéros de version majeure. La baseline v1.0 utilise des templates `1.0.0` avec `compatibleWith: { cli: "^1.0.0", manifest: "1.0" }`.
 3. Contexte de rendu structuré et validé avant chaque invocation du moteur.
 4. Variables obligatoires et facultatives déclarées par template ; validation stricte.
 5. Interdiction d'accès aux secrets, variables d'environnement arbitraires et fichiers `.env`.
@@ -1823,16 +1873,24 @@ Les décisions suivantes sont considérées comme **validées** et constituent l
 7. Contexte de rendu déterministe : aucune valeur volatile n'affecte le contenu généré ; `environment.generatedAt` réservé aux métadonnées de transaction (§6.7).
 8. Support des variantes JavaScript/TypeScript, CommonJS/ESM, Layered/Feature-based.
 9. Identification logique des fichiers indépendante du chemin physique.
-10. Validation des chemins : relatifs, normalisés, sous la racine, pas de path traversal, pas de fichiers réservés.
+10. Validation des chemins : relatifs, normalisés, sous la racine, pas de path traversal, pas de fichiers réservés ; l'encodage dans une chaîne littérale (`escapeJsString`) est une étape distincte et obligatoire (§7.2, §7.3, §9.3).
 11. Détection et refus des collisions de chemins.
-12. Normalisation post-rendu : fins de ligne, indentation, trailing newline appliqués de façon cohérente (§7.5, §8.5, §10.2).
-13. Empreintes SHA-256 calculées sur les octets exacts transmis au staging, après normalisation (§10.2, §10.4).
+12. Normalisation post-rendu limitée aux transformations lexicalement sûres : LF, suppression des espaces de fin de ligne et trailing newline unique ; aucune réécriture de l'indentation, des guillemets, des virgules finales ou de la syntaxe (§7.5, §8.5, §10.2).
+13. Empreintes SHA-256 calculées sur les octets UTF-8 exacts transmis au staging, après normalisation et sans transformation ultérieure (§7.5, §10.2, §10.4).
 14. Pas d'écriture directe dans le projet cible : staging transactionnel B4 obligatoire.
 15. Codes d'erreur `TEMPLATE_*` stables, messages non sensibles, code de sortie `6` pour échecs de planification.
 16. Tests de validation du catalogue, des métadonnées, des variables, du déterminisme, des variantes, des chemins, de la sécurité et de l'intégration avec le moteur transactionnel.
+17. Traitement déterministe des mots réservés : rejet des identifiants génériques réservés et préfixation par `_` des `localId` dérivés correspondant à un mot réservé (§7.2, §7.3, §7.4).
 
-**Statut global du document :** les décisions validées ci-dessus constituent le socle normatif, mais trois décisions restent **À VALIDER** (§15) : choix du moteur de rendu, mécanisme de composition pour fichiers partagés, stratégie de cache et gestion du formatage post-rendu.
+**Statut global du document :** le socle normatif validé est constitué des règles 1 à 17 ci-dessus. Quatre décisions restent **À VALIDER** (§15) :
+
+1. choix du moteur de rendu (§7.1, §15.1) ;
+2. mécanisme de composition pour fichiers partagés (§4.6, §4.7, §15.2) ;
+3. stratégie de cache des templates (§15.3) ;
+4. gestion de l'indentation et du formatage post-rendu (§15.4).
+
+Les recommandations présentées en section 15 (Handlebars comme moteur, absence de cache pour v1.0, recours éventuel à une réécriture stylistique ou à un formateur externe) sont des propositions et ne deviennent normatives qu'après validation explicite de la décision correspondante. Les règles 1 à 17 ci-dessus constituent le socle normatif déjà validé : la décision §15.4 reste ouverte pour l'évolution de l'indentation et du formatage post-rendu, dans le respect des limites normatives fixées par les règles 12 et 13. Le présent document n'est donc pas intégralement finalisé : son socle normatif est validé, mais les quatre décisions ci-dessus restent ouvertes.
 
 ---
 
-**Dernière mise à jour :** 18 décembre 2026
+**Dernière mise à jour :** 19 décembre 2026
