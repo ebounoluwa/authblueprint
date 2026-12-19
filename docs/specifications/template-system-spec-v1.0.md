@@ -558,9 +558,9 @@ const version = '{{escapeJsString config.api.version}}';
 const version = 'v1';
 {{/if}}
 
-{{! Répétition avec identifiants validés}}
+{{! Répétition - distinction nom de package npm / identifiant local JS}}
 {{#each dependencies.packages}}
-const {{this.name}} = require('{{this.name}}');
+const {{this.localId}} = require('{{escapeJsString this.packageName}}');
 {{/each}}
 
 {{! Helper personnalisé pour construction de chemin}}
@@ -574,7 +574,7 @@ import { Request, Response } from 'express';
 {{/eq}}
 ```
 
-**Note de sécurité :** l'exemple `const version = '{{escapeJsString config.api.version}}';` illustre l'interpolation obligatoire via `escapeJsString` pour les chaînes littérales. L'exemple `const {{this.name}} = require('{{this.name}}');` suppose que `this.name` a été validé comme identifiant JavaScript valide par le contexte.
+**Note de sécurité :** l'exemple `const version = '{{escapeJsString config.api.version}}';` illustre l'interpolation obligatoire via `escapeJsString` pour les chaînes littérales. L'exemple de dépendances distingue le nom réel du package npm (`this.packageName`), interpolé avec `escapeJsString` dans la chaîne littérale passée à `require()`, de l'identifiant local JavaScript (`this.localId`), validé comme identifiant par le contexte. Cette distinction est nécessaire car un nom de package npm (par exemple, `lodash-es` ou `@scope/package`) n'est pas nécessairement un identifiant JavaScript valide.
 
 Règles :
 
@@ -750,13 +750,16 @@ import { Request, Response } from 'express';
 
 ```handlebars
 {{! Chaque élément du tableau dependencies.packages est validé par le contexte }}
-{{! this.name est garanti être un identifiant valide (format npm package name) }}
+{{! this.packageName : nom réel du package npm (peut contenir -, @, /) }}
+{{! this.localId : identifiant local JavaScript valide dérivé du packageName }}
 {{#each dependencies.packages}}
-const {{this.name}} = require('{{this.name}}');
+const {{this.localId}} = require('{{escapeJsString this.packageName}}');
 {{/each}}
 ```
 
-**Note de sécurité :** les valeurs `this.name` proviennent du contexte validé où `dependencies.packages` est un tableau de structures contrôlées. Le validateur garantit que chaque `name` respecte le format des noms de packages npm (identifiant JavaScript valide ou chaîne acceptée par `require()`).
+**Note de sécurité :** les valeurs proviennent du contexte validé où `dependencies.packages` est un tableau de structures contrôlées. Le validateur garantit que :
+- `packageName` est le nom réel du package npm (par exemple, `lodash-es`, `@types/node`) ;
+- `localId` est un identifiant JavaScript valide (`^[a-zA-Z_$][a-zA-Z0-9_$]*$`), obtenu par transformation déterministe du `packageName` (par exemple, `lodash-es` → `lodashEs`, `@types/node` → `typesNode`) pour éviter les collisions et respecter la syntaxe JavaScript.
 
 **Fragments (partials) :**
 
