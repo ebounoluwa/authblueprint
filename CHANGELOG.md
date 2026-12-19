@@ -1,5 +1,21 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.5 — 2026-12-18
+
+Publication du contrat normatif du système de templates (B5) : catalogue de templates, identification et versionnement, variables de rendu, mécanisme de rendu, variantes de génération JavaScript/TypeScript et CommonJS/ESM, résolution des chemins, déterminisme, intégrité, validation, sécurité et intégration transactionnelle avec le staging B4.
+
+### Modifications principales
+- Publication du spec `template-system-spec-v1.0.md` (B5) : identification stable des templates, versionnement SemVer, contexte de rendu validé, support des variantes de langage et d'architecture, règles de déterminisme, prévention des injections et path traversal, staging transactionnel et codes d'erreur `TEMPLATE_*`.
+- Définition des responsabilités du système de templates : génération déterministe des contenus, adaptation aux variantes, fourniture des métadonnées au plan, interdiction d'écriture directe et d'accès aux secrets.
+- Précision de la décision D12 sur les templates, le catalogue, le rendu et les fichiers générés.
+- Choix du moteur de rendu **À VALIDER** : Handlebars recommandé pour logicless, sécurité par défaut et déterminisme strict.
+- Mise à jour de l'index `docs/README.md`, du protocole interne, du `README.md` racine et de `CONTRIBUTING.md`.
+- Phase P1 (D1 à D5, B3 et B4) et P2 (B5) complétées ; P3 (E1 à E3), P4 (F1 à F3) et P5 (G1) restent à documenter.
+
+### Documents
+- Ajout de `docs/specifications/template-system-spec-v1.0.md`.
+- Feuille de route et index alignés sur la version documentaire 3.5.
+
 ## Corrections éditoriales post-3.4 — 2026-12-18
 
 Alignement de la feuille de route documentaire avec l'état réel de la baseline 3.4 : mise à jour des références de baseline, correction du statut des documents B3 et B4, clarification de l'historique de la section 9 et restructuration de la section 10 pour refléter la complétion de la phase P1. Alignement de la feuille de route du README racine pour distinguer les contrats P1 terminés des phases documentaires restantes. Harmonisation de la spécification ProjectContext Detectors v1.0 : suppression des cinq mentions obsolètes « À préciser » des détecteurs §8.2, §8.4, §8.5, §8.6 et §8.7, déjà résolues dans les règles finales §15.3 à §15.7. Clarification du périmètre historique du rapport de revue interdocumentaire : précision du titre, statut et périmètre documentaire examiné (baseline initiale CLI et ProjectContext v1.0 uniquement), distinction explicite avec les cinq contrats transverses P1 publiés ultérieurement et avec la future revue globale P5.
