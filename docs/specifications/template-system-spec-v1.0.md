@@ -805,9 +805,9 @@ L'algorithme suivant est appliqué de façon déterministe pour transformer chaq
      - Si `candidat` existe déjà dans `usedIds` :
        - Initialiser `suffix = 2`.
        - Tant que `candidat_suffix` existe dans `usedIds` : incrémenter `suffix`.
-       - Utiliser `candidat_suffix` comme `localId` final.
+       - Utiliser `candidat_suffix` comme `localId` final (suffixe concaténé directement sans séparateur).
      - Ajouter le `localId` final à `usedIds`.
-   - Exemple : si `lodash` et `lodash-core` produisent tous deux `lodash` initialement, le premier garde `lodash`, le second devient `lodash2` (puis `lodash3`, etc. si nécessaire).
+   - Exemple : `@scope/lodash` → `lodash` (après suppression du préfixe) et `lodash` → `lodash` produisent le même candidat. Après tri lexicographique (`@scope/lodash` vient avant `lodash`), le premier conserve `lodash`, le second devient `lodash2`.
 
 **Garantie d'unicité :** chaque `localId` est garanti unique dans l'ensemble des dépendances. Le tri lexicographique de `packageName` assure que l'ordre de traitement est déterministe et indépendant de l'environnement ou de la locale.
 
@@ -824,7 +824,8 @@ L'algorithme suivant est appliqué de façon déterministe pour transformer chaq
 | `2048-game` | `2048-game` | `['2048', 'game']` | `2048Game` | `_2048Game` | `_2048Game` | — | `_2048Game` |
 | `const` | `const` | `['const']` | `const` | `const` | `_const` | — | `_const` |
 | `my--lib` | `my--lib` | `['my', 'lib']` | `myLib` | `myLib` | `myLib` | — | `myLib` |
-| `lodash` (si `lodash-es` existe déjà) | `lodash` | `['lodash']` | `lodash` | `lodash` | `lodash` | `lodash2` | `lodash2` |
+| `@scope/lodash` (traité en premier) | `lodash` | `['lodash']` | `lodash` | `lodash` | `lodash` | — | `lodash` |
+| `lodash` (collision avec ci-dessus) | `lodash` | `['lodash']` | `lodash` | `lodash` | `lodash` | `lodash2` | `lodash2` |
 | `a.b/c-d` | `a.b/c-d` | `['a', 'b', 'c', 'd']` | `aBCD` | `aBCD` | `aBCD` | — | `aBCD` |
 | `` (chaîne vide) | `` | `[]` | `` | `_` | `_` | — | `_` |
 
