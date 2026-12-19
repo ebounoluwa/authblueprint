@@ -763,15 +763,70 @@ const {{this.localId}} = require('{{escapeJsString this.packageName}}');
 
 **Règle de transformation `packageName` → `localId` :**
 
-1. **Normalisation :** supprimer le préfixe `@scope/` si présent ; conserver uniquement le nom du package.
-2. **Conversion en camelCase :** remplacer les caractères non alphanumériques (`-`, `/`, `.`, `@`) par des transitions vers majuscule (par exemple, `lodash-es` → `lodashEs`, `@types/node` → `typesNode`, `@babel/core` → `babelCore`).
-3. **Validation du format :** vérifier que le résultat respecte `^[a-zA-Z_$][a-zA-Z0-9_$]*$` ; si le premier caractère n'est pas valide (par exemple, commence par un chiffre), préfixer par `_`.
-4. **Exclusion des mots réservés :** si le résultat est un mot réservé JavaScript/TypeScript (`const`, `function`, `import`, etc.), préfixer par `_` (par exemple, `import` → `_import`).
-5. **Gestion des collisions :** si le `localId` obtenu existe déjà dans l'ensemble des dépendances traitées, ajouter un suffixe numérique incrémental (`_2`, `_3`, etc.) jusqu'à obtenir un identifiant unique.
+L'algorithme suivant est appliqué de façon déterministe pour transformer chaque `packageName` en `localId` valide. Deux implémentations conformes produisent exactement le même résultat pour le même ensemble de packages.
 
-**Garantie d'unicité :** le validateur de contexte construit l'ensemble des `localId` en une seule passe déterministe sur le tableau `dependencies.packages` trié par `packageName`. Chaque `localId` est garanti unique dans cet ensemble. Toute collision est résolue automatiquement et de façon déterministe par suffixe numérique.
+**Algorithme de transformation (appliqué séquentiellement) :**
+
+1. **Normalisation du préfixe scope :**
+   - Si `packageName` commence par `@` suivi d'au moins un caractère puis `/` : supprimer tout jusqu'à et incluant le premier `/`.
+   - Exemple : `@types/node` → `node`, `@babel/core` → `core`, `@scope/sub/package` → `sub/package`.
+   - Sinon : conserver `packageName` tel quel.
+
+2. **Découpage en segments :**
+   - Découper la chaîne résultante en segments en utilisant comme séparateurs : `-`, `/`, `.`, `@`, et tout caractère non-ASCII (Unicode > U+007F).
+   - Les séparateurs consécutifs produisent des segments vides qui sont ignorés.
+   - Exemple : `lodash-es` → `['lodash', 'es']`, `some--name` → `['some', 'name']`, `a.b/c-d` → `['a', 'b', 'c', 'd']`.
+
+3. **Conversion en camelCase :**
+   - Le premier segment est converti en minuscules (ASCII lowercase : `A-Z` → `a-z`).
+   - Chaque segment suivant : première lettre en majuscule (ASCII uppercase), reste en minuscules.
+   - Les segments vides sont ignorés.
+   - Les caractères non-ASCII restants dans les segments sont supprimés.
+   - Exemple : `['lodash', 'es']` → `lodashEs`, `['my', 'lib', 'v2']` → `myLibV2`.
+
+4. **Validation du premier caractère :**
+   - Si la chaîne résultante est vide ou commence par un caractère qui n'est ni lettre ASCII (`a-z`, `A-Z`), ni `_`, ni `$` : préfixer par `_`.
+   - Exemple : `2048` → `_2048`, `123abc` → `_123abc`, chaîne vide → `_`.
+
+5. **Validation des caractères suivants :**
+   - Supprimer tout caractère qui n'est ni lettre ASCII (`a-z`, `A-Z`), ni chiffre ASCII (`0-9`), ni `_`, ni `$`.
+   - Exemple : `my-id` (si `-` subsiste) → `myid`.
+
+6. **Exclusion des mots réservés JavaScript/TypeScript :**
+   - Liste exhaustive des mots réservés (ECMAScript 2023 + TypeScript 5.x) :
+     `abstract`, `arguments`, `await`, `boolean`, `break`, `byte`, `case`, `catch`, `char`, `class`, `const`, `continue`, `debugger`, `default`, `delete`, `do`, `double`, `else`, `enum`, `eval`, `export`, `extends`, `false`, `final`, `finally`, `float`, `for`, `function`, `goto`, `if`, `implements`, `import`, `in`, `instanceof`, `int`, `interface`, `let`, `long`, `native`, `new`, `null`, `package`, `private`, `protected`, `public`, `return`, `short`, `static`, `super`, `switch`, `synchronized`, `this`, `throw`, `throws`, `transient`, `true`, `try`, `typeof`, `var`, `void`, `volatile`, `while`, `with`, `yield`, `as`, `any`, `async`, `constructor`, `declare`, `get`, `is`, `keyof`, `module`, `namespace`, `never`, `readonly`, `require`, `number`, `object`, `set`, `string`, `symbol`, `type`, `undefined`, `unique`, `unknown`, `from`, `of`, `target`.
+   - Si le résultat (en minuscules) correspond exactement à un mot de cette liste : préfixer par `_`.
+   - Exemple : `import` → `_import`, `const` → `_const`, `type` → `_type`.
+
+7. **Résolution des collisions :**
+   - Construire un ensemble (set) `usedIds` initialement vide.
+   - Pour chaque package dans le tableau `dependencies.packages` trié par ordre lexicographique croissant de `packageName` (comparaison octet par octet, Unicode code points croissants, sans considération de locale) :
+     - Appliquer les étapes 1 à 6 pour obtenir un candidat `localId`.
+     - Si `candidat` existe déjà dans `usedIds` :
+       - Initialiser `suffix = 2`.
+       - Tant que `candidat_suffix` existe dans `usedIds` : incrémenter `suffix`.
+       - Utiliser `candidat_suffix` comme `localId` final.
+     - Ajouter le `localId` final à `usedIds`.
+   - Exemple : si `lodash` et `lodash-core` produisent tous deux `lodash` initialement, le premier garde `lodash`, le second devient `lodash2` (puis `lodash3`, etc. si nécessaire).
+
+**Garantie d'unicité :** chaque `localId` est garanti unique dans l'ensemble des dépendances. Le tri lexicographique de `packageName` assure que l'ordre de traitement est déterministe et indépendant de l'environnement ou de la locale.
 
 **Comportement en cas de collision :** aucune erreur bloquante n'est levée ; la résolution par suffixe garantit qu'un `localId` unique est toujours produit pour chaque package.
+
+**Exemples de transformation :**
+
+| `packageName` | Étape 1 | Étape 2 | Étape 3 | Étapes 4-5 | Étape 6 | Étape 7 (si collision) | `localId` final |
+|---|---|---|---|---|---|---|---|
+| `lodash-es` | `lodash-es` | `['lodash', 'es']` | `lodashEs` | `lodashEs` | `lodashEs` | — | `lodashEs` |
+| `@types/node` | `node` | `['node']` | `node` | `node` | `node` | — | `node` |
+| `@babel/core` | `core` | `['core']` | `core` | `core` | `core` | — | `core` |
+| `import` | `import` | `['import']` | `import` | `import` | `_import` | — | `_import` |
+| `2048-game` | `2048-game` | `['2048', 'game']` | `2048Game` | `_2048Game` | `_2048Game` | — | `_2048Game` |
+| `const` | `const` | `['const']` | `const` | `const` | `_const` | — | `_const` |
+| `my--lib` | `my--lib` | `['my', 'lib']` | `myLib` | `myLib` | `myLib` | — | `myLib` |
+| `lodash` (si `lodash-es` existe déjà) | `lodash` | `['lodash']` | `lodash` | `lodash` | `lodash` | `lodash2` | `lodash2` |
+| `a.b/c-d` | `a.b/c-d` | `['a', 'b', 'c', 'd']` | `aBCD` | `aBCD` | `aBCD` | — | `aBCD` |
+| `` (chaîne vide) | `` | `[]` | `` | `_` | `_` | — | `_` |
 
 **Fragments (partials) :**
 
