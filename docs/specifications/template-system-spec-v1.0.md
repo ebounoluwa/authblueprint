@@ -1,0 +1,1560 @@
+# AuthBlueprint — Système de templates
+
+**Version :** 1.0  
+**Statut :** FINAL — contrat normatif validé  
+**Périmètre :** catalogue de templates, identification, versionnement, variables de rendu, mécanisme de rendu, variantes de génération, fichiers générés, déterminisme, intégrité, validation, sécurité, staging et intégration transactionnelle  
+**Document propriétaire :** système de templates AuthBlueprint  
+**Baseline documentaire :** 3.5
+
+> Ce document précise la décision D12 de [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md), les règles d'intégration avec `ChangePlanner` et `ChangeExecutor` définies dans `change-plan-and-transaction-spec-v1.0.md` (B4), les contrats du manifeste [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) (D2) et de la configuration [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md) (D1), ainsi que les conventions de code généré décrites dans [`architecture-conventions.md`](../architecture/architecture-conventions.md). Les décisions de la section 16 sont validées pour la baseline documentaire 3.5.
+
+---
+
+## 1. Objectif et périmètre
+
+Ce document définit le contrat complet du système de templates d'AuthBlueprint :
+
+- le catalogue de templates et sa structure logique ;
+- l'identification stable et le versionnement des templates ;
+- les métadonnées obligatoires et facultatives ;
+- la structure du contexte de rendu et les sources de données autorisées ;
+- le mécanisme de rendu, sa syntaxe et ses règles de validation ;
+- la prise en charge des variantes JavaScript/TypeScript, CommonJS/ESM et architectures ;
+- la résolution des chemins, l'identification logique des fichiers et la prévention des collisions ;
+- le déterminisme, l'intégrité et la reproductibilité du rendu ;
+- les règles de validation et de sécurité ;
+- l'intégration avec le staging et le moteur transactionnel ;
+- les catégories d'erreurs et l'observabilité ;
+- les exigences de tests et critères d'acceptation.
+
+Sont exclus de ce document :
+
+- les contrats détaillés du `ChangePlan`, du journal, du staging et du rollback, définis dans `change-plan-and-transaction-spec-v1.0.md` (B4) ;
+- les schémas de configuration et de manifeste, définis dans [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md) (D1) et [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) (D2) ;
+- les états et préconditions du couple configuration/manifeste, définis dans [`configuration-and-manifest-lifecycle.md`](configuration-and-manifest-lifecycle.md) (D3) ;
+- les contrats des ports `FileSystem`, `PackageManager`, `Logger`, définis dans `cli-internal-contracts-spec-v1.0.md` (B3) ;
+- les grammaires de commandes et options CLI, définies dans [`cli-specification-v1.0.md`](cli-specification-v1.0.md) ;
+- l'implémentation concrète du moteur dans Node.js ;
+- le contenu exact des templates du catalogue MVP (ceux-ci relèvent de l'implémentation).
+
+## 2. Références et principes
+
+Références normatives par priorité :
+
+1. [`cli-specification-v1.0.md`](cli-specification-v1.0.md) pour le comportement observable, les protections et les codes de sortie ;
+2. `change-plan-and-transaction-spec-v1.0.md` (B4) pour le staging, la revalidation, l'application et le rollback ;
+3. [`authblueprint-manifest-schema-v1.0.md`](authblueprint-manifest-schema-v1.0.md) (D2) pour les fichiers suivis, identifiants logiques et empreintes ;
+4. [`authblueprint-config-schema-v1.0.md`](authblueprint-config-schema-v1.0.md) (D1) pour les paramètres de projet et de génération ;
+5. [`configuration-and-manifest-lifecycle.md`](configuration-and-manifest-lifecycle.md) (D3) pour les états et préconditions ;
+6. [`architecture-conventions.md`](../architecture/architecture-conventions.md) pour les conventions du code généré ;
+7. [`compatibility.md`](../product/compatibility.md) pour la matrice de compatibilité ;
+8. [`cli-architecture-decisions-v1.0.md`](cli-architecture-decisions-v1.0.md) pour D12 et les couches ;
+9. le présent document pour le système de templates.
+
+Principes :
+
+- **Pas de logique métier :** les templates ne contiennent ni détection de projet, ni décision de compatibilité, ni règle de planification.
+- **Pas d'écriture directe :** un template ne modifie jamais directement le projet cible ; il produit uniquement un contenu destiné au staging transactionnel.
+- **Déterminisme strict :** pour un même template, contexte et configuration, le rendu produit toujours le même contenu exact.
+- **Variables validées :** toutes les variables sont validées avant le rendu ; aucune variable inconnue, manquante ou invalide ne peut être interpolée.
+- **Pas d'accès aux secrets :** les templates ne peuvent pas lire les fichiers `.env`, accéder aux variables d'environnement arbitraires ni interpoler de secrets.
+- **Identification stable :** chaque template et chaque fichier généré possède un identifiant logique stable indépendant du chemin physique.
+- **Versionnement SemVer :** les templates suivent le versionnement sémantique et déclarent leur compatibilité avec les versions du générateur et du manifeste.
+- **Intégration transactionnelle :** les contenus rendus sont préparés dans le staging B4 et appliqués par `ChangeExecutor` selon le cycle normatif.
+
+## 3. Périmètre et responsabilités
+
+### 3.1 Rôle du système de templates
+
+Le système de templates est responsable de :
+
+- fournir un catalogue de templates versionnés et identifiés ;
+- valider les métadonnées et les variables de rendu ;
+- générer les contenus de fichiers de façon déterministe ;
+- adapter les sorties aux variantes JavaScript/TypeScript, CommonJS/ESM et architectures Layered/Feature-based ;
+- fournir les identifiants logiques, chemins relatifs, empreintes et métadonnées nécessaires au `ChangePlan` et au manifeste.
+
+Le système de templates **ne doit pas** :
+
+- détecter l'environnement du projet (rôle de `ProjectAnalyzer` et des détecteurs) ;
+- décider de la compatibilité ou des versions de dépendances (rôle du planificateur et de la configuration) ;
+- créer, modifier ou supprimer directement des fichiers du projet cible (rôle de `ChangeExecutor`) ;
+- installer ou désinstaller des packages (rôle de `PackageManager` via `ChangeExecutor`) ;
+- journaliser les décisions métier (rôle de `Logger`) ;
+- contenir la logique de rollback, de sauvegarde ou de revalidation (rôle du moteur transactionnel B4).
+
+### 3.2 Frontières avec les autres composants
+
+| Composant | Responsabilité | Frontière avec le système de templates |
+|---|---|---|
+| `ProjectAnalyzer` | Détecte l'environnement, les conventions et l'état du projet | Fournit `ProjectContext` au planificateur ; les templates reçoivent uniquement les variables extraites et validées |
+| `ChangePlanner` | Construit le plan de changement et identifie les actions nécessaires | Invoque le système de templates pour obtenir les contenus rendus ; reçoit identifiants logiques, chemins, empreintes et métadonnées |
+| `ChangeExecutor` | Applique les changements de façon transactionnelle | Reçoit le plan contenant les contenus déjà rendus ; écrit dans le staging puis applique les mutations |
+| `ManifestRepository` | Lit et valide le manifeste ; prépare son contenu canonique | Les templates fournissent les métadonnées nécessaires au manifeste (identifiants, versions, empreintes) |
+| Configuration D1 | Fournit les paramètres de projet et de génération | Les templates reçoivent les paramètres validés via le contexte de rendu |
+| Manifeste D2 | Conserve l'état géré par AuthBlueprint | Les templates fournissent les identifiants logiques stables qui deviennent les `files[].id` du manifeste |
+| Moteur transactionnel B4 | Staging, revalidation, application, rollback | Les templates produisent les contenus exacts attendus ; B4 les prépare, les vérifie et les applique |
+
+### 3.3 Composants internes du système
+
+Le système de templates comprend au minimum :
+
+- **Catalogue de templates :** index des templates disponibles, métadonnées, versions et dépendances.
+- **Résolveur de templates :** identifie et charge les templates requis par une fonctionnalité.
+- **Validateur de contexte :** valide les variables de rendu avant invocation du moteur.
+- **Moteur de rendu :** interpole les variables dans les templates et produit les contenus finaux.
+- **Adaptateur de variantes :** sélectionne ou adapte les templates selon les variantes détectées.
+- **Générateur de métadonnées :** calcule les identifiants logiques, chemins relatifs, empreintes SHA-256 et références de templates.
+
+Ces composants sont internes au système ; leur implémentation concrète reste libre tant que le contrat externe est respecté.
+
+## 4. Catalogue et identification
+
+### 4.1 Structure logique du catalogue
+
+Le catalogue est l'inventaire de tous les templates disponibles dans une version donnée d'AuthBlueprint.
+
+Il contient :
+
+- les templates de fonctionnalités (par exemple `registration`, `email-verification`, `login`, `refresh`) ;
+- les templates du socle `core` nécessaires à l'initialisation et à l'intégration ;
+- les templates partagés entre plusieurs fonctionnalités ;
+- les templates de tests associés à chaque fonctionnalité.
+
+Le catalogue est **figé par version** : pour une version donnée de la CLI, le catalogue contient un ensemble stable de templates avec des versions fixes.
+
+### 4.2 Identifiant stable d'un template
+
+Chaque template possède un **identifiant logique stable** qui ne change jamais, indépendamment du chemin physique du template dans les ressources internes du générateur.
+
+Format : chaîne ASCII conforme à `^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$`, longueur maximale 128 caractères.
+
+Exemples :
+- `auth.routes`
+- `email-verification.controller`
+- `email-verification.service`
+- `email-verification.controller.test`
+- `core.app`
+- `core.error-handler`
+
+Règles :
+
+- l'identifiant commence par une lettre minuscule ;
+- il peut contenir des lettres minuscules, des chiffres, des points et des tirets ;
+- il ne contient ni espaces, ni slashes, ni caractères spéciaux ;
+- il est unique dans le catalogue ;
+- il reste stable d'une version à l'autre tant que le template conserve la même responsabilité logique.
+
+### 4.3 Version d'un template
+
+Chaque template possède une **version SemVer 2.0.0** exacte, sans préfixe `v` ni opérateur de plage.
+
+La version d'un template suit les règles :
+
+- **MAJOR** : rupture de contrat (changement de schéma de variables, suppression de variable obligatoire, modification incompatible du contenu généré) ;
+- **MINOR** : ajout compatible (nouvelle variable optionnelle, amélioration du contenu sans rupture, ajout de support de variante) ;
+- **PATCH** : correction de bug, amélioration de déterminisme, correction de typo sans impact de contrat.
+
+Règles de compatibilité :
+
+- un template version `1.0.0` peut être utilisé par la CLI v1.0.x ;
+- un template version `1.1.0` reste compatible avec la CLI v1.0.x si les nouvelles variables sont optionnelles ;
+- un template version `2.0.0` exige une CLI v2.x ou ultérieure et un schéma de manifeste compatible.
+
+Le catalogue de la CLI v1.0 contient exclusivement des templates version `1.0.0` pour garantir la cohérence de la baseline.
+
+### 4.4 Métadonnées obligatoires
+
+Chaque template du catalogue expose au minimum :
+
+| Métadonnée | Type | Description |
+|---|---|---|
+| `id` | string | Identifiant logique stable |
+| `version` | string | Version SemVer 2.0.0 exacte |
+| `kind` | string | `source`, `test` ou `config` |
+| `targetPath` | function | Fonction qui calcule le chemin relatif cible selon le contexte |
+| `requiredVariables` | string[] | Variables obligatoires attendues dans le contexte de rendu |
+| `optionalVariables` | string[] | Variables facultatives avec valeurs par défaut |
+| `compatibleWith` | object | Plages de compatibilité `{ cli, manifest }` |
+
+### 4.5 Métadonnées facultatives
+
+Les métadonnées suivantes sont facultatives et dépendent du template :
+
+| Métadonnée | Type | Description |
+|---|---|---|
+| `description` | string | Description courte de la responsabilité du template |
+| `featureId` | string | Identifiant de la fonctionnalité propriétaire, ou `null` pour `core` |
+| `dependsOn` | string[] | Identifiants de templates dont celui-ci dépend logiquement |
+| `sharedBy` | string[] | Identifiants de fonctionnalités qui partagent ce template |
+| `variants` | object | Déclaration des variantes prises en charge |
+
+### 4.6 Relations entre templates, composants et fonctionnalités
+
+- **Template → Fichier :** un template génère un seul fichier cible. Un fichier peut être le résultat de plusieurs templates appliqués successivement (intégration).
+- **Fonctionnalité → Templates :** une fonctionnalité référence un ensemble de templates nécessaires à sa génération (controllers, services, repositories, validators, tests, etc.).
+- **Template → Dépendances :** un template peut déclarer qu'il dépend logiquement d'autres templates (par exemple, un controller dépend du service correspondant).
+- **Fichier partagé :** un fichier généré peut être référencé par plusieurs fonctionnalités (par exemple, les routes principales, le middleware d'erreurs, le logger).
+
+### 4.7 Distinction template / fichier généré / composant logique
+
+- **Template :** ressource interne du générateur contenant le contenu source, les métadonnées et les règles de rendu.
+- **Fichier généré :** résultat du rendu d'un ou plusieurs templates, écrit dans le projet cible et suivi par le manifeste.
+- **Composant logique :** unité fonctionnelle du code généré (par exemple, `EmailVerificationController`), implémentée par un ou plusieurs fichiers.
+
+Un composant logique peut nécessiter plusieurs fichiers (source + test + configuration) ; chaque fichier provient d'un template dédié.
+
+### 4.8 Règles d'unicité et de résolution
+
+- Chaque `id` de template est unique dans le catalogue.
+- Chaque `targetPath` calculé pour un contexte donné est unique parmi les fichiers générés par une opération.
+- Si deux templates calculent le même `targetPath`, le planificateur détecte la collision et la signale comme conflit bloquant.
+- La résolution d'un template par `id` retourne exactement un template ou une erreur `TEMPLATE_NOT_FOUND`.
+- La résolution d'une fonctionnalité retourne l'ensemble des templates requis, triés selon leurs dépendances logiques.
+
+### 4.9 Comportement face à un identifiant inconnu ou ambigu
+
+| Cas | Comportement |
+|---|---|
+| Template `id` inconnu | Erreur `TEMPLATE_NOT_FOUND` ; le plan ne peut pas être construit |
+| Template `id` ambigu (implémentation défectueuse) | Erreur `TEMPLATE_RESOLUTION_AMBIGUOUS` ; arrêt immédiat |
+| Fonctionnalité inconnue | Détectée en amont par la validation des arguments CLI ; code de sortie `2` |
+| Template requis absent du catalogue | Erreur `TEMPLATE_MISSING_DEPENDENCY` ; le plan ne peut pas être construit |
+
+Aucune supposition, substitution ou génération partielle n'est autorisée.
+
+## 5. Versionnement et compatibilité
+
+### 5.1 Sémantique des versions de templates
+
+Chaque template suit SemVer 2.0.0 :
+
+- **MAJOR :** rupture de contrat (changement de signature de variables, suppression de variable obligatoire, modification incompatible du schéma de sortie).
+- **MINOR :** ajout compatible (nouvelle variable optionnelle, amélioration du contenu sans rupture, ajout de support de variante).
+- **PATCH :** correction (bug, typo, amélioration de déterminisme, clarification de code sans changement de comportement observable).
+
+Les templates d'une même fonctionnalité partagent généralement la même version majeure pour garantir leur cohérence.
+
+### 5.2 Compatibilité entre versions de templates et version du générateur
+
+Le catalogue de la CLI v1.0 contient exclusivement des templates version `1.0.0`.
+
+Règles de compatibilité :
+
+- un template `1.0.0` est compatible avec la CLI `1.0.x` et le manifeste `schemaVersion: "1.0"` ;
+- un template `1.1.0` reste compatible avec la CLI `1.0.x` si les nouvelles variables sont optionnelles et si le manifeste `1.0` peut représenter les métadonnées ;
+- un template `2.0.0` exige une CLI `2.x` et un schéma de manifeste `2.0` ou ultérieur.
+
+Le champ `compatibleWith` d'un template déclare :
+
+```js
+{
+  compatibleWith: {
+    cli: "^1.0.0",
+    manifest: "1.0"
+  }
+}
+```
+
+### 5.3 Compatibilité avec les versions de schéma du manifeste
+
+Le manifeste `schemaVersion: "1.0"` supporte les templates `1.0.x`.
+
+Les métadonnées nécessaires au manifeste sont :
+
+- `id` logique du fichier (dérivé de `template.id` et du contexte) ;
+- `path` relatif normalisé ;
+- `kind` (`source`, `test`, `config`) ;
+- `origin` (`created` ou `existing`) ;
+- `templates[]` : tableau de `{ id, version }` des templates ayant contribué ;
+- `generatedSha256` : empreinte SHA-256 du contenu rendu ;
+- `featureIds[]` : fonctionnalités qui requièrent ce fichier.
+
+Toute évolution de template incompatible avec le manifeste `1.0` exige une nouvelle version de `schemaVersion`.
+
+### 5.4 Détection des templates absents, obsolètes ou incompatibles
+
+| Cas | Détection | Conséquence |
+|---|---|---|
+| Template absent du catalogue | Résolution échoue | Erreur `TEMPLATE_NOT_FOUND` ; code de sortie `6` |
+| Template obsolète (version majeure incompatible) | Comparaison `compatibleWith.cli` | Erreur `TEMPLATE_VERSION_INCOMPATIBLE` ; code de sortie `6` |
+| Template incompatible avec le manifeste | Comparaison `compatibleWith.manifest` | Erreur `TEMPLATE_MANIFEST_INCOMPATIBLE` ; code de sortie `6` |
+| Dépendance de template manquante | Résolution des dépendances | Erreur `TEMPLATE_MISSING_DEPENDENCY` ; code de sortie `6` |
+
+### 5.5 Comportement lors d'une mise à jour
+
+La commande `update` examine les versions de templates enregistrées dans le manifeste et les compare aux versions disponibles dans le catalogue de la CLI courante.
+
+Règles :
+
+- si le manifeste indique `email-verification.controller` version `1.0.0` et que le catalogue contient `1.0.1`, la mise à jour PATCH est proposée ;
+- si le manifeste indique `1.0.0` et que le catalogue contient `1.1.0`, la mise à jour MINOR est proposée avec aperçu des changements ;
+- si le manifeste indique `1.0.0` et que le catalogue contient `2.0.0`, la mise à jour MAJOR est signalée comme rupture potentielle et nécessite confirmation explicite ;
+- un fichier modifié manuellement n'est jamais remplacé automatiquement, quelle que soit la version du template.
+
+### 5.6 Conservation de la traçabilité des versions réellement utilisées
+
+Le manifeste `files[].templates[]` conserve pour chaque fichier suivi :
+
+```json
+{
+  "id": "email-verification.controller",
+  "path": "src/modules/auth/controllers/email-verification.controller.js",
+  "kind": "source",
+  "origin": "created",
+  "templates": [
+    {
+      "id": "email-verification.controller",
+      "version": "1.0.0"
+    }
+  ],
+  "generatedSha256": "...",
+  "featureIds": ["email-verification"]
+}
+```
+
+Cette traçabilité permet :
+
+- de détecter les divergences de versions entre manifeste et catalogue ;
+- de calculer les mises à jour disponibles ;
+- de vérifier la compatibilité des fichiers générés avec la CLI courante ;
+- de diagnostiquer les incohérences (`doctor`).
+
+### 5.7 Relation avec la commande `update`
+
+`update` suit le workflow :
+
+1. lit le manifeste et extrait les versions de templates utilisées ;
+2. compare avec le catalogue de la CLI courante ;
+3. identifie les fichiers pouvant être mis à jour ;
+4. détecte les modifications manuelles via les empreintes ;
+5. présente un aperçu des changements (versions, contenus différents) ;
+6. demande confirmation ;
+7. applique uniquement les mises à jour autorisées selon les règles de protection de fichiers (§8 de CLI specification).
+
+Un fichier dont `generatedSha256` ne correspond pas à l'empreinte actuelle est protégé et ne peut être remplacé sans confirmation explicite.
+
+## 6. Variables et contexte de rendu
+
+### 6.1 Structure du contexte de rendu
+
+Le contexte de rendu est un objet JavaScript structuré et validé fourni au moteur de templates.
+
+Structure :
+
+```js
+/**
+ * @typedef {Object} RenderContext
+ * @property {ProjectInfo} project
+ * @property {ConfigInfo} config
+ * @property {FeatureInfo} feature
+ * @property {ArchitectureInfo} architecture
+ * @property {DependenciesInfo} dependencies
+ * @property {ManifestInfo} manifest
+ * @property {EnvironmentInfo} environment
+ */
+```
+
+Chaque sous-objet regroupe des variables cohérentes et validées.
+
+### 6.2 Sources de données autorisées
+
+Les variables du contexte de rendu proviennent exclusivement de :
+
+| Source | Données extraites | Validation |
+|---|---|---|
+| `ProjectContext` | Racine, gestionnaire, runtime, langage, système de modules, architecture | Validé par `ProjectContextValidator` |
+| Configuration D1 | Paramètres de projet, chemins personnalisés, préfixes, conventions | Validé par le schéma D1 |
+| Manifeste D2 | Fonctionnalités installées, fichiers suivis, packages gérés | Validé par le schéma D2 |
+| Paramètres d'opération | Identifiant de fonctionnalité, mode d'opération | Validés par le planificateur |
+| Catalogue de templates | Métadonnées de templates, dépendances, versions | Validées par le catalogue |
+
+**Interdictions strictes :**
+
+- aucun accès direct à `process.env` ;
+- aucune lecture arbitraire de fichiers du projet ;
+- aucune invocation de commandes système ;
+- aucune résolution réseau ;
+- aucune interpolation de secrets, tokens, mots de passe ou valeurs `.env`.
+
+### 6.3 Variables obligatoires et facultatives
+
+Chaque template déclare ses variables obligatoires et facultatives.
+
+Exemple pour `email-verification.controller` :
+
+```js
+{
+  id: 'email-verification.controller',
+  version: '1.0.0',
+  kind: 'source',
+  requiredVariables: [
+    'project.language',
+    'project.moduleSystem',
+    'architecture.style',
+    'architecture.paths.controllers',
+    'config.api.prefix'
+  ],
+  optionalVariables: [
+    'config.api.version',
+    'feature.customName'
+  ]
+}
+```
+
+### 6.4 Types, contraintes, valeurs par défaut et nullabilité
+
+Chaque variable possède :
+
+- un **type** : `string`, `boolean`, `number`, `object`, `array` ;
+- des **contraintes** : énumération, format, plage, longueur ;
+- une **valeur par défaut** si la variable est facultative ;
+- une **nullabilité** : certaines variables peuvent valoir `null` explicitement.
+
+Exemples de contraintes :
+
+| Variable | Type | Contraintes | Valeur par défaut |
+|---|---|---|---|
+| `project.language` | string | `'javascript'` ou `'typescript'` | — (obligatoire) |
+| `project.moduleSystem` | string | `'commonjs'` ou `'esm'` | — (obligatoire) |
+| `architecture.style` | string | `'layered'` ou `'feature-based'` | — (obligatoire) |
+| `config.api.version` | string | `^v[0-9]+$` | `'v1'` |
+| `config.api.prefix` | string | chemin relatif valide | `'/api/v1/auth'` |
+| `feature.customName` | string ou null | nom valide ou `null` | `null` |
+
+### 6.5 Validation avant rendu
+
+Avant d'invoquer le moteur de rendu, le validateur de contexte vérifie :
+
+1. toutes les variables obligatoires sont présentes ;
+2. les types correspondent aux déclarations ;
+3. les contraintes sont respectées (énumérations, formats, plages) ;
+4. les valeurs par défaut sont appliquées aux variables facultatives absentes ;
+5. les références croisées sont cohérentes (par exemple, `architecture.paths.controllers` existe) ;
+6. aucune variable inconnue n'est présente (sauf si explicitement autorisée pour extensibilité future).
+
+Une validation échouée lève une erreur `TEMPLATE_CONTEXT_INVALID` avec le détail de la violation (chemin de variable, contrainte, valeur reçue).
+
+### 6.6 Variables inconnues, manquantes ou invalides
+
+| Cas | Comportement |
+|---|---|
+| Variable obligatoire manquante | Erreur `TEMPLATE_VARIABLE_MISSING` ; code de sortie `6` |
+| Variable de type invalide | Erreur `TEMPLATE_VARIABLE_TYPE_INVALID` ; code de sortie `6` |
+| Variable hors contraintes | Erreur `TEMPLATE_VARIABLE_CONSTRAINT_VIOLATED` ; code de sortie `6` |
+| Variable inconnue non déclarée | Avertissement si extensibilité activée, sinon erreur `TEMPLATE_VARIABLE_UNKNOWN` |
+
+Aucune supposition, conversion implicite dangereuse ou valeur inventée n'est autorisée.
+
+### 6.7 Séparation entre données de configuration, ProjectContext, métadonnées et valeurs calculées
+
+Le contexte de rendu sépare clairement :
+
+- **`project`** : provient de `ProjectContext` (détecté par les analyseurs) ;
+- **`config`** : provient de `authblueprint.config.json` (configuré par l'utilisateur) ;
+- **`feature`** : paramètres de l'opération courante (fournis par le planificateur) ;
+- **`architecture`** : conventions et chemins (hybride entre détection et configuration) ;
+- **`dependencies`** : versions de packages (provient du catalogue et de la configuration) ;
+- **`manifest`** : état géré (provient du manifeste D2) ;
+- **`environment`** : métadonnées de génération (CLI version, schéma version, timestamp UTC).
+
+Chaque source est validée indépendamment avant assemblage du contexte final.
+
+### 6.8 Interdiction d'accès arbitraire aux variables d'environnement, secrets et fichiers sensibles
+
+Les templates **ne peuvent pas** :
+
+- lire `process.env` ;
+- invoquer `fs.readFile` ou équivalent ;
+- exécuter de commandes système ;
+- interpoler des valeurs provenant de `.env`, `.env.*`, `authblueprint.config.json` (secrets), tokens, mots de passe ou chaînes de connexion.
+
+Les secrets nécessaires au code généré (par exemple, `JWT_ACCESS_SECRET`) sont déclarés dans le fichier `.env` du projet cible par le moteur de configuration, **jamais interpolés dans les templates**.
+
+Les templates peuvent référencer les **noms** de variables d'environnement (par exemple, `process.env.JWT_ACCESS_SECRET`), mais jamais leurs **valeurs réelles**.
+
+## 7. Mécanisme de rendu
+
+### 7.1 Moteur de rendu retenu
+
+**Décision À VALIDER** : le moteur de rendu proposé est **Handlebars** (ou alternative équivalente : Nunjucks, Mustache, EJS).
+
+**Problème à résoudre :**
+
+Choisir un moteur de templates capable de :
+- interpoler des variables ;
+- gérer des conditions simples ;
+- supporter des répétitions (boucles) ;
+- permettre l'échappement sûr ;
+- garantir le déterminisme ;
+- être largement adopté, maintenu et documenté.
+
+**Alternatives pertinentes :**
+
+| Moteur | Avantages | Inconvénients |
+|---|---|---|
+| **Handlebars** | Logicless, sûr par défaut, extensions possibles, widely adopted | Nécessite des helpers pour logique complexe |
+| **Nunjucks** | Riche, filters puissants, héritage de templates | Plus permissif, peut autoriser code arbitraire si mal configuré |
+| **Mustache** | Très simple, strictement logicless | Limité pour des conditions ou répétitions avancées |
+| **EJS** | JavaScript natif, très flexible | Autorise code arbitraire, moins sûr par défaut |
+| **Template literals ES6** | Natif, aucune dépendance | Pas de validation, pas de sécurité, pas de logique déclarative |
+
+**Recommandation argumentée :**
+
+Handlebars est recommandé pour :
+- sa simplicité et son caractère logicless (séparation stricte logique/présentation) ;
+- son adoption large et sa maintenance active ;
+- sa sécurité par défaut (échappement HTML automatique, désactivable pour code source) ;
+- sa compatibilité avec des helpers personnalisés pour conditions métier ;
+- son déterminisme strict.
+
+Nunjucks est une alternative viable si des filtres avancés sont nécessaires, à condition de désactiver l'exécution de code arbitraire.
+
+**Conséquences sur les autres contrats :**
+
+- les templates doivent être écrits en syntaxe Handlebars (ou Nunjucks) ;
+- les helpers personnalisés doivent être déterministes, sans effet de bord et sans accès aux secrets ;
+- le moteur doit être configuré en mode strict (pas d'évaluation de code arbitraire) ;
+- la validation du contexte reste obligatoire avant rendu.
+
+**Statut : À VALIDER**
+
+### 7.2 Syntaxe et règles d'interpolation (Handlebars)
+
+Syntaxe de base :
+
+```handlebars
+// Interpolation simple
+{{project.language}}
+
+// Condition
+{{#if config.api.version}}
+const version = '{{config.api.version}}';
+{{else}}
+const version = 'v1';
+{{/if}}
+
+// Répétition
+{{#each dependencies.packages}}
+const {{this.name}} = require('{{this.name}}');
+{{/each}}
+
+// Helper personnalisé
+{{pathJoin architecture.paths.controllers feature.name}}
+```
+
+Règles :
+
+- les variables sont référencées par leur chemin dans le contexte (`project.language`, `config.api.prefix`) ;
+- les conditions utilisent `{{#if}}`, `{{else}}`, `{{/if}}` ;
+- les répétitions utilisent `{{#each}}`, `{{/each}}` avec accès à `{{this}}` ou `{{@index}}` ;
+- les helpers personnalisés sont invoqués par `{{helperName arg1 arg2}}` ;
+- l'échappement est désactivé par défaut pour les templates de code source (sortie brute) ;
+- les commentaires Handlebars `{{! comment }}` ne sont pas inclus dans la sortie.
+
+### 7.3 Échappement et prévention des injections
+
+Les templates génèrent du **code source**, pas du HTML. L'échappement HTML d'Handlebars est **désactivé** par défaut.
+
+Règles de sécurité :
+
+- les valeurs interpolées proviennent exclusivement du contexte validé ;
+- aucune interpolation de chaîne non contrôlée provenant d'une entrée utilisateur arbitraire ;
+- les chemins de fichiers sont normalisés et validés avant interpolation ;
+- les noms de variables, fonctions et identifiants respectent les conventions JavaScript/TypeScript et sont validés par le contexte ;
+- les helpers personnalisés ne permettent jamais l'injection de code arbitraire.
+
+Prévention des injections :
+
+- **Injection de code :** les variables sont validées avant rendu ; aucune `eval`, `Function()` ou équivalent n'est autorisé dans les helpers.
+- **Path traversal :** les chemins sont normalisés et validés par le planificateur avant d'être fournis au contexte.
+- **SQL injection :** non applicable (les templates ne génèrent pas de requêtes SQL directes ; Prisma et les query builders sont utilisés).
+- **Command injection :** les templates ne génèrent pas de commandes shell ; `ProcessRunner` et `PackageManager` utilisent des APIs sans shell.
+
+### 7.4 Gestion des conditions, répétitions, fragments et composants partagés
+
+**Conditions :**
+
+```handlebars
+{{#if project.language === 'typescript'}}
+import { Request, Response } from 'express';
+{{else}}
+/** @typedef {import('express').Request} Request */
+/** @typedef {import('express').Response} Response */
+{{/if}}
+```
+
+**Répétitions :**
+
+```handlebars
+{{#each dependencies.packages}}
+const {{this.name}} = require('{{this.name}}');
+{{/each}}
+```
+
+**Fragments (partials) :**
+
+Les fragments sont des sous-templates réutilisables :
+
+```handlebars
+{{> jsdoc-header}}
+
+function verifyEmail(req, res) {
+  // ...
+}
+```
+
+Le partial `jsdoc-header` est défini séparément et inclus via `{{> partialName}}`.
+
+**Composants partagés :**
+
+Les composants partagés entre fonctionnalités (par exemple, `auth.routes`, `error-handler.middleware`) utilisent des templates dédiés identifiés par `sharedBy: ['registration', 'login', 'email-verification']`.
+
+### 7.5 Encodage et normalisation des contenus
+
+- **Encodage :** UTF-8 sans BOM.
+- **Fins de ligne :** LF (`\n`) par défaut. Les templates ne génèrent pas de CRLF (`\r\n`).
+- **Indentation :** espaces ou tabulations selon la convention détectée dans `ProjectContext.conventions.indentation` (par défaut : 2 espaces).
+- **Trailing newline :** présent par défaut (la plupart des linters l'exigent).
+- **Espaces en fin de ligne :** supprimés par défaut.
+
+La normalisation est appliquée **après** le rendu pour garantir la cohérence avec les conventions du projet.
+
+### 7.6 Déterminisme du rendu
+
+Le rendu est **strictement déterministe** : pour un même template, contexte et configuration, le contenu généré est toujours identique bit à bit.
+
+Garanties :
+
+- aucune source d'aléatoire (`Math.random`, `crypto.randomBytes`, timestamps) ;
+- les tableaux sont triés selon un ordre stable avant interpolation ;
+- les objets sont sérialisés avec un ordre de clés stable ;
+- les helpers personnalisés sont déterministes et sans effet de bord ;
+- le moteur de rendu n'introduit aucune variabilité (par exemple, ordre d'évaluation asynchrone).
+
+**Exception :** les identifiants générés (UUIDs, secrets) ne proviennent **jamais** des templates. Ils sont générés par la configuration initiale et écrits dans `.env` par le moteur de configuration, **en dehors du système de templates**.
+
+### 7.7 Comportement face aux variables inutilisées, références inconnues ou erreurs de syntaxe
+
+| Cas | Comportement |
+|---|---|
+| Variable déclarée mais non utilisée dans le template | Toléré ; aucune erreur |
+| Référence à une variable absente du contexte | Erreur `TEMPLATE_VARIABLE_UNDEFINED` ; rendu avorté |
+| Erreur de syntaxe Handlebars | Erreur `TEMPLATE_SYNTAX_ERROR` ; rendu aborté |
+| Helper inconnu | Erreur `TEMPLATE_HELPER_UNKNOWN` ; rendu aborté |
+| Erreur d'exécution dans un helper | Erreur `TEMPLATE_HELPER_EXECUTION_FAILED` ; rendu aborté |
+
+Aucune sortie partielle ou corrompue n'est produite en cas d'erreur.
+
+## 8. Variantes de génération
+
+Les templates prennent en charge les variantes validées par [`compatibility.md`](../product/compatibility.md) et [`architecture-conventions.md`](../architecture/architecture-conventions.md).
+
+### 8.1 JavaScript et TypeScript
+
+Les templates adaptent leur sortie selon `project.language` :
+
+| Élément | JavaScript | TypeScript |
+|---|---|---|
+| Imports | `const express = require('express');` | `import express from 'express';` (selon système de modules) |
+| Types | JSDoc `/** @typedef {import('express').Request} Request */` | Types natifs `req: Request` |
+| Extensions | `.js` | `.ts` |
+| Configuration | Pas de `tsconfig.json` | Génération ou mise à jour de `tsconfig.json` |
+
+### 8.2 CommonJS et ESM
+
+Les templates adaptent leur sortie selon `project.moduleSystem` :
+
+| Élément | CommonJS | ESM |
+|---|---|---|
+| Imports | `const express = require('express');` | `import express from 'express';` |
+| Exports | `module.exports = { ... };` | `export { ... };` ou `export default ...;` |
+| Extensions | `.js` (ou `.cjs` explicite si `package.json` a `"type": "module"`) | `.mjs` ou `.js` si `package.json` a `"type": "module"` |
+| Chargement dynamique | `require()` | `await import()` |
+
+**Note :** la dépendance `jose` est ESM-first. Les templates CommonJS utilisent `await import('jose')` si nécessaire.
+
+### 8.3 Architecture Layered et Feature-based
+
+Les templates adaptent les chemins selon `architecture.style` :
+
+**Layered :**
+
+```text
+src/
+  controllers/
+    email-verification.controller.js
+  services/
+    email-verification.service.js
+  repositories/
+    email-verification.repository.js
+```
+
+**Feature-based :**
+
+```text
+src/
+  modules/
+    auth/
+      controllers/
+        email-verification.controller.js
+      services/
+        email-verification.service.js
+      repositories/
+        email-verification.repository.js
+```
+
+Les chemins sont calculés par la fonction `targetPath` du template selon le contexte.
+
+### 8.4 Conventions de nommage et chemins personnalisables
+
+Les conventions suivent [`architecture-conventions.md`](../architecture/architecture-conventions.md) §6 :
+
+- **Format de fichier :** `nomFonctionnel.nomCouche.ext`
+- **Dossiers :** pluriels (`controllers/`, `services/`)
+- **Suffixe de couche :** singulier (`.controller.js`, `.service.js`)
+
+Les chemins sont personnalisables via `config.paths.*` dans D1 :
+
+```json
+{
+  "paths": {
+    "controllers": "src/controllers",
+    "services": "src/services",
+    "tests": "tests"
+  }
+}
+```
+
+Les templates utilisent `architecture.paths.controllers`, `architecture.paths.services`, etc., fournis par le contexte validé.
+
+### 8.5 Configuration et conventions du projet cible
+
+Les templates respectent les conventions détectées :
+
+- indentation (espaces ou tabulations, taille) ;
+- quote style (`'` ou `"`) ;
+- trailing comma (activé ou désactivé) ;
+- trailing newline (présent ou absent) ;
+- line endings (LF par défaut, CRLF si détecté et explicitement configuré).
+
+Ces conventions sont fournies par `ProjectContext.conventions` et appliquées lors de la normalisation post-rendu.
+
+### 8.6 Cohérence avec `architecture-conventions.md` et `compatibility.md`
+
+Les variantes générées doivent respecter :
+
+- les responsabilités des couches (§4 de `architecture-conventions.md`) ;
+- les interdictions de branches métier dans les services (§4) ;
+- les graphes de dépendances acycliques (§5) ;
+- les conventions de nommage (§6) ;
+- les enveloppes JSON de succès et d'erreur (§9, §10) ;
+- les versions de runtime, gestionnaires et dépendances (§1 à §5 de `compatibility.md`).
+
+Toute divergence constitue un bug de template.
+
+## 9. Fichiers générés et chemins
+
+### 9.1 Identification logique des fichiers produits
+
+Chaque fichier généré possède un **identifiant logique stable** dérivé de l'identifiant du template et du contexte.
+
+Format : chaîne ASCII conforme à `^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$`, longueur maximale 128 caractères.
+
+Exemples :
+- `email-verification.controller`
+- `email-verification.service`
+- `email-verification.controller.test`
+- `auth.routes`
+- `app.entry`
+
+Règles :
+
+- l'identifiant logique reste stable même si le chemin physique change (par exemple, refactoring de `src/controllers/` vers `src/modules/auth/controllers/`) ;
+- il est unique parmi tous les fichiers suivis par le manifeste ;
+- il devient le `files[].id` du manifeste D2 ;
+- il permet de retrouver un fichier suivi indépendamment de sa localisation physique.
+
+### 9.2 Résolution des chemins physiques
+
+Le chemin physique est calculé par la fonction `targetPath` du template :
+
+```js
+{
+  id: 'email-verification.controller',
+  targetPath: (context) => {
+    const { architecture, feature } = context;
+    if (architecture.style === 'layered') {
+      return `${architecture.paths.controllers}/${feature.name}.controller.${architecture.extension}`;
+    } else { // feature-based
+      return `${architecture.paths.modules}/auth/controllers/${feature.name}.controller.${architecture.extension}`;
+    }
+  }
+}
+```
+
+Le chemin retourné est :
+
+- **relatif** à la racine du projet (`ProjectContext.project.rootPath`) ;
+- **normalisé** : séparateur POSIX `/`, sans slash initial ni final, sans segment vide, `.` ou `..` ;
+- **unique** parmi les fichiers générés par l'opération courante ;
+- **validé** avant d'être inscrit dans le plan.
+
+### 9.3 Règles de construction et validation des chemins
+
+Règles de construction :
+
+- les chemins sont construits à partir de variables validées du contexte ;
+- les chemins ne contiennent ni caractères de contrôle, ni caractères interdits par les systèmes de fichiers courants (`\0`, `<`, `>`, `:`, `"`, `|`, `?`, `*` sur Windows) ;
+- les segments ne commencent ni ne finissent par un point (sauf extension) ;
+- les noms respectent les conventions du projet (casse, séparateurs).
+
+Règles de validation (effectuées par le planificateur) :
+
+- le chemin reste sous la racine du projet (pas de `..` permettant de sortir) ;
+- le chemin ne cible pas les répertoires interdits : `.git/`, `node_modules/`, `.authblueprint/` ;
+- le chemin ne cible pas les fichiers réservés : `authblueprint.manifest.json`, `authblueprint.config.json`, `.env`, `.env.*`, `package.json`, lockfiles ;
+- le chemin n'entre pas en collision avec un autre fichier généré par la même opération ;
+- le chemin ne traverse pas de lien symbolique.
+
+Une validation échouée lève `TEMPLATE_PATH_INVALID` ou `TEMPLATE_PATH_COLLISION`.
+
+### 9.4 Prévention des traversées de répertoires (path traversal)
+
+Les chemins sont normalisés et validés **avant** toute écriture.
+
+Protections :
+
+- les segments `..` sont interdits ;
+- les chemins absolus sont refusés ;
+- les liens symboliques ne sont jamais suivis pour les mutations ;
+- les chemins calculés sont comparés avec la racine du projet : un chemin résolu hors racine est refusé.
+
+Exemple de chemin refusé :
+
+```text
+src/../../../etc/passwd
+```
+
+Normalisation : `etc/passwd` (hors racine) → Erreur `TEMPLATE_PATH_INVALID`.
+
+### 9.5 Protection des chemins réservés
+
+Les chemins suivants sont réservés et ne peuvent jamais être ciblés par un template :
+
+- `.git/` et tout sous-chemin ;
+- `node_modules/` et tout sous-chemin ;
+- `.authblueprint/` et tout sous-chemin ;
+- `authblueprint.manifest.json` ;
+- `authblueprint.config.json` ;
+- `.env`, `.env.local`, `.env.*` ;
+- `package.json` ;
+- `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`.
+
+Les fichiers `authblueprint.config.json` et `authblueprint.manifest.json` sont gérés par des actions dédiées du plan (D1/D2), **pas par des templates de fichiers générés**.
+
+### 9.6 Gestion des collisions de chemins
+
+Une collision survient lorsque deux templates calculent le même `targetPath` pour un contexte donné.
+
+Détection :
+
+- le planificateur collecte tous les `targetPath` calculés ;
+- il détecte les doublons ;
+- il signale une collision comme conflit bloquant.
+
+Résolution :
+
+- soit l'utilisateur modifie la configuration pour personnaliser les chemins ;
+- soit les templates sont corrigés pour éviter la collision ;
+- aucune écriture partielle n'est autorisée.
+
+Codes d'erreur :
+
+- `TEMPLATE_PATH_COLLISION` : deux templates ciblent le même chemin.
+- `TEMPLATE_PATH_AMBIGUOUS` : un chemin est ambigu (par exemple, casse différente sur un système insensible à la casse).
+
+### 9.7 Relation entre identifiant logique, chemin physique, template source et manifeste
+
+| Élément | Rôle | Stabilité |
+|---|---|---|
+| Identifiant logique (`files[].id`) | Identifie un fichier suivi indépendamment de son chemin | Stable ; ne change jamais sauf refactoring majeur |
+| Chemin physique (`files[].path`) | Localise le fichier dans le projet | Peut changer (refactoring, personnalisation) |
+| Template source (`files[].templates[]`) | Identifie les templates ayant contribué au contenu | Stable tant que le fichier provient des mêmes templates |
+| Empreinte (`files[].generatedSha256`) | Détecte les modifications manuelles | Change à chaque génération |
+
+Le manifeste conserve ces quatre métadonnées pour permettre :
+
+- la détection de fichiers déplacés (identifiant logique stable) ;
+- la détection de modifications manuelles (empreinte) ;
+- la traçabilité des versions de templates (templates source) ;
+- la résolution des chemins personnalisés (chemin physique).
+
+### 9.8 Gestion des fichiers partagés entre plusieurs fonctionnalités
+
+Un fichier partagé est référencé par plusieurs fonctionnalités dans `files[].featureIds[]`.
+
+Règles :
+
+- un fichier partagé ne peut être supprimé que si plus aucune fonctionnalité installée ne le référence ;
+- lors d'un `remove`, le planificateur vérifie `featureIds[]` et conserve le fichier si d'autres fonctionnalités le requièrent encore ;
+- un fichier partagé modifié manuellement est protégé comme tout autre fichier suivi.
+
+Exemple :
+
+```json
+{
+  "id": "auth.routes",
+  "path": "src/modules/auth/routes/auth.routes.js",
+  "kind": "source",
+  "origin": "created",
+  "templates": [{"id": "auth.routes", "version": "1.0.0"}],
+  "generatedSha256": "...",
+  "featureIds": ["registration", "login", "email-verification", "refresh"]
+}
+```
+
+Lors du retrait de `email-verification`, `auth.routes` reste suivi et conserve `featureIds: ["registration", "login", "refresh"]`.
+
+## 10. Déterminisme et intégrité
+
+### 10.1 Garanties de reproductibilité
+
+Le système de templates garantit qu'un même template, contexte et configuration produisent **toujours** le même contenu exact, bit à bit.
+
+Garanties :
+
+- **Ordre stable des opérations :** les templates sont rendus dans un ordre déterministe (trié par identifiant logique).
+- **Absence de dépendance à l'ordre d'exécution asynchrone :** le rendu est synchrone ou les promesses sont résolues dans un ordre stable.
+- **Normalisation des contenus :** fins de ligne, indentation, trailing newline, espaces en fin de ligne appliqués de façon cohérente.
+- **Pas de métadonnées non déterministes :** aucun timestamp, UUID ou valeur aléatoire dans le contenu généré.
+- **Helpers déterministes :** les helpers personnalisés sont purs, sans effet de bord, sans accès à l'horloge ou au hasard.
+
+### 10.2 Normalisation des contenus
+
+Après le rendu Handlebars, chaque contenu passe par une phase de normalisation :
+
+1. **Fins de ligne :** conversion en LF (`\n`) sauf si CRLF est explicitement configuré.
+2. **Indentation :** application de l'indentation détectée (espaces ou tabulations, taille).
+3. **Trailing newline :** ajout d'un retour à la ligne final si absent et requis par convention.
+4. **Espaces en fin de ligne :** suppression.
+5. **Quote style :** unification selon la convention détectée (`'` ou `"`).
+6. **Trailing commas :** application de la règle détectée.
+
+Cette normalisation garantit que le contenu généré respecte les conventions du projet et reste déterministe.
+
+### 10.3 Gestion des métadonnées non déterministes
+
+Les métadonnées non déterministes (timestamps, UUIDs, secrets) **ne doivent jamais** être générées par les templates.
+
+Règles :
+
+- **Timestamps :** aucun `Date.now()`, `new Date()` ou équivalent dans les templates ou helpers.
+- **UUIDs :** aucun `crypto.randomUUID()` ou équivalent dans les templates.
+- **Secrets :** les secrets (JWT secrets, OTP hash secret) sont générés par le moteur de configuration lors de `init` et écrits dans `.env`, **jamais dans les templates**.
+
+Les templates peuvent référencer les **noms** de variables d'environnement, pas leurs valeurs :
+
+```js
+// Correct :
+const jwtSecret = process.env.JWT_ACCESS_SECRET;
+
+// Incorrect :
+const jwtSecret = '{{secrets.JWT_ACCESS_SECRET}}'; // Interdit
+```
+
+### 10.4 Empreintes des contenus rendus
+
+Chaque contenu rendu est suivi par son **empreinte SHA-256**.
+
+Calcul :
+
+- l'empreinte est calculée sur les octets exacts du contenu après normalisation ;
+- elle est calculée avant écriture dans le staging ;
+- elle est vérifiée après écriture (l'empreinte du fichier écrit doit correspondre) ;
+- elle est inscrite dans le plan (`PlannedFileAction.targetSha256`) et le manifeste (`files[].generatedSha256`).
+
+Rôle :
+
+- détecte les modifications manuelles (empreinte actuelle ≠ empreinte attendue) ;
+- garantit l'intégrité du staging (empreinte du fichier staged = empreinte calculée) ;
+- permet la revalidation avant application (empreinte actuelle = empreinte attendue du plan).
+
+### 10.5 Distinction entre identité du template et empreinte du fichier produit
+
+| Élément | Identifie | Stabilité |
+|---|---|---|
+| Identifiant de template (`template.id`) | La ressource template dans le catalogue | Stable |
+| Version de template (`template.version`) | La version du template | Incrémente selon SemVer |
+| Identifiant logique de fichier (`files[].id`) | Le fichier suivi dans le manifeste | Stable |
+| Empreinte de fichier (`files[].generatedSha256`) | Le contenu exact du fichier | Change à chaque génération |
+
+Deux fichiers générés par des templates différents peuvent avoir la même empreinte (contenu identique), mais leurs identifiants logiques et leurs templates source diffèrent.
+
+### 10.6 Alignement avec les contrats du manifeste et du ChangePlan
+
+Le système de templates fournit au `ChangePlan` :
+
+- `actionId` : identifiant unique de l'action dans le plan ;
+- `type` : `create`, `replace`, `delete` ou `keep` ;
+- `path` : chemin relatif normalisé ;
+- `kind` : `source`, `test` ou `config` ;
+- `content` : contenu UTF-8 exact rendu (ou `null` pour `delete`/`keep`) ;
+- `templates` : tableau de `{ id, version }` des templates ayant contribué ;
+- `expectedCurrentSha256` : empreinte de l'état actuel attendu (ou `null` pour `create`) ;
+- `targetSha256` : empreinte du contenu cible (ou `null` pour `delete`/`keep`) ;
+- `reasonCode` : code stable expliquant l'action.
+
+Ces métadonnées sont ensuite transmises au manifeste par `ChangePlanner` selon le schéma D2.
+
+## 11. Validation et sécurité
+
+### 11.1 Validation des métadonnées du catalogue
+
+Avant toute utilisation, le catalogue est validé :
+
+- chaque `id` de template est unique et respecte le format requis ;
+- chaque `version` est une version SemVer 2.0.0 exacte ;
+- chaque `kind` vaut `source`, `test` ou `config` ;
+- chaque `targetPath` est une fonction retournant un chemin valide ;
+- chaque `requiredVariables` et `optionalVariables` est un tableau de chaînes non vides ;
+- chaque `compatibleWith` déclare des plages valides.
+
+Une validation échouée lève `TEMPLATE_CATALOG_INVALID` et empêche le démarrage de la CLI.
+
+### 11.2 Validation des variables et du contexte
+
+Le validateur de contexte vérifie, **avant** chaque rendu :
+
+- toutes les variables obligatoires sont présentes ;
+- les types correspondent aux déclarations ;
+- les contraintes sont respectées ;
+- les valeurs par défaut sont appliquées ;
+- aucune variable sensible (secrets, tokens) n'est présente.
+
+Une validation échouée lève `TEMPLATE_CONTEXT_INVALID` avec le détail de la violation.
+
+### 11.3 Validation des chemins et sorties
+
+Le planificateur valide chaque `targetPath` calculé :
+
+- le chemin est relatif, normalisé et sous la racine du projet ;
+- le chemin ne traverse pas de lien symbolique ;
+- le chemin ne cible pas les répertoires ou fichiers réservés ;
+- le chemin ne présente pas de collision avec un autre fichier de l'opération.
+
+Une validation échouée lève `TEMPLATE_PATH_INVALID` ou `TEMPLATE_PATH_COLLISION`.
+
+### 11.4 Interdiction d'exécution arbitraire de code provenant des templates
+
+Les templates sont des **ressources internes du générateur**, jamais fournis par l'utilisateur ni téléchargés depuis un registre externe.
+
+Protections :
+
+- les templates sont lus depuis le système de fichiers local du package CLI ;
+- aucun template ne peut être fourni dynamiquement par l'utilisateur via une option CLI ;
+- les helpers Handlebars sont déclarés statiquement dans le code du générateur ;
+- aucun helper ne peut exécuter de code arbitraire fourni par le contexte de rendu.
+
+### 11.5 Protection contre l'accès aux secrets
+
+Les templates **ne peuvent jamais** :
+
+- lire les fichiers `.env`, `.env.*` ;
+- accéder à `process.env` directement ;
+- interpoler des valeurs provenant de `authblueprint.config.json` marquées comme sensibles (clés commençant par `secret`, `password`, `token`, `key`, `auth`) ;
+- accéder aux variables d'environnement arbitraires via un helper.
+
+Les secrets nécessaires au code généré sont **référencés par nom**, jamais interpolés :
+
+```js
+// Correct :
+const secret = process.env.JWT_ACCESS_SECRET;
+
+// Incorrect :
+const secret = '{{config.secrets.JWT_ACCESS_SECRET}}'; // Interdit
+```
+
+### 11.6 Protection contre les injections et écritures hors du répertoire cible
+
+**Injection de code :**
+
+- les variables sont validées avant rendu ;
+- les helpers ne permettent pas l'évaluation de code arbitraire ;
+- aucun `eval`, `Function()`, `new Function()` ou équivalent dans les helpers.
+
+**Path traversal :**
+
+- les chemins sont normalisés et validés avant écriture ;
+- les segments `..` sont interdits ;
+- les chemins absolus sont refusés ;
+- les liens symboliques ne sont jamais suivis pour les mutations.
+
+**Écriture hors du répertoire cible :**
+
+- tous les chemins sont relatifs à `ProjectContext.project.rootPath` ;
+- les chemins calculés sont vérifiés avant staging ;
+- le moteur transactionnel B4 garantit que seuls les chemins autorisés sont écrits.
+
+### 11.7 Limites de taille et de ressources
+
+**Taille des templates :**
+
+- un template ne doit pas excéder 1 MiB de contenu source (limite arbitraire pour détecter les templates anormalement volumineux).
+
+**Taille des contenus générés :**
+
+- un fichier généré ne doit pas excéder 10 MiB (limite arbitraire pour détecter les générations anormales).
+
+**Nombre de templates par fonctionnalité :**
+
+- une fonctionnalité ne doit pas déclarer plus de 100 templates (limite arbitraire pour détecter une configuration défectueuse).
+
+Ces limites sont des garde-fous contre les bugs ; elles ne constituent pas des limites fonctionnelles strictes et peuvent être ajustées selon les besoins réels.
+
+### 11.8 Gestion des templates invalides ou altérés
+
+| Cas | Détection | Conséquence |
+|---|---|---|
+| Template manquant dans le catalogue | Résolution échoue | Erreur `TEMPLATE_NOT_FOUND` ; code de sortie `6` |
+| Template avec métadonnées invalides | Validation du catalogue | Erreur `TEMPLATE_CATALOG_INVALID` ; CLI refuse de démarrer |
+| Template avec syntaxe Handlebars invalide | Rendu échoue | Erreur `TEMPLATE_SYNTAX_ERROR` ; code de sortie `6` |
+| Template altéré (empreinte modifiée) | Comparaison d'empreinte (si implémentée) | Avertissement ou erreur selon la gravité |
+
+Les templates étant des ressources internes, leur altération relève d'un problème d'intégrité du package CLI et doit être signalée comme corruption.
+
+## 12. Staging et intégration transactionnelle
+
+### 12.1 Principe : le moteur de templates ne modifie jamais directement le projet cible
+
+Le système de templates produit uniquement des **contenus rendus** destinés au staging B4.
+
+Workflow :
+
+1. `ChangePlanner` invoque le système de templates pour chaque fichier à générer.
+2. Le système de templates rend le contenu et calcule son empreinte.
+3. `ChangePlanner` inscrit le contenu dans une action `create` ou `replace` du plan.
+4. `ChangeExecutor` écrit le contenu dans le staging B4.
+5. `ChangeExecutor` vérifie l'empreinte du fichier staged.
+6. `ChangeExecutor` applique les changements de façon transactionnelle.
+
+Le système de templates **ne doit jamais** :
+
+- écrire directement dans le projet via `FileSystem.writeFile` ;
+- créer ou supprimer directement des fichiers ;
+- modifier le manifeste ou la configuration.
+
+### 12.2 Contenus rendus préparés dans le staging
+
+Le moteur transactionnel B4 crée un répertoire de staging sous `.authblueprint/transactions/<transactionId>/staged/`.
+
+Pour chaque action `create` ou `replace` :
+
+1. le contenu rendu est écrit dans `staged/<actionId>` ;
+2. l'empreinte SHA-256 est calculée et vérifiée contre `targetSha256` du plan ;
+3. une divergence d'empreinte lève une erreur `TRANSACTION_STAGING_INTEGRITY_FAILED`.
+
+Une fois tous les contenus staged et vérifiés, la phase de staging est terminée et le moteur passe à la revalidation.
+
+### 12.3 Fichiers produits représentés dans les actions du ChangePlan
+
+Chaque fichier généré par un template devient une action de type `create` ou `replace` dans `ChangePlan.actions.files[]`.
+
+Schéma d'une action :
+
+```js
+{
+  actionId: 'email-verification-controller-create',
+  type: 'create',
+  path: 'src/modules/auth/controllers/email-verification.controller.js',
+  kind: 'source',
+  content: '...', // Contenu UTF-8 exact rendu
+  templates: [
+    { id: 'email-verification.controller', version: '1.0.0' }
+  ],
+  expectedCurrentSha256: null,
+  targetSha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+  reasonCode: 'FEATURE_CREATE'
+}
+```
+
+Le planificateur remplit ces champs à partir des métadonnées fournies par le système de templates.
+
+### 12.4 Validation et revalidation
+
+**Validation lors de la planification :**
+
+- le contexte de rendu est validé avant chaque appel au moteur de templates ;
+- les chemins calculés sont validés avant inscription dans le plan ;
+- les empreintes sont calculées et vérifiées lors du staging.
+
+**Revalidation avant application :**
+
+- le moteur transactionnel B4 relit l'état actuel des fichiers cibles ;
+- il compare les empreintes actuelles avec `expectedCurrentSha256` du plan ;
+- une divergence empêche l'application et déclenche le rollback.
+
+### 12.5 Responsabilités respectives
+
+| Composant | Responsabilité |
+|---|---|
+| Système de templates | Rend les contenus, calcule les empreintes, fournit les métadonnées |
+| `ChangePlanner` | Construit le plan, inscrit les actions, valide les chemins |
+| `ChangeExecutor` | Écrit dans le staging, revalide, applique, commit, rollback |
+| Moteur transactionnel B4 | Garantit l'atomicité, la durabilité et la récupération |
+
+### 12.6 ChangeExecutor : unique responsable de l'application des changements
+
+Seul `ChangeExecutor` peut :
+
+- écrire dans le staging ;
+- créer, remplacer ou supprimer des fichiers du projet cible ;
+- installer ou désinstaller des packages ;
+- mettre à jour le manifeste et la configuration.
+
+Le système de templates ne possède **aucun accès direct** à ces opérations.
+
+### 12.7 Rollback et restauration régis par B4
+
+En cas d'échec, d'interruption ou d'erreur de validation :
+
+- `ChangeExecutor` déclenche le rollback selon les règles B4 §7 ;
+- les fichiers sont restaurés à partir des sauvegardes conservées dans `.authblueprint/transactions/<transactionId>/backups/` ;
+- le journal de transaction est consulté pour identifier les mutations effectuées ;
+- seules les mutations de la transaction courante sont annulées.
+
+Le système de templates **ne participe pas** au rollback : il a déjà fourni les contenus rendus au moment de la planification.
+
+### 12.8 Échanges entre composants sans redéfinir le cycle transactionnel
+
+Le système de templates expose une interface de rendu :
+
+```js
+/**
+ * @typedef {Object} TemplateRenderInput
+ * @property {string} templateId
+ * @property {RenderContext} context
+ */
+
+/**
+ * @typedef {Object} TemplateRenderOutput
+ * @property {string} fileId Identifiant logique du fichier
+ * @property {string} path Chemin relatif normalisé
+ * @property {string} kind 'source', 'test' ou 'config'
+ * @property {string} content Contenu UTF-8 exact
+ * @property {Array<{id: string, version: string}>} templates
+ * @property {string} targetSha256 Empreinte SHA-256 du contenu
+ */
+
+/**
+ * @typedef {Object} TemplateEngine
+ * @property {(input: TemplateRenderInput) => TemplateRenderOutput} render
+ * @property {(featureId: string) => TemplateMetadata[]} getTemplatesForFeature
+ */
+```
+
+`ChangePlanner` appelle `TemplateEngine.render` pour chaque fichier nécessaire, récupère les métadonnées et les inscrit dans le plan.
+
+`ChangeExecutor` reçoit le plan contenant les contenus déjà rendus et les applique selon B4.
+
+## 13. Erreurs et observabilité
+
+### 13.1 Catégories d'erreurs propres au système de templates
+
+| Code | Catégorie | Description |
+|---|---|---|
+| `TEMPLATE_NOT_FOUND` | Template inconnu | L'identifiant de template demandé n'existe pas dans le catalogue |
+| `TEMPLATE_VERSION_INCOMPATIBLE` | Version incompatible | La version du template est incompatible avec la CLI ou le manifeste |
+| `TEMPLATE_MANIFEST_INCOMPATIBLE` | Manifeste incompatible | Le template exige un schéma de manifeste non supporté |
+| `TEMPLATE_MISSING_DEPENDENCY` | Dépendance manquante | Un template requis par une dépendance est absent |
+| `TEMPLATE_CATALOG_INVALID` | Catalogue invalide | Les métadonnées du catalogue sont invalides |
+| `TEMPLATE_METADATA_INVALID` | Métadonnées invalides | Les métadonnées d'un template sont invalides |
+| `TEMPLATE_CONTEXT_INVALID` | Contexte invalide | Le contexte de rendu ne satisfait pas les exigences |
+| `TEMPLATE_VARIABLE_MISSING` | Variable manquante | Une variable obligatoire est absente du contexte |
+| `TEMPLATE_VARIABLE_TYPE_INVALID` | Type invalide | Une variable a un type incorrect |
+| `TEMPLATE_VARIABLE_CONSTRAINT_VIOLATED` | Contrainte violée | Une variable ne respecte pas ses contraintes |
+| `TEMPLATE_VARIABLE_UNKNOWN` | Variable inconnue | Une variable non déclarée est présente |
+| `TEMPLATE_VARIABLE_UNDEFINED` | Référence indéfinie | Un template référence une variable absente |
+| `TEMPLATE_SYNTAX_ERROR` | Erreur de syntaxe | La syntaxe Handlebars est invalide |
+| `TEMPLATE_HELPER_UNKNOWN` | Helper inconnu | Un helper invoqué n'existe pas |
+| `TEMPLATE_HELPER_EXECUTION_FAILED` | Erreur d'exécution | Un helper a levé une erreur |
+| `TEMPLATE_RENDER_FAILED` | Erreur de rendu | Le rendu a échoué pour une raison technique |
+| `TEMPLATE_PATH_INVALID` | Chemin invalide | Le chemin calculé est invalide ou hors racine |
+| `TEMPLATE_PATH_COLLISION` | Collision de chemins | Deux templates ciblent le même chemin |
+| `TEMPLATE_PATH_AMBIGUOUS` | Chemin ambigu | Le chemin présente une ambiguïté (casse, etc.) |
+| `TEMPLATE_INTEGRITY_FAILED` | Intégrité échouée | L'empreinte du contenu rendu ne correspond pas |
+| `TEMPLATE_DETERMINISM_VIOLATED` | Déterminisme violé | Le rendu a produit des contenus différents pour des entrées identiques |
+
+### 13.2 Informations utiles par catégorie
+
+Chaque erreur inclut :
+
+- `code` : code stable en UPPER_SNAKE_CASE ;
+- `message` : message non sensible destiné à l'utilisateur ;
+- `details` : objet contenant des informations contextuelles :
+  - `templateId` : identifiant du template concerné ;
+  - `path` : chemin relatif concerné (si applicable) ;
+  - `variable` : nom de la variable concernée (si applicable) ;
+  - `constraint` : contrainte violée (si applicable) ;
+  - `expected` : valeur attendue (si applicable) ;
+  - `received` : valeur reçue (si applicable).
+
+Exemple :
+
+```js
+{
+  code: 'TEMPLATE_VARIABLE_MISSING',
+  message: 'Required variable is missing from render context',
+  details: {
+    templateId: 'email-verification.controller',
+    variable: 'project.language',
+    requiredBy: 'template declaration'
+  }
+}
+```
+
+### 13.3 Conséquences par catégorie
+
+| Catégorie | Conséquence | Code de sortie |
+|---|---|---|
+| Template inconnu/incompatible | Planification échoue, aucun plan généré | `6` |
+| Métadonnées/catalogue invalides | CLI refuse de démarrer | `1` |
+| Contexte/variables invalides | Planification échoue, aucun plan généré | `6` |
+| Erreur de rendu | Planification échoue, aucun plan généré | `6` |
+| Chemin invalide/collision | Planification échoue, aucun plan généré | `6` |
+| Intégrité/déterminisme violé | Staging échoue, rollback déclenché | `6` |
+
+Toutes ces erreurs sont **bloquantes** : aucun plan non exécutable n'est autorisé, aucune écriture partielle n'est effectuée.
+
+### 13.4 Règles de non-divulgation
+
+Les erreurs ne doivent **jamais** contenir :
+
+- le contenu complet des fichiers générés ;
+- les valeurs de secrets, tokens, mots de passe ou variables d'environnement ;
+- les chemins absolus du système de fichiers de l'utilisateur (sauf la racine du projet pour contexte) ;
+- les sorties brutes de processus externes ;
+- les stack traces internes non expurgées en production.
+
+Les messages d'erreur et `details` sont **publics** et peuvent être journalisés, affichés et transmis sans risque de fuite.
+
+### 13.5 Correspondances avec les contrats d'erreurs B3 et B4
+
+Le système de templates utilise les codes d'erreur B3 lorsqu'il invoque les ports :
+
+- `FS_*` pour les erreurs de `FileSystem` ;
+- `MANIFEST_*` pour les erreurs de `ManifestRepository` ;
+- `LOGGER_*` pour les erreurs de `Logger`.
+
+Les erreurs `TEMPLATE_*` sont spécifiques au système de templates et ne chevauchent pas les codes B3/B4.
+
+Le planificateur traduit les erreurs de templates en conflits du plan lorsque cela est approprié (par exemple, `TEMPLATE_PATH_COLLISION` → conflit `PATH_COLLISION` dans le plan).
+
+## 14. Tests et critères d'acceptation
+
+### 14.1 Validation du catalogue
+
+Tests requis :
+
+- chaque template du catalogue est valide (métadonnées conformes, `id` unique, version SemVer) ;
+- chaque template déclare ses variables obligatoires et facultatives ;
+- chaque template calcule un `targetPath` valide pour tous les contextes supportés ;
+- aucun identifiant de template n'est dupliqué ;
+- les dépendances entre templates sont acycliques.
+
+### 14.2 Validation des métadonnées
+
+Tests requis :
+
+- un template avec `id` invalide est refusé ;
+- un template avec `version` invalide est refusé ;
+- un template avec `kind` inconnu est refusé ;
+- un template sans `requiredVariables` est refusé ;
+- un template avec `compatibleWith` invalide est refusé.
+
+### 14.3 Validation des variables
+
+Tests requis :
+
+- une variable obligatoire manquante lève `TEMPLATE_VARIABLE_MISSING` ;
+- une variable de type invalide lève `TEMPLATE_VARIABLE_TYPE_INVALID` ;
+- une variable hors contraintes lève `TEMPLATE_VARIABLE_CONSTRAINT_VIOLATED` ;
+- une variable inconnue lève `TEMPLATE_VARIABLE_UNKNOWN` (ou avertissement selon configuration) ;
+- les valeurs par défaut sont appliquées aux variables facultatives absentes.
+
+### 14.4 Tests de déterminisme
+
+Tests requis :
+
+- pour un contexte identique, le même template produit toujours le même contenu exact ;
+- les empreintes SHA-256 sont identiques pour des rendus successifs ;
+- l'ordre des fichiers générés est déterministe (trié par identifiant logique) ;
+- les helpers personnalisés sont déterministes et produisent les mêmes sorties pour les mêmes entrées.
+
+### 14.5 Tests de variantes
+
+Tests requis :
+
+- JavaScript et TypeScript : les imports, types et extensions sont adaptés ;
+- CommonJS et ESM : les exports et imports sont adaptés ;
+- Layered et Feature-based : les chemins sont adaptés ;
+- les conventions de nommage sont respectées ;
+- les contenus générés sont syntaxiquement valides pour chaque variante.
+
+### 14.6 Tests de chemins et collisions
+
+Tests requis :
+
+- un chemin absolu est refusé avec `TEMPLATE_PATH_INVALID` ;
+- un chemin contenant `..` est refusé ;
+- un chemin ciblant `.git/`, `node_modules/`, `.authblueprint/` est refusé ;
+- un chemin ciblant un fichier réservé est refusé ;
+- deux templates calculant le même `targetPath` lèvent `TEMPLATE_PATH_COLLISION` ;
+- les chemins personnalisés via `config.paths.*` sont respectés.
+
+### 14.7 Tests de sécurité
+
+Tests requis :
+
+- aucune variable du contexte ne contient de secret, token ou mot de passe ;
+- les templates ne peuvent pas lire `.env` ou `process.env` directement ;
+- les helpers ne permettent pas l'exécution de code arbitraire ;
+- les chemins ne permettent pas de path traversal hors de la racine ;
+- les liens symboliques ne sont jamais suivis pour les mutations.
+
+### 14.8 Tests d'intégration avec ChangePlanner et staging
+
+Tests requis :
+
+- `ChangePlanner` invoque le système de templates pour chaque fichier nécessaire ;
+- les contenus rendus sont inscrits dans le plan avec les métadonnées correctes ;
+- les empreintes SHA-256 du plan correspondent aux contenus ;
+- le staging B4 écrit les contenus dans `.authblueprint/transactions/<transactionId>/staged/` ;
+- les empreintes des fichiers staged correspondent aux empreintes du plan ;
+- une divergence d'empreinte lève une erreur et déclenche le rollback.
+
+### 14.9 Tests de non-écriture directe dans le projet cible
+
+Tests requis :
+
+- le système de templates ne possède aucun accès direct à `FileSystem.writeFile` ;
+- aucun fichier du projet cible n'est créé, modifié ou supprimé par le système de templates ;
+- seuls `ChangePlanner` et `ChangeExecutor` modifient le projet.
+
+### 14.10 Tests de compatibilité des versions
+
+Tests requis :
+
+- un template version `1.0.0` est accepté par la CLI `1.0.x` ;
+- un template version `2.0.0` est refusé par la CLI `1.0.x` avec `TEMPLATE_VERSION_INCOMPATIBLE` ;
+- un template incompatible avec le manifeste `1.0` est refusé avec `TEMPLATE_MANIFEST_INCOMPATIBLE` ;
+- `update` détecte les mises à jour disponibles (PATCH, MINOR, MAJOR) ;
+- les fichiers modifiés manuellement ne sont jamais remplacés automatiquement.
+
+### 14.11 Scénarios représentatifs
+
+**Scénario 1 : génération de `email-verification` en JavaScript/CommonJS/Layered**
+
+Entrées :
+- Template : `email-verification.controller`
+- Contexte : `{ project: { language: 'javascript', moduleSystem: 'commonjs' }, architecture: { style: 'layered', paths: { controllers: 'src/controllers' } }, ... }`
+
+Résultat attendu :
+- Contenu généré valide JavaScript/CommonJS
+- Chemin : `src/controllers/email-verification.controller.js`
+- Empreinte SHA-256 déterministe
+- Métadonnées inscrites dans le plan
+
+**Scénario 2 : génération de `email-verification` en TypeScript/ESM/Feature-based**
+
+Entrées :
+- Template : `email-verification.controller`
+- Contexte : `{ project: { language: 'typescript', moduleSystem: 'esm' }, architecture: { style: 'feature-based', paths: { modules: 'src/modules' } }, ... }`
+
+Résultat attendu :
+- Contenu généré valide TypeScript/ESM
+- Chemin : `src/modules/auth/controllers/email-verification.controller.ts`
+- Empreinte SHA-256 déterministe
+- Métadonnées inscrites dans le plan
+
+**Scénario 3 : collision de chemins**
+
+Entrées :
+- Deux templates calculant `src/controllers/auth.controller.js`
+
+Résultat attendu :
+- Erreur `TEMPLATE_PATH_COLLISION`
+- Aucun plan généré
+- Code de sortie `6`
+
+**Scénario 4 : variable obligatoire manquante**
+
+Entrées :
+- Template : `email-verification.controller`
+- Contexte : `{ project: { moduleSystem: 'commonjs' } }` (manque `language`)
+
+Résultat attendu :
+- Erreur `TEMPLATE_VARIABLE_MISSING`
+- Aucun plan généré
+- Code de sortie `6`
+
+## 15. Décisions laissées À VALIDER
+
+### 15.1 Choix du moteur de rendu
+
+**Décision À VALIDER :** Handlebars vs Nunjucks vs autre.
+
+**Enjeux :**
+- simplicité vs puissance ;
+- sécurité par défaut vs flexibilité ;
+- adoption et maintenance.
+
+**Recommandation :** Handlebars (voir §7.1).
+
+### 15.2 Stratégie de cache des templates
+
+**Problème :** faut-il mettre en cache les templates compilés entre plusieurs opérations ?
+
+**Alternatives :**
+- **Pas de cache :** simplicité, pas d'état persistant.
+- **Cache en mémoire :** amélioration des performances pour les opérations successives.
+- **Cache sur disque :** persistance entre redémarrages de la CLI (complexité élevée).
+
+**Recommandation :** pas de cache pour v1.0 (simplicité) ; cache en mémoire pour v1.1 si les performances l'exigent.
+
+**Statut : À VALIDER**
+
+### 15.3 Gestion de l'indentation et du formatage
+
+**Problème :** faut-il formater les contenus générés avec Prettier ou ESLint `--fix` ?
+
+**Alternatives :**
+- **Pas de formatage :** les templates génèrent directement le contenu final (risque d'incohérence).
+- **Formatage post-rendu :** invocation de Prettier ou ESLint si disponibles (dépendance externe, complexité).
+- **Normalisation interne :** application des règles de base (indentation, fins de ligne) sans dépendance externe (compromis).
+
+**Recommandation :** normalisation interne pour v1.0 (§7.5) ; formatage post-rendu optionnel pour v1.1 si demandé.
+
+**Statut : À VALIDER**
+
+## 16. Décisions validées
+
+1. Identification stable des templates par `id` ASCII, versionnement SemVer 2.0.0.
+2. Catalogue figé par version CLI, templates `1.0.0` pour CLI `1.0.x`.
+3. Contexte de rendu structuré et validé avant chaque invocation du moteur.
+4. Variables obligatoires et facultatives déclarées par template ; validation stricte.
+5. Interdiction d'accès aux secrets, variables d'environnement arbitraires et fichiers `.env`.
+6. Moteur de rendu **À VALIDER** : Handlebars recommandé.
+7. Déterminisme strict : même template, contexte et configuration produisent toujours le même contenu.
+8. Support des variantes JavaScript/TypeScript, CommonJS/ESM, Layered/Feature-based.
+9. Identification logique des fichiers indépendante du chemin physique.
+10. Validation des chemins : relatifs, normalisés, sous la racine, pas de path traversal, pas de fichiers réservés.
+11. Détection et refus des collisions de chemins.
+12. Empreintes SHA-256 calculées et vérifiées lors du staging et de la revalidation.
+13. Pas d'écriture directe dans le projet cible : staging transactionnel B4 obligatoire.
+14. Codes d'erreur `TEMPLATE_*` stables, messages non sensibles, code de sortie `6` pour échecs de planification.
+15. Tests de validation du catalogue, des métadonnées, des variables, du déterminisme, des variantes, des chemins, de la sécurité et de l'intégration avec le moteur transactionnel.
+
+---
+
+**Dernière mise à jour :** 18 décembre 2026
