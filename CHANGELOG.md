@@ -1,5 +1,26 @@
 # AuthBlueprint — Historique documentaire
 
+## Version 3.5 — 2026-12-18
+
+Publication du premier livrable de la phase P2 : contrat normatif du système de templates (B5).
+
+### Modifications principales
+- Publication du spec `template-system-spec-v1.0.md` (B5) : identification stable des templates, versionnement SemVer, compatibilité déclarée par `compatibleWith`, contexte de rendu validé, support des variantes de langage et d'architecture, règles de déterminisme, prévention des injections et path traversal, staging transactionnel et codes d'erreur `TEMPLATE_*`.
+- Définition des responsabilités du système de templates : génération déterministe des contenus, adaptation aux variantes, fourniture des métadonnées au plan, interdiction d'écriture directe et d'accès aux secrets.
+- Syntaxe Handlebars pour templates : helpers déterministes obligatoires (eq, ne, and, or, not, pathJoin, escapeJsString), interdiction d'expressions JavaScript dans les conditions, échappement adapté à la génération de code source.
+- Déterminisme strict : contexte de rendu sans valeurs volatiles affectant le contenu généré ; normalisation post-rendu limitée aux transformations lexicalement sûres ; empreintes SHA-256 calculées sur les octets UTF-8 exacts transmis au staging.
+- Quatre décisions **À VALIDER** : choix du moteur de rendu (Handlebars recommandé), mécanisme de composition pour fichiers partagés, stratégie de cache des templates, gestion de l'indentation et du formatage post-rendu. Le socle normatif est validé ; le document n'est pas intégralement finalisé.
+- Corrections post-publication : réconciliation des sections déterminisme (6.7, 7.6, 10.1, 10.3), unification des règles de normalisation limitée (7.5, 8.5, 10.2), mécanisme de composition marqué À VALIDER (4.6, 4.7), harmonisation du versionnement (5.5), correction des statuts de décisions (15, 16).
+- Audit final de cohérence (2026-12-19) : séparation de la validation physique des chemins et de leur encodage `escapeJsString` dans les chaînes JavaScript/TypeScript (CommonJS et ESM), traitement déterministe des mots réservés, normalisation limitée aux transformations lexicalement sûres (LF, espaces de fin de ligne, trailing newline unique), compatibilité déterminée par les plages de `compatibleWith`, alignement du statut sur les quatre décisions ouvertes ; statut de l'index `docs/README.md` mis à jour et B6 toujours à réaliser.
+
+### Documents
+- Ajout de `docs/specifications/template-system-spec-v1.0.md`.
+
+### Phase documentaire
+- Phase P1 (D1 à D5, B3 et B4) terminée.
+- Phase P2 (B5, B6) : B5 publié ; B6 (`cli-implementation-structure.md`) reste à créer.
+- Phases P3 (E1 à E6), P4 (F1 à F6) et P5-P6 (G1 à G5) restent à documenter.
+
 ## Corrections éditoriales post-3.4 — 2026-12-18
 
 Alignement de la feuille de route documentaire avec l'état réel de la baseline 3.4 : mise à jour des références de baseline, correction du statut des documents B3 et B4, clarification de l'historique de la section 9 et restructuration de la section 10 pour refléter la complétion de la phase P1. Alignement de la feuille de route du README racine pour distinguer les contrats P1 terminés des phases documentaires restantes. Harmonisation de la spécification ProjectContext Detectors v1.0 : suppression des cinq mentions obsolètes « À préciser » des détecteurs §8.2, §8.4, §8.5, §8.6 et §8.7, déjà résolues dans les règles finales §15.3 à §15.7. Clarification du périmètre historique du rapport de revue interdocumentaire : précision du titre, statut et périmètre documentaire examiné (baseline initiale CLI et ProjectContext v1.0 uniquement), distinction explicite avec les cinq contrats transverses P1 publiés ultérieurement et avec la future revue globale P5.
