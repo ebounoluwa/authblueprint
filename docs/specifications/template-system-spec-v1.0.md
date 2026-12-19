@@ -191,18 +191,35 @@ Les métadonnées suivantes sont facultatives et dépendent du template :
 
 ### 4.6 Relations entre templates, composants et fonctionnalités
 
-- **Template → Fichier :** un template génère un seul fichier cible. Un fichier peut être le résultat de plusieurs templates appliqués successivement (intégration).
+- **Template → Fichier :** un template génère un seul fichier cible.
 - **Fonctionnalité → Templates :** une fonctionnalité référence un ensemble de templates nécessaires à sa génération (controllers, services, repositories, validators, tests, etc.).
 - **Template → Dépendances :** un template peut déclarer qu'il dépend logiquement d'autres templates (par exemple, un controller dépend du service correspondant).
 - **Fichier partagé :** un fichier généré peut être référencé par plusieurs fonctionnalités (par exemple, les routes principales, le middleware d'erreurs, le logger).
 
+**Mécanisme de composition pour fichiers partagés : À VALIDER**
+
+Les fichiers partagés (par exemple, `auth.routes`) doivent être mis à jour lorsqu'une fonctionnalité est ajoutée ou retirée. Le mécanisme exact de composition (remplacement complet, fusion par sections, transformation programmée) n'est **pas encore défini**.
+
+Options possibles :
+1. **Remplacement complet :** le template `auth.routes` génère l'intégralité du fichier en tenant compte de toutes les fonctionnalités actives (manifeste `manifest.features[]`).
+2. **Fusion déclarative :** le template déclare des points d'insertion (anchors) et chaque fonctionnalité fournit un fragment.
+3. **Transformation programmée :** un « template d'intégration » lit le fichier existant, analyse sa structure (AST) et applique des transformations.
+
+Contraintes vérifiées dans B4 et D2 :
+- B4 : le `ChangePlan` supporte les actions `create`, `replace`, `delete` et `keep`.
+- D2 : un fichier partagé liste dans `files[].templates[]` tous les templates contributeurs ; `files[].featureIds[]` liste toutes les fonctionnalités le requérant.
+
+**Décision requise :** le mécanisme de composition doit être défini dans une révision ultérieure de ce document ou dans un document dédié (par exemple, `file-composition-spec-v1.0.md`) avant l'implémentation des fichiers partagés.
+
 ### 4.7 Distinction template / fichier généré / composant logique
 
 - **Template :** ressource interne du générateur contenant le contenu source, les métadonnées et les règles de rendu.
-- **Fichier généré :** résultat du rendu d'un ou plusieurs templates, écrit dans le projet cible et suivi par le manifeste.
+- **Fichier généré :** résultat du rendu d'un template, écrit dans le projet cible et suivi par le manifeste.
 - **Composant logique :** unité fonctionnelle du code généré (par exemple, `EmailVerificationController`), implémentée par un ou plusieurs fichiers.
 
 Un composant logique peut nécessiter plusieurs fichiers (source + test + configuration) ; chaque fichier provient d'un template dédié.
+
+**Note :** un fichier partagé (§4.6) peut être généré en tenant compte de plusieurs fonctionnalités actives, mais le mécanisme exact de composition reste **À VALIDER**.
 
 ### 4.8 Règles d'unicité et de résolution
 
@@ -291,6 +308,8 @@ Règles :
 - si le manifeste indique `1.0.0` et que le catalogue contient `1.1.0`, la mise à jour MINOR est proposée avec aperçu des changements ;
 - si le manifeste indique `1.0.0` et que le catalogue contient `2.0.0`, la mise à jour MAJOR est signalée comme rupture potentielle et nécessite confirmation explicite ;
 - un fichier modifié manuellement n'est jamais remplacé automatiquement, quelle que soit la version du template.
+
+**Note :** la mise à jour de templates n'implique pas la migration automatique du manifeste. Le schéma du manifeste (`schemaVersion`) reste `"1.0"` tant qu'aucune rupture de schéma n'est introduite. Toute migration de schéma de manifeste doit être explicite et suivre les règles définies dans D2 et D3.
 
 ### 5.6 Conservation de la traçabilité des versions réellement utilisées
 
@@ -456,7 +475,9 @@ Le contexte de rendu sépare clairement :
 - **`architecture`** : conventions et chemins (hybride entre détection et configuration) ;
 - **`dependencies`** : versions de packages (provient du catalogue et de la configuration) ;
 - **`manifest`** : état géré (provient du manifeste D2) ;
-- **`environment`** : métadonnées de génération (CLI version, schéma version, timestamp UTC).
+- **`environment`** : métadonnées de génération (CLI version, schéma version, **horodatage UTC de transaction**).
+
+**Le champ `environment.generatedAt` contient l'horodatage UTC de début de transaction**, mais **ce champ n'est jamais utilisé dans les templates** pour interpolation. Il est réservé exclusivement aux métadonnées de journal et de manifeste. Aucune valeur volatile ne doit affecter le contenu rendu (voir §7.6, §10.1, §10.3).
 
 Chaque source est validée indépendamment avant assemblage du contexte final.
 
@@ -521,42 +542,100 @@ Nunjucks est une alternative viable si des filtres avancés sont nécessaires, �
 
 ### 7.2 Syntaxe et règles d'interpolation (Handlebars)
 
-Syntaxe de base :
+**Note préliminaire :** Cette section décrit la syntaxe Handlebars en supposant que ce moteur soit validé comme décision finale. Si un autre moteur est retenu, cette section devra être réécrite.
+
+Syntaxe de base Handlebars :
 
 ```handlebars
-// Interpolation simple
+{{! Interpolation simple}}
 {{project.language}}
 
-// Condition
+{{! Condition - Handlebars n'accepte pas d'expressions JavaScript}}
+{{! Les helpers doivent être utilisés pour les comparaisons}}
 {{#if config.api.version}}
 const version = '{{config.api.version}}';
 {{else}}
 const version = 'v1';
 {{/if}}
 
-// Répétition
+{{! Répétition}}
 {{#each dependencies.packages}}
 const {{this.name}} = require('{{this.name}}');
 {{/each}}
 
-// Helper personnalisé
+{{! Helper personnalisé pour construction de chemin}}
 {{pathJoin architecture.paths.controllers feature.name}}
+
+{{! Helper personnalisé pour comparaison}}
+{{#eq project.language 'typescript'}}
+import { Request, Response } from 'express';
+{{else}}
+/** @typedef {import('express').Request} Request */
+{{/eq}}
 ```
 
 Règles :
 
 - les variables sont référencées par leur chemin dans le contexte (`project.language`, `config.api.prefix`) ;
-- les conditions utilisent `{{#if}}`, `{{else}}`, `{{/if}}` ;
-- les répétitions utilisent `{{#each}}`, `{{/each}}` avec accès à `{{this}}` ou `{{@index}}` ;
+- les conditions utilisent `{{#if variable}}`, `{{else}}`, `{{/if}}` pour tester la véracité d'une variable ;
+- **Handlebars n'accepte pas d'expressions JavaScript** (`===`, `||`, etc.) dans les blocs de condition ;
+- les comparaisons nécessitent des helpers dédiés (par exemple, `{{#eq a b}}` pour tester l'égalité) ;
+- les répétitions utilisent `{{#each}}`, `{{/each}}` avec accès à `{{this}}`, `{{@index}}`, `{{@key}}` ;
 - les helpers personnalisés sont invoqués par `{{helperName arg1 arg2}}` ;
-- l'échappement est désactivé par défaut pour les templates de code source (sortie brute) ;
+- l'échappement HTML est désactivé pour les templates de code source via triple-stache `{{{variable}}}` ou configuration globale ;
 - les commentaires Handlebars `{{! comment }}` ne sont pas inclus dans la sortie.
+
+**Helpers personnalisés obligatoires :**
+
+Le système de templates doit fournir au minimum les helpers suivants :
+
+| Helper | Signature | Rôle | Déterministe |
+|---|---|---|---|
+| `eq a b` | Teste l'égalité stricte `a === b` | Comparaisons | Oui |
+| `ne a b` | Teste la non-égalité `a !== b` | Comparaisons | Oui |
+| `and a b` | Retourne `a && b` | Logique | Oui |
+| `or a b` | Retourne `a \|\| b` | Logique | Oui |
+| `not a` | Retourne `!a` | Négation | Oui |
+| `pathJoin ...segments` | Joint des segments de chemin POSIX | Construction de chemins | Oui |
+| `escapeJsString str` | Échappe `'`, `"`, `\`, `\n`, `\r`, `\t` | Échappement de chaînes JS | Oui |
+
+**Contraintes sur les helpers personnalisés :**
+
+- chaque helper est **déterministe** : même entrées → même sortie ;
+- aucun helper ne peut lire `process.env`, invoquer `fs`, exécuter des commandes système ou accéder à des sources externes ;
+- aucun helper ne peut exécuter de code arbitraire fourni par le contexte (`eval`, `Function()`, etc.) ;
+- les helpers ne peuvent accéder qu'aux arguments explicitement fournis lors de l'invocation ;
+- les helpers ne peuvent pas modifier le contexte de rendu ni avoir d'effets de bord observables.
+
+**Validation des arguments de helpers :**
+
+Les arguments fournis aux helpers proviennent exclusivement du contexte validé. Aucun argument ne peut contenir :
+- de secret, token, mot de passe ou valeur `.env` ;
+- de code JavaScript arbitraire destiné à être évalué ;
+- de chemin absolu ou traversal non normalisé.
 
 ### 7.3 Échappement et prévention des injections
 
-Les templates génèrent du **code source**, pas du HTML. L'échappement HTML d'Handlebars est **désactivé** par défaut.
+Les templates génèrent du **code source** (JavaScript, TypeScript), **pas du HTML**. L'échappement HTML par défaut d'Handlebars (`{{variable}}` échappe `<`, `>`, `&`, `"`, `'`) n'est **pas adapté** à la génération de code source.
 
-Règles de sécurité :
+**Règles d'échappement pour la génération de code :**
+
+- **Désactivation de l'échappement HTML :** les templates de code source utilisent la triple-stache `{{{variable}}}` ou configurent Handlebars en mode « no escape » global.
+- **Validation en amont :** les valeurs interpolées proviennent exclusivement du contexte validé (§6) ; elles ne contiennent ni caractères de contrôle ni séquences d'injection.
+- **Pas d'échappement de backslashes ou quotes :** les templates génèrent du code source ; les identifiants, noms de variables et chemins sont validés par le contexte **avant** le rendu et ne nécessitent pas d'échappement dans la sortie.
+- **Chaînes littérales :** si un template doit interpoler une chaîne dans une chaîne JavaScript (par exemple, `const message = '{{feature.description}}';`), la valeur doit être validée pour interdire les caractères `'`, `"`, `\n`, `\r` ou échappée par un helper dédié.
+
+**Helper d'échappement pour chaînes JavaScript :**
+
+Le système de templates doit fournir un helper `escapeJsString` pour interpoler des valeurs dans des chaînes littérales JavaScript :
+
+```handlebars
+const message = '{{escapeJsString feature.description}}';
+```
+
+Comportement : échappe `'`, `"`, `\`, `\n`, `\r`, `\t` pour garantir une sortie syntaxiquement correcte.
+
+**Règles de sécurité :**
 
 - les valeurs interpolées proviennent exclusivement du contexte validé ;
 - aucune interpolation de chaîne non contrôlée provenant d'une entrée utilisateur arbitraire ;
@@ -576,12 +655,12 @@ Prévention des injections :
 **Conditions :**
 
 ```handlebars
-{{#if project.language === 'typescript'}}
+{{#eq project.language 'typescript'}}
 import { Request, Response } from 'express';
 {{else}}
 /** @typedef {import('express').Request} Request */
 /** @typedef {import('express').Response} Response */
-{{/if}}
+{{/eq}}
 ```
 
 **Répétitions :**
@@ -613,12 +692,13 @@ Les composants partagés entre fonctionnalités (par exemple, `auth.routes`, `er
 ### 7.5 Encodage et normalisation des contenus
 
 - **Encodage :** UTF-8 sans BOM.
-- **Fins de ligne :** LF (`\n`) par défaut. Les templates ne génèrent pas de CRLF (`\r\n`).
+- **Normalisation :** appliquée **après le rendu** pour garantir la cohérence avec les conventions du projet.
+- **Fins de ligne :** LF (`\n`) par défaut. Les templates ne génèrent pas de CRLF (`\r\n`) explicites.
 - **Indentation :** espaces ou tabulations selon la convention détectée dans `ProjectContext.conventions.indentation` (par défaut : 2 espaces).
 - **Trailing newline :** présent par défaut (la plupart des linters l'exigent).
 - **Espaces en fin de ligne :** supprimés par défaut.
 
-La normalisation est appliquée **après** le rendu pour garantir la cohérence avec les conventions du projet.
+La normalisation garantit que l'empreinte SHA-256 est calculée sur le contenu exact qui sera écrit dans le staging (voir §10.2).
 
 ### 7.6 Déterminisme du rendu
 
@@ -626,13 +706,19 @@ Le rendu est **strictement déterministe** : pour un même template, contexte et
 
 Garanties :
 
-- aucune source d'aléatoire (`Math.random`, `crypto.randomBytes`, timestamps) ;
+- aucune source d'aléatoire (`Math.random`, `crypto.randomBytes`) ;
+- **aucune valeur horodatée** : les timestamps, `Date.now()`, `new Date()` sont interdits dans les templates et les helpers ;
 - les tableaux sont triés selon un ordre stable avant interpolation ;
 - les objets sont sérialisés avec un ordre de clés stable ;
 - les helpers personnalisés sont déterministes et sans effet de bord ;
 - le moteur de rendu n'introduit aucune variabilité (par exemple, ordre d'évaluation asynchrone).
 
-**Exception :** les identifiants générés (UUIDs, secrets) ne proviennent **jamais** des templates. Ils sont générés par la configuration initiale et écrits dans `.env` par le moteur de configuration, **en dehors du système de templates**.
+**Le contexte de rendu ne contient aucune valeur volatile :**
+
+- le champ `environment.generatedAt` (§6.7) contient un horodatage UTC, mais **ce champ n'est jamais interpolé dans les templates** ; il est réservé aux métadonnées de transaction (journal, manifeste) et n'affecte pas le contenu généré.
+- les identifiants générés (UUIDs, secrets) ne proviennent **jamais** des templates. Ils sont générés par la configuration initiale et écrits dans `.env` par le moteur de configuration, **en dehors du système de templates**.
+
+Cette garantie permet la reproductibilité stricte (§10.1) et le calcul fiable des empreintes SHA-256 (§10.4).
 
 ### 7.7 Comportement face aux variables inutilisées, références inconnues ou erreurs de syntaxe
 
@@ -738,7 +824,7 @@ Les templates respectent les conventions détectées :
 - trailing newline (présent ou absent) ;
 - line endings (LF par défaut, CRLF si détecté et explicitement configuré).
 
-Ces conventions sont fournies par `ProjectContext.conventions` et appliquées lors de la normalisation post-rendu.
+Ces conventions sont fournies par `ProjectContext.conventions` et appliquées lors de la **normalisation post-rendu** (§7.5, §10.2).
 
 ### 8.6 Cohérence avec `architecture-conventions.md` et `compatibility.md`
 
@@ -926,9 +1012,12 @@ Garanties :
 
 - **Ordre stable des opérations :** les templates sont rendus dans un ordre déterministe (trié par identifiant logique).
 - **Absence de dépendance à l'ordre d'exécution asynchrone :** le rendu est synchrone ou les promesses sont résolues dans un ordre stable.
-- **Normalisation des contenus :** fins de ligne, indentation, trailing newline, espaces en fin de ligne appliqués de façon cohérente.
-- **Pas de métadonnées non déterministes :** aucun timestamp, UUID ou valeur aléatoire dans le contenu généré.
-- **Helpers déterministes :** les helpers personnalisés sont purs, sans effet de bord, sans accès à l'horloge ou au hasard.
+- **Normalisation des contenus :** fins de ligne, indentation, trailing newline, espaces en fin de ligne appliqués de façon cohérente (§10.2).
+- **Pas de métadonnées non déterministes dans le contenu généré :** aucun timestamp, UUID ou valeur aléatoire n'est interpolé dans les fichiers générés (§10.3).
+- **Helpers déterministes :** les helpers personnalisés sont purs, sans effet de bord, sans accès à l'horloge ou au hasard (§7.2).
+- **Contexte déterministe :** le contexte de rendu ne contient aucune valeur volatile affectant le contenu généré ; l'horodatage `environment.generatedAt` est réservé aux métadonnées de transaction (§6.7, §7.6).
+
+Ces garanties permettent le calcul fiable des empreintes SHA-256 et la détection des modifications manuelles (§10.4).
 
 ### 10.2 Normalisation des contenus
 
@@ -943,13 +1032,21 @@ Après le rendu Handlebars, chaque contenu passe par une phase de normalisation 
 
 Cette normalisation garantit que le contenu généré respecte les conventions du projet et reste déterministe.
 
+**Ordre d'application :**
+
+1. Rendu Handlebars → contenu brut
+2. Normalisation → contenu normalisé
+3. Calcul SHA-256 → empreinte exacte des octets UTF-8 qui seront écrits dans le staging
+
+L'empreinte SHA-256 est calculée sur les **octets exacts transmis au staging**, après normalisation complète (voir §10.4).
+
 ### 10.3 Gestion des métadonnées non déterministes
 
-Les métadonnées non déterministes (timestamps, UUIDs, secrets) **ne doivent jamais** être générées par les templates.
+Les métadonnées non déterministes (timestamps, UUIDs, secrets) **ne doivent jamais** être interpolées dans les templates.
 
 Règles :
 
-- **Timestamps :** aucun `Date.now()`, `new Date()` ou équivalent dans les templates ou helpers.
+- **Timestamps :** aucun `Date.now()`, `new Date()` ou équivalent dans les templates ou helpers. L'horodatage `environment.generatedAt` existe dans le contexte mais **n'est jamais utilisé pour interpolation** ; il est réservé aux métadonnées de journal et de manifeste (§6.7, §7.6).
 - **UUIDs :** aucun `crypto.randomUUID()` ou équivalent dans les templates.
 - **Secrets :** les secrets (JWT secrets, OTP hash secret) sont générés par le moteur de configuration lors de `init` et écrits dans `.env`, **jamais dans les templates**.
 
@@ -963,14 +1060,17 @@ const jwtSecret = process.env.JWT_ACCESS_SECRET;
 const jwtSecret = '{{secrets.JWT_ACCESS_SECRET}}'; // Interdit
 ```
 
+Cette séparation stricte garantit que le contenu généré reste déterministe et reproductible (§10.1).
+
 ### 10.4 Empreintes des contenus rendus
 
 Chaque contenu rendu est suivi par son **empreinte SHA-256**.
 
 Calcul :
 
-- l'empreinte est calculée sur les octets exacts du contenu après normalisation ;
+- l'empreinte est calculée sur les octets UTF-8 exacts du contenu **après normalisation** (§10.2) ;
 - elle est calculée avant écriture dans le staging ;
+- elle correspond exactement aux octets qui seront transmis au staging (`.authblueprint/transactions/<transactionId>/staged/`) ;
 - elle est vérifiée après écriture (l'empreinte du fichier écrit doit correspondre) ;
 - elle est inscrite dans le plan (`PlannedFileAction.targetSha256`) et le manifeste (`files[].generatedSha256`).
 
@@ -1511,7 +1611,22 @@ Résultat attendu :
 
 **Recommandation :** Handlebars (voir §7.1).
 
-### 15.2 Stratégie de cache des templates
+**Statut : À VALIDER**
+
+### 15.2 Mécanisme de composition pour fichiers partagés
+
+**Problème :** comment mettre à jour un fichier partagé (par exemple, `auth.routes`) lorsqu'une fonctionnalité est ajoutée ou retirée ?
+
+**Alternatives :**
+1. **Remplacement complet :** le template génère l'intégralité du fichier en tenant compte de toutes les fonctionnalités actives.
+2. **Fusion déclarative :** le template déclare des points d'insertion et chaque fonctionnalité fournit un fragment.
+3. **Transformation programmée :** un « template d'intégration » lit le fichier existant, analyse sa structure (AST) et applique des transformations.
+
+**Contraintes vérifiées :** B4 supporte les actions `create`, `replace`, `delete` et `keep` ; D2 liste les templates contributeurs et les fonctionnalités requérantes.
+
+**Statut : À VALIDER** (voir §4.6, §4.7)
+
+### 15.3 Stratégie de cache des templates
 
 **Problème :** faut-il mettre en cache les templates compilés entre plusieurs opérations ?
 
@@ -1524,7 +1639,7 @@ Résultat attendu :
 
 **Statut : À VALIDER**
 
-### 15.3 Gestion de l'indentation et du formatage
+### 15.4 Gestion de l'indentation et du formatage
 
 **Problème :** faut-il formater les contenus générés avec Prettier ou ESLint `--fix` ?
 
@@ -1533,27 +1648,32 @@ Résultat attendu :
 - **Formatage post-rendu :** invocation de Prettier ou ESLint si disponibles (dépendance externe, complexité).
 - **Normalisation interne :** application des règles de base (indentation, fins de ligne) sans dépendance externe (compromis).
 
-**Recommandation :** normalisation interne pour v1.0 (§7.5) ; formatage post-rendu optionnel pour v1.1 si demandé.
+**Recommandation :** normalisation interne pour v1.0 (§7.5, §10.2) ; formatage post-rendu optionnel pour v1.1 si demandé.
 
 **Statut : À VALIDER**
 
 ## 16. Décisions validées
+
+Les décisions suivantes sont considérées comme **validées** et constituent le socle normatif de ce document :
 
 1. Identification stable des templates par `id` ASCII, versionnement SemVer 2.0.0.
 2. Catalogue figé par version CLI, templates `1.0.0` pour CLI `1.0.x`.
 3. Contexte de rendu structuré et validé avant chaque invocation du moteur.
 4. Variables obligatoires et facultatives déclarées par template ; validation stricte.
 5. Interdiction d'accès aux secrets, variables d'environnement arbitraires et fichiers `.env`.
-6. Moteur de rendu **À VALIDER** : Handlebars recommandé.
-7. Déterminisme strict : même template, contexte et configuration produisent toujours le même contenu.
+6. Déterminisme strict : même template, contexte et configuration produisent toujours le même contenu (§7.6, §10.1).
+7. Contexte de rendu déterministe : aucune valeur volatile n'affecte le contenu généré ; `environment.generatedAt` réservé aux métadonnées de transaction (§6.7).
 8. Support des variantes JavaScript/TypeScript, CommonJS/ESM, Layered/Feature-based.
 9. Identification logique des fichiers indépendante du chemin physique.
 10. Validation des chemins : relatifs, normalisés, sous la racine, pas de path traversal, pas de fichiers réservés.
 11. Détection et refus des collisions de chemins.
-12. Empreintes SHA-256 calculées et vérifiées lors du staging et de la revalidation.
-13. Pas d'écriture directe dans le projet cible : staging transactionnel B4 obligatoire.
-14. Codes d'erreur `TEMPLATE_*` stables, messages non sensibles, code de sortie `6` pour échecs de planification.
-15. Tests de validation du catalogue, des métadonnées, des variables, du déterminisme, des variantes, des chemins, de la sécurité et de l'intégration avec le moteur transactionnel.
+12. Normalisation post-rendu : fins de ligne, indentation, trailing newline appliqués de façon cohérente (§7.5, §8.5, §10.2).
+13. Empreintes SHA-256 calculées sur les octets exacts transmis au staging, après normalisation (§10.2, §10.4).
+14. Pas d'écriture directe dans le projet cible : staging transactionnel B4 obligatoire.
+15. Codes d'erreur `TEMPLATE_*` stables, messages non sensibles, code de sortie `6` pour échecs de planification.
+16. Tests de validation du catalogue, des métadonnées, des variables, du déterminisme, des variantes, des chemins, de la sécurité et de l'intégration avec le moteur transactionnel.
+
+**Statut global du document :** les décisions validées ci-dessus constituent le socle normatif, mais trois décisions restent **À VALIDER** (§15) : choix du moteur de rendu, mécanisme de composition pour fichiers partagés, stratégie de cache et gestion du formatage post-rendu.
 
 ---
 
