@@ -547,18 +547,18 @@ Nunjucks est une alternative viable si des filtres avancés sont nécessaires, �
 Syntaxe de base Handlebars :
 
 ```handlebars
-{{! Interpolation simple}}
+{{! Interpolation simple d'un identifiant}}
 {{project.language}}
 
 {{! Condition - Handlebars n'accepte pas d'expressions JavaScript}}
 {{! Les helpers doivent être utilisés pour les comparaisons}}
 {{#if config.api.version}}
-const version = '{{config.api.version}}';
+const version = '{{escapeJsString config.api.version}}';
 {{else}}
 const version = 'v1';
 {{/if}}
 
-{{! Répétition}}
+{{! Répétition avec identifiants validés}}
 {{#each dependencies.packages}}
 const {{this.name}} = require('{{this.name}}');
 {{/each}}
@@ -574,6 +574,8 @@ import { Request, Response } from 'express';
 {{/eq}}
 ```
 
+**Note de sécurité :** l'exemple `const version = '{{escapeJsString config.api.version}}';` illustre l'interpolation obligatoire via `escapeJsString` pour les chaînes littérales. L'exemple `const {{this.name}} = require('{{this.name}}');` suppose que `this.name` a été validé comme identifiant JavaScript valide par le contexte.
+
 Règles :
 
 - les variables sont référencées par leur chemin dans le contexte (`project.language`, `config.api.prefix`) ;
@@ -584,6 +586,30 @@ Règles :
 - les helpers personnalisés sont invoqués par `{{helperName arg1 arg2}}` ;
 - l'échappement HTML est désactivé pour les templates de code source via triple-stache `{{{variable}}}` ou configuration globale ;
 - les commentaires Handlebars `{{! comment }}` ne sont pas inclus dans la sortie.
+
+**Contextes d'interpolation et règles de sécurité :**
+
+L'interpolation d'une variable dans un template peut se produire dans différents contextes syntaxiques du code généré. Chaque contexte exige des règles de validation et d'échappement spécifiques.
+
+| Contexte | Exemple | Validation requise | Échappement/Helper |
+|---|---|---|---|
+| **Identifiant** (variable, fonction, classe) | `const {{featureName}} = ...` | Format `^[a-zA-Z_$][a-zA-Z0-9_$]*$` ; pas de mot réservé JS/TS | Aucun (validation seule) |
+| **Chemin de fichier** | `import { ... } from '{{modulePath}}'` | Validation par planificateur (§9.3) ; format relatif normalisé | Aucun (validation en amont) |
+| **Chaîne littérale JS/TS** | `const msg = '{{description}}'` | Pas de `'`, `"`, `\`, `\n`, `\r`, `\t` non échappés | Helper `escapeJsString` obligatoire |
+| **Valeur numérique** | `const timeout = {{config.timeout}}` | Type `number` validé par contexte (§6.5) | Aucun (validation de type) |
+| **Valeur booléenne** | `const enabled = {{config.enabled}}` | Type `boolean` validé par contexte (§6.5) | Aucun (validation de type) |
+| **Tableau ou objet JSON** | `const opts = {{json config.options}}` | Structure validée par contexte ; sérialisation JSON déterministe | Helper `json` si nécessaire |
+
+**Responsabilités par acteur :**
+
+- **Validateur de contexte (§6.5)** : valide les types, formats et contraintes des variables **avant** le rendu ; refuse toute variable ne respectant pas son schéma déclaré.
+- **Helpers d'échappement** : transforment les valeurs validées pour garantir leur insertion sûre dans le contexte cible (par exemple, `escapeJsString` pour chaînes littérales).
+- **Moteur de rendu** : applique les helpers invoqués ; **ne réalise aucune validation de sécurité** ; dépend entièrement du contexte validé et des helpers fournis.
+- **Planificateur (§9.3)** : valide et normalise les chemins de fichiers **avant** de les fournir au contexte ; refuse tout chemin absolu, traversal ou hors racine.
+
+**Principe fondamental :**
+
+La désactivation de l'échappement HTML ne signifie **jamais** que les valeurs peuvent être interpolées sans validation ni protection contextuelle. Chaque variable interpolée doit respecter les règles du contexte syntaxique où elle apparaît.
 
 **Helpers personnalisés obligatoires :**
 
@@ -597,7 +623,8 @@ Le système de templates doit fournir au minimum les helpers suivants :
 | `or a b` | Retourne `a \|\| b` | Logique | Oui |
 | `not a` | Retourne `!a` | Négation | Oui |
 | `pathJoin ...segments` | Joint des segments de chemin POSIX | Construction de chemins | Oui |
-| `escapeJsString str` | Échappe `'`, `"`, `\`, `\n`, `\r`, `\t` | Échappement de chaînes JS | Oui |
+| `escapeJsString str` | Échappe les caractères spéciaux pour chaînes JS/TS | Échappement de chaînes littérales | Oui |
+| `json value` | Sérialise en JSON avec ordre de clés stable | Structures complexes | Oui |
 
 **Contraintes sur les helpers personnalisés :**
 
@@ -618,24 +645,79 @@ Les arguments fournis aux helpers proviennent exclusivement du contexte validé.
 
 Les templates génèrent du **code source** (JavaScript, TypeScript), **pas du HTML**. L'échappement HTML par défaut d'Handlebars (`{{variable}}` échappe `<`, `>`, `&`, `"`, `'`) n'est **pas adapté** à la génération de code source.
 
+**Principe fondamental :**
+
+La désactivation de l'échappement HTML ne signifie **jamais** que les valeurs peuvent être interpolées directement sans validation ni protection contextuelle. Chaque variable doit respecter les contraintes du contexte syntaxique où elle est interpolée.
+
 **Règles d'échappement pour la génération de code :**
 
-- **Désactivation de l'échappement HTML :** les templates de code source utilisent la triple-stache `{{{variable}}}` ou configurent Handlebars en mode « no escape » global.
-- **Validation en amont :** les valeurs interpolées proviennent exclusivement du contexte validé (§6) ; elles ne contiennent ni caractères de contrôle ni séquences d'injection.
-- **Pas d'échappement de backslashes ou quotes :** les templates génèrent du code source ; les identifiants, noms de variables et chemins sont validés par le contexte **avant** le rendu et ne nécessitent pas d'échappement dans la sortie.
-- **Chaînes littérales :** si un template doit interpoler une chaîne dans une chaîne JavaScript (par exemple, `const message = '{{feature.description}}';`), la valeur doit être validée pour interdire les caractères `'`, `"`, `\n`, `\r` ou échappée par un helper dédié.
+1. **Désactivation de l'échappement HTML :** les templates de code source utilisent la triple-stache `{{{variable}}}` ou configurent Handlebars en mode « no escape » global.
 
-**Helper d'échappement pour chaînes JavaScript :**
+2. **Validation en amont obligatoire :** toutes les valeurs interpolées proviennent exclusivement du contexte validé (§6) ; le validateur refuse toute variable ne respectant pas son schéma déclaré (type, format, contraintes).
 
-Le système de templates doit fournir un helper `escapeJsString` pour interpoler des valeurs dans des chaînes littérales JavaScript :
+3. **Échappement contextuel obligatoire pour chaînes littérales :** toute interpolation dans une chaîne littérale JavaScript/TypeScript **doit** utiliser le helper `escapeJsString` pour prévenir les injections.
 
-```handlebars
-const message = '{{escapeJsString feature.description}}';
-```
+   ```handlebars
+   {{! INCORRECT — injection possible si description contient ' ou " }}
+   const message = '{{feature.description}}';
+   
+   {{! CORRECT — échappement contextuel appliqué }}
+   const message = '{{escapeJsString feature.description}}';
+   ```
 
-Comportement : échappe `'`, `"`, `\`, `\n`, `\r`, `\t` pour garantir une sortie syntaxiquement correcte.
+4. **Pas d'échappement pour identifiants validés :** les identifiants (noms de variables, fonctions, classes) sont validés par le contexte (format `^[a-zA-Z_$][a-zA-Z0-9_$]*$`, pas de mot réservé) et interpolés directement.
 
-**Règles de sécurité :**
+   ```handlebars
+   {{! Identifiant validé en amont — interpolation directe sûre }}
+   const {{featureName}}Service = ...
+   ```
+
+5. **Pas d'échappement pour chemins validés :** les chemins de fichiers sont normalisés et validés par le planificateur (§9.3) avant d'être fournis au contexte ; ils peuvent être interpolés directement.
+
+   ```handlebars
+   {{! Chemin validé par le planificateur — interpolation directe sûre }}
+   import { Controller } from '{{modulePath}}';
+   ```
+
+6. **Pas d'échappement pour valeurs typées :** les valeurs numériques et booléennes sont validées par le contexte (§6.5) et interpolées directement.
+
+   ```handlebars
+   {{! Valeur numérique validée — interpolation directe sûre }}
+   const timeout = {{config.timeout}};
+   
+   {{! Valeur booléenne validée — interpolation directe sûre }}
+   const enabled = {{config.enabled}};
+   ```
+
+**Helper `escapeJsString` : spécification détaillée**
+
+**Type accepté :** `string` uniquement. Si la valeur n'est pas une chaîne, le helper lève une erreur `TEMPLATE_HELPER_TYPE_ERROR`.
+
+**Comportement :**
+
+- Échappe les caractères suivants pour garantir que le résultat peut être inséré dans une chaîne littérale JavaScript/TypeScript délimitée par `'` ou `"` sans en sortir :
+  - `'` → `\'`
+  - `"` → `\"`
+  - `\` → `\\`
+  - `\n` (line feed) → `\n`
+  - `\r` (carriage return) → `\r`
+  - `\t` (tab) → `\t`
+  - `\b` (backspace) → `\b`
+  - `\f` (form feed) → `\f`
+  - Caractères de contrôle Unicode (U+0000 à U+001F, U+007F à U+009F) → `\uXXXX`
+
+**Garanties :**
+
+- Le résultat ne contient jamais de guillemet simple ou double non échappé.
+- Le résultat ne contient jamais d'antislash non échappé.
+- Le résultat ne contient jamais de retour à la ligne ou caractère de contrôle non échappé.
+- Le résultat peut être inséré dans `'...'` ou `"..."` sans altérer la structure syntaxique.
+
+**Limitation :** `escapeJsString` ne protège **pas** contre les injections dans d'autres contextes (expressions régulières, noms de propriétés dynamiques, `eval`, `Function()`). Ces contextes doivent être évités ou protégés par d'autres moyens.
+
+**Pas de double échappement :** si une valeur a déjà été échappée en amont, elle ne doit **pas** être passée à `escapeJsString`, sous peine de double échappement ambigu. Le contexte validé ne doit fournir que des valeurs brutes.
+
+**Règles de sécurité générales :**
 
 - les valeurs interpolées proviennent exclusivement du contexte validé ;
 - aucune interpolation de chaîne non contrôlée provenant d'une entrée utilisateur arbitraire ;
@@ -643,12 +725,13 @@ Comportement : échappe `'`, `"`, `\`, `\n`, `\r`, `\t` pour garantir une sortie
 - les noms de variables, fonctions et identifiants respectent les conventions JavaScript/TypeScript et sont validés par le contexte ;
 - les helpers personnalisés ne permettent jamais l'injection de code arbitraire.
 
-Prévention des injections :
+**Prévention des injections par type :**
 
-- **Injection de code :** les variables sont validées avant rendu ; aucune `eval`, `Function()` ou équivalent n'est autorisé dans les helpers.
-- **Path traversal :** les chemins sont normalisés et validés par le planificateur avant d'être fournis au contexte.
+- **Injection de code JavaScript :** les variables sont validées avant rendu ; aucune `eval`, `Function()` ou équivalent n'est autorisé dans les helpers ; les chaînes littérales utilisent `escapeJsString` obligatoirement.
+- **Path traversal :** les chemins sont normalisés et validés par le planificateur avant d'être fournis au contexte (§9.3).
 - **SQL injection :** non applicable (les templates ne génèrent pas de requêtes SQL directes ; Prisma et les query builders sont utilisés).
 - **Command injection :** les templates ne génèrent pas de commandes shell ; `ProcessRunner` et `PackageManager` utilisent des APIs sans shell.
+- **Template injection :** les templates sont des ressources internes du générateur (§11.4), jamais fournis par l'utilisateur ni téléchargés depuis un registre externe.
 
 ### 7.4 Gestion des conditions, répétitions, fragments et composants partagés
 
@@ -663,13 +746,17 @@ import { Request, Response } from 'express';
 {{/eq}}
 ```
 
-**Répétitions :**
+**Répétitions avec validation contextuelle :**
 
 ```handlebars
+{{! Chaque élément du tableau dependencies.packages est validé par le contexte }}
+{{! this.name est garanti être un identifiant valide (format npm package name) }}
 {{#each dependencies.packages}}
 const {{this.name}} = require('{{this.name}}');
 {{/each}}
 ```
+
+**Note de sécurité :** les valeurs `this.name` proviennent du contexte validé où `dependencies.packages` est un tableau de structures contrôlées. Le validateur garantit que chaque `name` respecte le format des noms de packages npm (identifiant JavaScript valide ou chaîne acceptée par `require()`).
 
 **Fragments (partials) :**
 
